@@ -13,7 +13,7 @@ Stand 30.11.2026. Erzeugt mit `werkzeuge/builder.py` (`scr_maengel`, Prüfung `p
 - **Reiter „PDF-Berichte“:** abgeschlossene Läufe im Zeitraum mit Datum, Rundgang, Prüfer, Zahl der Mängel (davon offen) und „PDF öffnen ›“. Filter: alle / mit Mängeln / mit offenen Mängeln.
 - **Wie oft und wie lange (Ergänzung 30.11.):** Orange Marke in der Zeile, z. B. „3× · seit 21 Tagen“, wenn derselbe Mangel (gleicher Rundgang + gleiche Frage) mehrfach festgestellt wurde oder seit mindestens 7 Tagen offen ist. In der Vollansicht: „Kam 3× vor: 09.11., 16.11., 23.11. · zuerst vor 21 Tagen“. Gezählt wird im geladenen Zeitraum (Standard „Alles“), Testläufe nur wenn eingeschaltet.
 - **Später (kleines Paket, ohne neue Spalten):** „vermutlich behoben“.
-- Jede Schreibstelle liest den Mangel frisch (`Refresh` + `LookUp`), sperrt Doppelklick und liest nach (Generator-Prüfung `pruefe_maengel`, 4 Schreibstellen). Umfang: 1 Bildschirm + 1 Knopf, 7 Properties. Generator 0 Fehler, Mutation 22/22. Unabhängig geprüft (`arbeit/2026-11-30_Paket29_Maengel/pruefung_unabhaengig.md`, Befunde 1–9 eingearbeitet) → **zum Einfügen freigegeben. Nicht in Studio getestet.**
+- Jede Schreibstelle liest den Mangel frisch (`Refresh` + `LookUp`), sperrt Doppelklick und liest nach (Generator-Prüfung `pruefe_maengel`, 4 Schreibstellen). Umfang: 1 Bildschirm + 1 Knopf, 3 Properties. Generator 0 Fehler, Mutation 22/22. Unabhängig geprüft (`arbeit/2026-11-30_Paket29_Maengel/pruefung_unabhaengig.md`, Befunde 1–9 eingearbeitet) → **zum Einfügen freigegeben. Nicht in Studio getestet.**
 - **Zeitraum** bezieht sich auf das Datum, an dem der Mangel **festgestellt** wurde (steht oben rechts dabei). Hängt das Laden, führt „Zur Übersicht“ im Ladefenster zurück.
 
 ## Teil B – Builder
@@ -1032,12 +1032,13 @@ Screens:
             - lblMgDWdh:
                 Control: Label@2.5.1
                 Properties:
-                  Color: =If(CountRows(Filter(colMg As o, o.RundgangName = LookUp(colMg, ID = varMgID).RundgangName && o.Frage = LookUp(colMg, ID = varMgID).Frage && (varMgTest || !Coalesce(o.TestDatensatz, false)))) > 1, clrWarnung, clrTextGrau)
+                  Color: |-
+                    =With({c: LookUp(colMg, ID = varMgID)}, If(CountRows(Filter(colMg As o, o.RundgangName = c.RundgangName && o.Frage = c.Frage && (varMgTest || !Coalesce(o.TestDatensatz, false)))) > 1, clrWarnung, clrTextGrau))
                   Font: =Font.'Segoe UI'
                   Height: =20
                   Size: =12
                   Text: |-
-                    =With({w: Filter(colMg As o, o.RundgangName = LookUp(colMg, ID = varMgID).RundgangName && o.Frage = LookUp(colMg, ID = varMgID).Frage && (varMgTest || !Coalesce(o.TestDatensatz, false)))}, If(CountRows(w) > 1, "Kam " & CountRows(w) & "× vor: " & Concat(Sort(w, FestgestelltAm) As q, Text(q.FestgestelltAm, "dd.mm."), ", ") & "  ·  zuerst vor " & DateDiff(Min(w, FestgestelltAm), Now(), TimeUnit.Days) & " Tagen", "Bisher nur einmal festgestellt (im geladenen Zeitraum)."))
+                    =With({c: LookUp(colMg, ID = varMgID)}, With({w: Filter(colMg As o, o.RundgangName = c.RundgangName && o.Frage = c.Frage && (varMgTest || !Coalesce(o.TestDatensatz, false)))}, If(CountRows(w) > 1, "Kam " & CountRows(w) & "× vor, zuerst vor " & DateDiff(Min(w, FestgestelltAm), Now(), TimeUnit.Days) & " Tagen" & If(CountRows(w) > 5, "; zuletzt: ", ": ") & Concat(LastN(Sort(w, FestgestelltAm), 5) As q, Text(q.FestgestelltAm, "dd.mm."), ", "), "Bisher nur einmal festgestellt (im geladenen Zeitraum).")))
                   Width: =Parent.Width - 32
                   Wrap: =false
                   X: =16
@@ -1047,7 +1048,7 @@ Screens:
                 Properties:
                   Color: =clrText
                   Font: =Font.'Segoe UI'
-                  Height: =26
+                  Height: =40
                   Overflow: =Overflow.Scroll
                   Size: =13
                   Text: |-
@@ -1069,7 +1070,7 @@ Screens:
                   Width: =Parent.Width - 236
                   WrapCount: =3
                   X: =16
-                  Y: =148
+                  Y: =162
                 Children:
                   - btnMgFoto:
                       Control: Classic/Button@2.2.0
@@ -1129,7 +1130,7 @@ Screens:
                   Text: ="Protokoll (PDF) ›"
                   Width: =196
                   X: =Parent.Width - 212
-                  Y: =148
+                  Y: =162
             - lblMgDStatusT:
                 Control: Label@2.5.1
                 Properties:
@@ -1140,7 +1141,7 @@ Screens:
                   Text: ="Status"
                   Width: =300
                   X: =16
-                  Y: =226
+                  Y: =238
             - galMgDStatus:
                 Control: Gallery@2.15.0
                 Variant: Vertical
@@ -1155,7 +1156,7 @@ Screens:
                   Width: =420
                   WrapCount: =3
                   X: =16
-                  Y: =246
+                  Y: =258
                 Children:
                   - btnMgDStatus:
                       Control: Classic/Button@2.2.0
@@ -1213,7 +1214,7 @@ Screens:
                   Text: ="Maßnahme"
                   Width: =300
                   X: =16
-                  Y: =292
+                  Y: =302
             - txtMgDMassnahme:
                 Control: Classic/TextInput@2.3.2
                 Properties:
@@ -1233,7 +1234,7 @@ Screens:
                   Size: =13
                   Width: =Parent.Width - 32
                   X: =16
-                  Y: =312
+                  Y: =322
             - lblMgDVerT:
                 Control: Label@2.5.1
                 Properties:
@@ -1244,7 +1245,7 @@ Screens:
                   Text: ="Verantwortlich"
                   Width: =(Parent.Width - 48) / 2
                   X: =16
-                  Y: =362
+                  Y: =370
             - txtMgDVerantw:
                 Control: Classic/TextInput@2.3.2
                 Properties:
@@ -1263,7 +1264,7 @@ Screens:
                   Size: =13
                   Width: =(Parent.Width - 48) / 2
                   X: =16
-                  Y: =382
+                  Y: =390
             - lblMgDFristT:
                 Control: Label@2.5.1
                 Properties:
@@ -1274,7 +1275,7 @@ Screens:
                   Text: ="Frist"
                   Width: =200
                   X: =(Parent.Width - 48) / 2 + 32
-                  Y: =362
+                  Y: =370
             - dpMgDFrist:
                 Control: Classic/DatePicker@2.6.0
                 Properties:
@@ -1293,7 +1294,7 @@ Screens:
                   StartOfWeek: =StartOfWeek.Monday
                   Width: =(Parent.Width - 48) / 2
                   X: =(Parent.Width - 48) / 2 + 32
-                  Y: =382
+                  Y: =390
             - lblMgDErlT:
                 Control: Label@2.5.1
                 Properties:
@@ -1304,7 +1305,7 @@ Screens:
                   Text: ="Kommentar zur Erledigung (optional)"
                   Width: =400
                   X: =16
-                  Y: =428
+                  Y: =434
             - txtMgDErlKom:
                 Control: Classic/TextInput@2.3.2
                 Properties:
@@ -1324,7 +1325,7 @@ Screens:
                   Size: =13
                   Width: =Parent.Width - 196
                   X: =16
-                  Y: =448
+                  Y: =454
             - btnMgDSpeichern:
                 Control: Classic/Button@2.2.0
                 Properties:
@@ -1365,7 +1366,7 @@ Screens:
                   Text: ="Speichern"
                   Width: =152
                   X: =Parent.Width - 168
-                  Y: =448
+                  Y: =454
       - lblMgWahl:
           Control: Label@2.5.1
           Properties:
@@ -1795,75 +1796,7 @@ Set(varMgID; 0)
 
 **Nachprüfen:** endet auf `Set(varMgID; 0)`
 
-### B2.3 · `galPr.Height`
-
-**Pfad:** `scrEditor › conEdRechts › galPr` → Height
-
-```
-Parent.Height - 52
-```
-
-```diff
--Parent.Height - 392
-+Parent.Height - 52
-```
-
-**Kurz erklärt:** 
-
-**Nachprüfen:** endet auf `Parent.Height - 52`
-
-### B2.4 · `galPr.Y`
-
-**Pfad:** `scrEditor › conEdRechts › galPr` → Y
-
-```
-44
-```
-
-```diff
--384
-+44
-```
-
-**Kurz erklärt:** 
-
-**Nachprüfen:** endet auf `44`
-
-### B2.5 · `lblPrLeer.Y`
-
-**Pfad:** `scrEditor › conEdRechts › lblPrLeer` → Y
-
-```
-44
-```
-
-```diff
--384
-+44
-```
-
-**Kurz erklärt:** 
-
-**Nachprüfen:** endet auf `44`
-
-### B2.6 · `lblPrTitel.Y`
-
-**Pfad:** `scrEditor › conEdRechts › lblPrTitel` → Y
-
-```
-8
-```
-
-```diff
--350
-+8
-```
-
-**Kurz erklärt:** 
-
-**Nachprüfen:** endet auf `8`
-
-### B2.7 · `scrListe.OnVisible`
+### B2.3 · `scrListe.OnVisible`
 
 **Pfad:** `scrListe` → OnVisible
 
@@ -2015,30 +1948,6 @@ Set(varNioOffen; false);;
 Set(varKoID; 0);;
 Set(varZaOffen; false);;
 Set(varAnID; 0)
-```
-
-**Builder `galPr.Height` vorher**
-
-```
-Parent.Height - 392
-```
-
-**Builder `galPr.Y` vorher**
-
-```
-384
-```
-
-**Builder `lblPrLeer.Y` vorher**
-
-```
-384
-```
-
-**Builder `lblPrTitel.Y` vorher**
-
-```
-350
 ```
 
 **Builder `scrListe.OnVisible` vorher**

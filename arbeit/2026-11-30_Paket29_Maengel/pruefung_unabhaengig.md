@@ -25,3 +25,14 @@ Gelesen: PAKET_29_MAENGEL.md (ganz), KONZEPT, Generatorstelle btnLiMaengel. Nich
 
 ## Dokument/Tests
 T9: „nach 1 s“ erklären (Sperre) und Ansicht „Nicht erledigt“ voraussetzen. T10 beweist nichts (zweiter Tipp wird vom Programm ohnehin verworfen); besser: SharePoint-Versionsverlauf zeigt eine Änderung. T13 „passende Listen“ → konkrete Erwartung (Zahl der Zeilen = Kachelzahl). Fehlen: Test mit >3 Fotos, Mangel ohne Frist/ErledigtAm (Altbestand), Test der Befunde 1/2 (Kommentar + Status; Auswahl + Filterwechsel), Eigener Zeitraum mit Von > Bis, App nach „Alles“ mit >500. T1 braucht Vergleichszahl (SharePoint-Ansicht ohne Testläufe). Rückweg: erst `btnLiMaengel`/`scrMaengel` löschen, dann B2-Vorher einsetzen; OnStart nach Rückweg erneut ausführen.
+
+## Nachprüfung Ergänzung Häufigkeit (30.11.)
+Sehr leicht, nur Code gelesen (builder.py MG_GRUPPE/MG_WDH_*, lblMgWdh, lblMgDWdh, Lage), nichts in Studio ausgeführt.
+1. Power Fx: gültig (With, Filter … As o mit ThisItem/LookUp-Feldern, Min auf Tabelle, Concat(Sort(w, FestgestelltAm) As q, …), DateDiff mit DateTime/Now). Platzhalter `%(x)s` sauber ersetzt. Keine Fehler.
+2. MITTEL – `lblMgDWert` H 26 bei Größe 13: „Wert: …“ + Zeilenumbruch + „Kommentar: …“ braucht ca. 40 px, es sind nur ca. 1,5 Zeilen sichtbar (Kommentar nur per Scrollen). Höhe auf ca. 40 setzen und Fotos/PDF-Knopf (Y 148) entsprechend nach unten, oder Wert und Kommentar auf einer Zeile.
+3. MITTEL – `lblMgDWdh` (Wrap false): ab ca. 6 Terminen reicht die Breite (Parent.Width − 32, bei kleinem Fenster ca. 560 px) nicht, die Daten werden abgeschnitten (T13e prüft nur 2 Daten). Auf die letzten 5 Termine begrenzen („… +3“) oder umbrechen.
+4. NIEDRIG – Gruppenschlüssel RundgangName + Frage: gleiche Frage in zwei Bereichen/Kategorien desselben Rundgangs wird zusammengezählt; leere Namen (Altbestand) werden miteinander gleich. KategorieName ergänzen oder als bekannte Grenze dokumentieren.
+5. NIEDRIG – Marke zeigt „seit n Tagen“ auch bei erledigten Mängeln einer Gruppe mit ≥2× (irreführend); `DateDiff … Days` zählt Mitternächte, „≥ 7 Tage“ greift bis zu einem Tag früher.
+6. NIEDRIG (Leistung) – Zeile: 2 Filter über colMg je Zeile (Text + Visible), bei 500 Mängeln trivial. Vollansicht: `MG_CUR` (LookUp) steht im Filter-Prädikat und wird je Zeile neu gerechnet (2× je Formel, Text + Farbe); bei 2000 Mängeln (Archiv „Alles“) spürbar. Mit `With({c: LookUp(colMg, ID = varMgID)}, …)` außen herum entfällt das.
+7. In Ordnung: Überlappung Zeile (Frage 70–418, Marke 424–584, Haken 590–702 von 712; Ort Y 30 ab, Marke Y 6–28) und Vollansicht (Ort 56–76, Verlauf 78–98, neue Zeile 98–118, Wert 118–144, Fotos ab 148) ohne Überschneidung; Marke liegt unter `btnMgZeile` (Klick wählt die Zeile, gewollt). Textbreite der Marke steht in der Breitenprüfung (160 px). Logik der Testläufe-Schalter und Schwelle (≥2× oder ≥7 Tage offen) stimmt mit Dokument/T13f überein.
+Urteil: freigabefähig; 2 und 3 vor dem Einfügen beheben, Rest optional.

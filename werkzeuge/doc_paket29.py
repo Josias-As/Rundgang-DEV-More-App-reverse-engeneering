@@ -15,7 +15,7 @@ ERKL = {
 
 
 def main():
-    zb, keys_b, neu_b, anh_b = g.builder_teil("builder_nach_p28.json", None, ERKL, [
+    zb, keys_b, neu_b, anh_b = g.builder_teil("builder_nach_p28.json", "builder_nach_p29.json", ERKL, [
         "**Voraussetzung: Paket 28 im Builder** (Datenquelle `RG_Pruefer`, für die Namen „festgestellt von“).",
         "1. SharePoint-Liste **`RG_Maengel`** → drei neue Spalten: **`ErledigtVon`** (Eine Textzeile), **`ErledigtVonEmail`** (Eine Textzeile), **`ErledigtKommentar`** (Mehrere Textzeilen, nur Text).",
         "2. Builder: Daten → Daten hinzufügen → SharePoint → IMS+ → **`RG_Maengel`**. Steht sie schon drin: ⋯ → **Aktualisieren**.",

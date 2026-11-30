@@ -2200,34 +2200,34 @@ mg_detail = con("conMgDetail", {"X": "748", "Y": "248", "Width": "Parent.Width -
         'If(%(c)s.Status.Value = mgErledigt, "  ·  erledigt" & If(IsBlank(%(c)s.ErledigtAm), "", " " & Text(%(c)s.ErledigtAm, "dd.mm.yyyy")) & If(Coalesce(%(c)s.ErledigtVon, "") = "", "", " von " & %(c)s.ErledigtVon), "")'
         % {"c": MG_CUR, "n1": MG_NAME % (MG_CUR + ".FestgestelltVon", MG_CUR + ".FestgestelltVon")},
         "16", "78", "Parent.Width - 32", "20", size=12, Wrap="false"),
-    lbl("lblMgDWdh", 'With({w: ' + MG_GRUPPE % {"x": MG_CUR} + '}, If(CountRows(w) > 1, "Kam " & CountRows(w) & "× vor: " & Concat(Sort(w, FestgestelltAm) As q, Text(q.FestgestelltAm, "dd.mm."), ", ") & "  ·  zuerst vor " & DateDiff(Min(w, FestgestelltAm), Now(), TimeUnit.Days) & " Tagen", "Bisher nur einmal festgestellt (im geladenen Zeitraum)."))',
-        "16", "98", "Parent.Width - 32", "20", size=12, Wrap="false", Color='If(CountRows(' + MG_GRUPPE % {"x": MG_CUR} + ') > 1, clrWarnung, clrTextGrau)'),
+    lbl("lblMgDWdh", 'With({c: ' + MG_CUR + '}, With({w: ' + MG_GRUPPE % {"x": "c"} + '}, If(CountRows(w) > 1, "Kam " & CountRows(w) & "× vor, zuerst vor " & DateDiff(Min(w, FestgestelltAm), Now(), TimeUnit.Days) & " Tagen" & If(CountRows(w) > 5, "; zuletzt: ", ": ") & Concat(LastN(Sort(w, FestgestelltAm), 5) As q, Text(q.FestgestelltAm, "dd.mm."), ", "), "Bisher nur einmal festgestellt (im geladenen Zeitraum).")))',
+        "16", "98", "Parent.Width - 32", "20", size=12, Wrap="false", Color='With({c: ' + MG_CUR + '}, If(CountRows(' + MG_GRUPPE % {"x": "c"} + ') > 1, clrWarnung, clrTextGrau))'),
     lbl("lblMgDWert", 'If(Trim(Coalesce(%(c)s.Wert, "")) = "", "", "Wert: " & %(c)s.Wert & Char(10)) & "Kommentar: " & Coalesce(%(c)s.Kommentar, "–")' % {"c": MG_CUR},
-        "16", "118", "Parent.Width - 32", "26", size=13, VerticalAlign="VerticalAlign.Top", Overflow="Overflow.Scroll"),
-    gal("galMgFotos", 'Filter(Split(Coalesce(%s.FotoUrls, ""), " | "), Trim(Value) <> "")' % MG_CUR, "16", "148", "Parent.Width - 236", "72", 36, [
+        "16", "118", "Parent.Width - 32", "40", size=13, VerticalAlign="VerticalAlign.Top", Overflow="Overflow.Scroll"),
+    gal("galMgFotos", 'Filter(Split(Coalesce(%s.FotoUrls, ""), " | "), Trim(Value) <> "")' % MG_CUR, "16", "162", "Parent.Width - 236", "72", 36, [
         btn("btnMgFoto", '"📷 öffnen"', "0", "0", "Parent.TemplateWidth - 6", "32", "Launch(Trim(ThisItem.Value))", art="sekundaer", size=12,
             PaddingLeft="2", PaddingRight="2"),
     ], '"Fotos"', wrap=3),
-    btn("btnMgDPdf", '"Protokoll (PDF) ›"', "Parent.Width - 212", "148", "196", "32",
+    btn("btnMgDPdf", '"Protokoll (PDF) ›"', "Parent.Width - 212", "162", "196", "32",
         "With({d: LookUp(RG_Durchfuehrungen, ID = %s.DurchfuehrungID)},\n    If(IsBlank(d.ProtokollUrl), Notify(\"Zu diesem Rundgang gibt es noch kein archiviertes Protokoll.\", NotificationType.Warning), Launch(d.ProtokollUrl))\n)" % MG_CUR,
         art="sekundaer", size=12),
-    lbl("lblMgDStatusT", '"Status"', "16", "226", "300", "20", size=12, color="clrTextGrau"),
+    lbl("lblMgDStatusT", '"Status"', "16", "238", "300", "20", size=12, color="clrTextGrau"),
     optionen("galMgDStatus", 'Table({W: mgOffen, N: "Offen"}, {W: mgInArbeit, N: "In Arbeit"}, {W: mgErledigt, N: "Erledigt"})', MG_CUR + ".Status.Value",
              "If(" + FREI + " && ThisItem.W <> " + MG_CUR + ".Status.Value,\n    " + LOCK + ";\n    "
              + mg_patch_status("varMgID", "ThisItem.W").replace("\n", "\n    ") + ";\n    Reset(dpMgDFrist)\n)",
-             "16", "246", "420", 3, '"Status"', h=40, size=13, aktiv=DM_FREI),
-    lbl("lblMgDMassT", '"Maßnahme"', "16", "292", "300", "20", size=12, color="clrTextGrau"),
-    txt("txtMgDMassnahme", 'Coalesce(%s.Massnahme, "")' % MG_CUR, "false", "16", "312", "Parent.Width - 32", "44", '"Was wird getan?"', '"Maßnahme"',
+             "16", "258", "420", 3, '"Status"', h=40, size=13, aktiv=DM_FREI),
+    lbl("lblMgDMassT", '"Maßnahme"', "16", "302", "300", "20", size=12, color="clrTextGrau"),
+    txt("txtMgDMassnahme", 'Coalesce(%s.Massnahme, "")' % MG_CUR, "false", "16", "322", "Parent.Width - 32", "44", '"Was wird getan?"', '"Maßnahme"',
         multi=True, DisplayMode=DM_TXT, Size="13"),
-    lbl("lblMgDVerT", '"Verantwortlich"', "16", "362", "(Parent.Width - 48) / 2", "20", size=12, color="clrTextGrau"),
-    txt("txtMgDVerantw", 'Coalesce(%s.Verantwortlich, "")' % MG_CUR, "false", "16", "382", "(Parent.Width - 48) / 2", "40", '"z. B. Haustechnik"', '"Verantwortlich"',
+    lbl("lblMgDVerT", '"Verantwortlich"', "16", "370", "(Parent.Width - 48) / 2", "20", size=12, color="clrTextGrau"),
+    txt("txtMgDVerantw", 'Coalesce(%s.Verantwortlich, "")' % MG_CUR, "false", "16", "390", "(Parent.Width - 48) / 2", "40", '"z. B. Haustechnik"', '"Verantwortlich"',
         DisplayMode=DM_TXT, Size="13"),
-    lbl("lblMgDFristT", '"Frist"', "(Parent.Width - 48) / 2 + 32", "362", "200", "20", size=12, color="clrTextGrau"),
-    dp("dpMgDFrist", MG_CUR + ".Frist", "false", "(Parent.Width - 48) / 2 + 32", "382", "(Parent.Width - 48) / 2", "40", '"Frist"'),
-    lbl("lblMgDErlT", '"Kommentar zur Erledigung (optional)"', "16", "428", "400", "20", size=12, color="clrTextGrau"),
-    txt("txtMgDErlKom", 'Coalesce(%s.ErledigtKommentar, "")' % MG_CUR, "false", "16", "448", "Parent.Width - 196", "44", '"z. B. Filter getauscht"', '"Kommentar zur Erledigung"',
+    lbl("lblMgDFristT", '"Frist"', "(Parent.Width - 48) / 2 + 32", "370", "200", "20", size=12, color="clrTextGrau"),
+    dp("dpMgDFrist", MG_CUR + ".Frist", "false", "(Parent.Width - 48) / 2 + 32", "390", "(Parent.Width - 48) / 2", "40", '"Frist"'),
+    lbl("lblMgDErlT", '"Kommentar zur Erledigung (optional)"', "16", "434", "400", "20", size=12, color="clrTextGrau"),
+    txt("txtMgDErlKom", 'Coalesce(%s.ErledigtKommentar, "")' % MG_CUR, "false", "16", "454", "Parent.Width - 196", "44", '"z. B. Filter getauscht"', '"Kommentar zur Erledigung"',
         multi=True, DisplayMode=DM_TXT, Size="13"),
-    btn("btnMgDSpeichern", '"Speichern"', "Parent.Width - 168", "448", "152", "44", MG_SPEICHERN, size=14),
+    btn("btnMgDSpeichern", '"Speichern"', "Parent.Width - 168", "454", "152", "44", MG_SPEICHERN, size=14),
 ])
 
 scr_maengel = C("scrMaengel", "Screen", {
@@ -2433,7 +2433,7 @@ def yaml_screen(s):
 
 # ---------------------------------------------------------------- Prüfungen
 
-BUILTINS = set("""Year Average DateValue Round Office365Users Mail AccountEnabled If Set Not And Or CountRows Filter LookUp Sort First Last Coalesce IsBlank IsEmpty Blank Text Value Trim Lower Upper Len
+BUILTINS = set("""LastN Year Average DateValue Round Office365Users Mail AccountEnabled If Set Not And Or CountRows Filter LookUp Sort First Last Coalesce IsBlank IsEmpty Blank Text Value Trim Lower Upper Len
 Left Mid Right Split Concat ForAll Sequence Index Table With Patch Collect ClearCollect Clear Remove RemoveIf Distinct Notify
 NotificationType Navigate ScreenTransition Refresh Concurrent IfError IsError Reset Select SetFocus Launch Now Today DateAdd DateDiff
 TimeUnit Switch Max Min RoundDown Mod Defaults User GUID Substitute StartsWith Color ColorValue ColorFade RGBA DisplayMode Font
