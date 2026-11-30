@@ -1628,7 +1628,7 @@
   btnPwZu.Y                        ok
   btnPwZu.DisplayMode              ok
   btnPwZu.OnSelect                 ok
-== Paket 31: 15 Properties, neue Steuerelemente: btnRgAuslassen, conAuslassen, btnAuslassenSperre, conAuslassenKarte, lblAuslassenTitel, lblAuslassenText, txtAuslassGrund, btnAuslassenNein, btnAuslassenJa, btnRuFertig
+== Paket 31: 16 Properties, neue Steuerelemente: btnRgAuslassen, conAuslassen, btnAuslassenSperre, conAuslassenKarte, lblAuslassenTitel, lblAuslassenText, txtAuslassGrund, btnAuslassenNein, btnAuslassenJa, btnRuFertig
   App.Formulas                     ok
   App.OnStart                      ok
   galStartRundgaenge.Items         ok
@@ -1639,6 +1639,7 @@
   btnRgAktion.Fill                 ok
   btnRgAktion.Color                ok
   btnRgAktion.Visible              ok
+  galStartRundgaenge.TemplateSize  ok
   btnRuAbschluss.X                 ok
   btnRuAbschluss.Width             ok
   btnRuAbschluss.Size              ok

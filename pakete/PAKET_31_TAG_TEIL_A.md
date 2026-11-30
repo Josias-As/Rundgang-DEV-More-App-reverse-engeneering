@@ -8,7 +8,8 @@ Stand 30.11.2026. Erzeugt mit `werkzeuge/baukasten.py` (paket31) und `werkzeuge/
 - **„Auslassen …“** unter dem Karten-Knopf: Fenster mit Pflicht-Begründung → Rundgang gilt heute als ausgelassen (Status `Ausgelassen`, Grund in `AusgelassenGrund`). „↩ Doch machen“ nimmt das zurück.
 - **Rundgang-Übersicht:** neuer grüner Hauptknopf **„Rundgang fertig ✓ · zur Tagesliste“** (wenn alle Kategorien gespeichert sind): markiert `Fertig = Ja`, ohne Unterschrift, ohne Mängel, ohne PDF, und springt zur Startseite. Ein fertiger Rundgang bleibt änderbar („Ansehen / ändern“).
 - **Übergang bis Paket B:** Daneben bleibt der bisherige Abschluss als blauer Nebenknopf **„Einzeln abschließen“** (mit Unterschrift, Mängeln, PDF wie heute). Paket B bringt „Tag abschließen“ (eine Unterschrift, Gesamt-PDF) und nimmt den Nebenknopf heraus.
-- Umfang: 2 Spalten, 15 Properties, 10 neue Steuerelemente (Fenster `conAuslassen`, Knöpfe `btnRgAuslassen`, `btnRuFertig`). Generator 0 Fehler, Mutation 13/13 + 9/9, Logik 124. **Nicht in Studio getestet.**
+- **Wichtig: Teil A allein ist nur zum Testen.** Fertige Rundgänge bleiben im Status „In Arbeit“; erst Paket B schließt den Tag ab (Mängel, PDF). Bis dahin echte Läufe weiter mit „Einzeln abschließen“ beenden. Fertige Rundgänge von Vortagen erscheinen bis Paket B im roten Hinweis „nicht abgeschlossen“.
+- Umfang: 2 Spalten, 16 Properties, 10 neue Steuerelemente (Fenster `conAuslassen`, Knöpfe `btnRgAuslassen`, `btnRuFertig`). Generator 0 Fehler, Mutation 13/13 + 9/9, Logik 124. Unabhängig geprüft (`arbeit/2026-11-30_Tagesrundgang/pruefung_paket31.md`, M1/M2/N2/N3 behoben, N1/N4 als Test) → **freigegeben. Nicht in Studio getestet.**
 
 ## Teil A – Rundgang DEV
 
@@ -134,7 +135,7 @@ Einfügen: in `scrStart › galStartRundgaenge` die **erste Karte** und darin **
             Properties:
               Color: =clrTextGrau
               Font: =Font.'Segoe UI'
-              Height: =56
+              Height: =72
               Size: =14
               Text: ="„" & varAuslassName & "“ wird heute nicht gemacht. Bitte kurz begründen – der Grund steht später im Tagesbericht."
               VerticalAlign: =VerticalAlign.Top
@@ -161,7 +162,7 @@ Einfügen: in `scrStart › galStartRundgaenge` die **erste Karte** und darin **
               Size: =15
               Width: =Parent.Width - 40
               X: =20
-              Y: =120
+              Y: =136
         - btnAuslassenNein:
             Control: Classic/Button@2.2.0
             Properties:
@@ -211,7 +212,7 @@ Einfügen: in `scrStart › galStartRundgaenge` die **erste Karte** und darin **
                     With({d: LookUp(RG_Durchfuehrungen, Title = "R" & varAuslassID & "-" & varTagText), g: Left(Trim(txtAuslassGrund.Text), 255)},
                         If(IsBlank(d.ID),
                             If(IsError(Patch(RG_Durchfuehrungen, Defaults(RG_Durchfuehrungen), {Title: "R" & varAuslassID & "-" & varTagText, RundgangID: varAuslassID, RundgangName: varAuslassName, TagText: varTagText, KW: ISOWeekNum(varTag), Wochentag: Weekday(varTag, StartOfWeek.Monday), Status: stAusgelassen, AusgelassenGrund: g, AnzahlKategorien: 0, KategorieListe: "[]", PrueferEmail: varPruefer.Email, PrueferName: varPruefer.Name, Geraetekonto: User().Email, StartZeit: Now(), TestDatensatz: varAuslassTest})), Set(varPatchFehler, true)),
-                            d.Status = stInArbeit,
+                            d.Status = stInArbeit && !Coalesce(d.Fertig, false),
                             If(IsError(Patch(RG_Durchfuehrungen, d, {Status: stAusgelassen, AusgelassenGrund: g})), Set(varPatchFehler, true)),
                             Set(varPatchFehler, true)
                         )
@@ -252,7 +253,7 @@ Einfügen: in `scrStart › galStartRundgaenge` die **erste Karte** und darin **
       DisabledBorderColor: =clrGesperrtHell
       DisabledColor: =clrGesperrt
       DisabledFill: =clrGesperrtHell
-      DisplayMode: =If(varIsLoading || CountRows(colKatListe) = 0 || CountRows(colErledigt) < CountRows(colKatListe), DisplayMode.Disabled, DisplayMode.Edit)
+      DisplayMode: =If(varIsLoading || varDurch.Status <> stInArbeit || CountRows(colKatListe) = 0 || CountRows(colErledigt) < CountRows(colKatListe), DisplayMode.Disabled, DisplayMode.Edit)
       Fill: =clrErfolg
       Font: =Font.'Segoe UI'
       FontWeight: =FontWeight.Semibold
@@ -657,7 +658,24 @@ ThisItem.Zustand <> "ausgelassen"
 
 **Nachprüfen:** endet auf `ThisItem.Zustand <> "ausgelassen"`
 
-### A3.11 · `btnRuAbschluss.X`
+### A3.11 · `galStartRundgaenge.TemplateSize`
+
+**Pfad:** `scrStart › galStartRundgaenge` → TemplateSize
+
+```
+152
+```
+
+```diff
+-136
++152
+```
+
+**Kurz erklärt:** Karten 16 px höher, damit „Auslassen …“ mit Abstand unter dem Hauptknopf liegt (kein Fehltippen).
+
+**Nachprüfen:** endet auf `152`
+
+### A3.12 · `btnRuAbschluss.X`
 
 **Pfad:** `scrRundgang › conRuFuss › btnRuAbschluss` → X
 
@@ -674,7 +692,7 @@ ThisItem.Zustand <> "ausgelassen"
 
 **Nachprüfen:** endet auf `36 + (Parent.Width - 60) * 0,62`
 
-### A3.12 · `btnRuAbschluss.Width`
+### A3.13 · `btnRuAbschluss.Width`
 
 **Pfad:** `scrRundgang › conRuFuss › btnRuAbschluss` → Width
 
@@ -691,7 +709,7 @@ ThisItem.Zustand <> "ausgelassen"
 
 **Nachprüfen:** endet auf `(Parent.Width - 60) * 0,38`
 
-### A3.13 · `btnRuAbschluss.Size`
+### A3.14 · `btnRuAbschluss.Size`
 
 **Pfad:** `scrRundgang › conRuFuss › btnRuAbschluss` → Size
 
@@ -708,7 +726,7 @@ ThisItem.Zustand <> "ausgelassen"
 
 **Nachprüfen:** endet auf `14`
 
-### A3.14 · `btnRuAbschluss.Text`
+### A3.15 · `btnRuAbschluss.Text`
 
 **Pfad:** `scrRundgang › conRuFuss › btnRuAbschluss` → Text
 
@@ -731,7 +749,7 @@ If(varAbschlussFrage; "Wirklich? Nochmal tippen";
 
 **Nachprüfen:** endet auf `"Einzeln abschließen")`
 
-### A3.15 · `btnRuAbschluss.Fill`
+### A3.16 · `btnRuAbschluss.Fill`
 
 **Pfad:** `scrRundgang › conRuFuss › btnRuAbschluss` → Fill
 
@@ -761,6 +779,8 @@ If(varAbschlussFrage; clrFehler; clrPrimaer)
 | T7 | „↩ Doch machen“ | Karte wieder „Noch nicht begonnen“ (Zeile gelöscht) bzw. „In Arbeit“ (wenn schon begonnen) |
 | T8 | Begonnenen Rundgang auslassen und zurücknehmen | gespeicherte Kategorien sind noch da |
 | T9 | „Einzeln abschließen“ an einem Testrundgang | wie bisher (Unterschrift, Mängel, PDF) |
+| T11 | **Mit dem Gerätekonto:** begonnenen und nie begonnenen Rundgang auslassen, dann „↩ Doch machen“ | nie begonnen: Zeile wird gelöscht – meldet die App „Konnte nicht zurückgenommen werden“, fehlt dem Konto das Löschrecht → dem Analyse-Chat melden (Ausweichweg ohne Löschen) |
+| T12 | Archiv (Startseite › 🗂) mit „offene“ an | ausgelassene Läufe erscheinen; Öffnen zeigt keine Kategorien (bekannt, wird mit Paket B bereinigt) |
 | T10 | Vortag im Tages-Auswahlfeld | Überschrift „Rundgänge am TT.MM.JJJJ – …“; Auslassen nur innerhalb der Nachholtage |
 
 ## Rückweg
@@ -1008,6 +1028,12 @@ If(ThisItem.Zustand = "abgeschlossen"; clrPrimaer; Color.White)
 
 ```
 true
+```
+
+**Rundgang DEV `galStartRundgaenge.TemplateSize` vorher**
+
+```
+136
 ```
 
 **Rundgang DEV `btnRuAbschluss.X` vorher**

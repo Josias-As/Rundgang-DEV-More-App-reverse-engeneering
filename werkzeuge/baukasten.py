@@ -1836,7 +1836,7 @@ AUSLASS_SPEICHERN = (
     "    With({d: LookUp(RG_Durchfuehrungen, Title = \"R\" & varAuslassID & \"-\" & varTagText), g: Left(Trim(txtAuslassGrund.Text), 255)},\n"
     "        If(IsBlank(d.ID),\n"
     "            If(IsError(Patch(RG_Durchfuehrungen, Defaults(RG_Durchfuehrungen), {Title: \"R\" & varAuslassID & \"-\" & varTagText, RundgangID: varAuslassID, RundgangName: varAuslassName, TagText: varTagText, KW: ISOWeekNum(varTag), Wochentag: Weekday(varTag, StartOfWeek.Monday), Status: stAusgelassen, AusgelassenGrund: g, AnzahlKategorien: 0, KategorieListe: \"[]\", PrueferEmail: varPruefer.Email, PrueferName: varPruefer.Name, Geraetekonto: User().Email, StartZeit: Now(), TestDatensatz: varAuslassTest})), Set(varPatchFehler, true)),\n"
-    "            d.Status = stInArbeit,\n"
+    "            d.Status = stInArbeit && !Coalesce(d.Fertig, false),\n"
     "            If(IsError(Patch(RG_Durchfuehrungen, d, {Status: stAusgelassen, AusgelassenGrund: g})), Set(varPatchFehler, true)),\n"
     "            Set(varPatchFehler, true)\n"
     "        )\n"
@@ -1920,6 +1920,7 @@ def paket31(st):
     ganz(st, p, "31.3", "btnRgAktion.Fill", 'If(ThisItem.Zustand = "abgeschlossen" || ThisItem.Zustand = "fertig", clrKarte, clrPrimaer)')
     ganz(st, p, "31.3", "btnRgAktion.Color", 'If(ThisItem.Zustand = "abgeschlossen" || ThisItem.Zustand = "fertig", clrPrimaer, Color.White)')
     standard_ersetzen(st, p, "31.3", "btnRgAktion.Visible", "true", 'ThisItem.Zustand <> "ausgelassen"')
+    ganz(st, p, "31.3", "galStartRundgaenge.TemplateSize", "152")
     neues_control(st, p, "btnRgAuslassen", "conRgKarte", "Classic/Button@2.2.0", _knopf(
         "sekundaer", BorderThickness="0", Fill="RGBA(0, 0, 0, 0)", HoverFill="clrPrimaerHell", PressedFill="clrPrimaerHell",
         Height="26", Size="12", Width="176", X="Parent.Width - 196", Y="Parent.Height - 30",
@@ -1941,14 +1942,14 @@ def paket31(st):
     neues_control(st, p, "lblAuslassenTitel", "conAuslassenKarte", "Label@2.5.1", _label(
         Color="clrPrimaer", FontWeight="FontWeight.Semibold", Height="40", Size="19", Text='"Rundgang auslassen"', Width="Parent.Width - 40", X="20", Y="14"))
     neues_control(st, p, "lblAuslassenText", "conAuslassenKarte", "Label@2.5.1", _label(
-        Color="clrTextGrau", Height="56", Size="14", VerticalAlign="VerticalAlign.Top",
+        Color="clrTextGrau", Height="72", Size="14", VerticalAlign="VerticalAlign.Top",
         Text='"„" & varAuslassName & "“ wird heute nicht gemacht. Bitte kurz begründen – der Grund steht später im Tagesbericht."',
         Width="Parent.Width - 40", X="20", Y="58"))
     neues_control(st, p, "txtAuslassGrund", "conAuslassenKarte", "Classic/TextInput@2.3.2", {
         "AccessibleLabel": '"Grund"', "BorderColor": "clrRahmen", "Color": "clrText", "Default": '""', "Font": "Font.'Segoe UI'",
         "FocusedBorderColor": "clrPrimaer", "Height": "120", "HintText": '"z. B. Raum verschlossen, Anlage außer Betrieb"', "HoverBorderColor": "clrPrimaer",
         "Mode": "TextMode.MultiLine", "RadiusBottomLeft": "8", "RadiusBottomRight": "8", "RadiusTopLeft": "8", "RadiusTopRight": "8",
-        "Size": "15", "Width": "Parent.Width - 40", "X": "20", "Y": "120"})
+        "Size": "15", "Width": "Parent.Width - 40", "X": "20", "Y": "136"})
     neues_control(st, p, "btnAuslassenNein", "conAuslassenKarte", "Classic/Button@2.2.0", _knopf(
         "sekundaer", Height="56", Size="15", Text='"Abbrechen"', Width="180", X="20", Y="Parent.Height - 80", OnSelect="Set(varAuslassOffen, false)"))
     neues_control(st, p, "btnAuslassenJa", "conAuslassenKarte", "Classic/Button@2.2.0", _knopf(
@@ -1960,7 +1961,7 @@ def paket31(st):
         Height="64", Size="17", FontWeight="FontWeight.Semibold", Width="(Parent.Width - 60) * 0.62", X="24", Y="20",
         Text='If(Coalesce(varDurch.Fertig, false), "✓ Fertig · zurück zur Tagesliste", CountRows(colErledigt) < CountRows(colKatListe), '
              '"Rundgang fertig (noch " & (CountRows(colKatListe) - CountRows(colErledigt)) & " offen)", "Rundgang fertig ✓ · zur Tagesliste")',
-        DisplayMode="If(varIsLoading || CountRows(colKatListe) = 0 || CountRows(colErledigt) < CountRows(colKatListe), DisplayMode.Disabled, DisplayMode.Edit)",
+        DisplayMode="If(varIsLoading || varDurch.Status <> stInArbeit || CountRows(colKatListe) = 0 || CountRows(colErledigt) < CountRows(colKatListe), DisplayMode.Disabled, DisplayMode.Edit)",
         OnSelect=RU_FERTIG))
     ganz(st, p, "31.4", "btnRuAbschluss.X", "36 + (Parent.Width - 60) * 0.62")
     ganz(st, p, "31.4", "btnRuAbschluss.Width", "(Parent.Width - 60) * 0.38")
