@@ -16,6 +16,13 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 
 ---
 
+## 30.11.2026 · Werkzeug Python auf dem Einsetz-Rechner (✅)
+
+- Python 3.15.2 liegt unter `C:UsersJAssefawAppDataLocalProgramsPythonPython315python.exe` (`python` im PATH ist nur die Store-Verknüpfung; immer den vollen Pfad nehmen). PyYAML 6.0.4 installiert (mit Josias' Ja) und in die Haupt-Installation kopiert, damit `python -I` es findet. Alle anderen Importe der Werkzeuge sind Standardbibliothek.
+- Probe: `python -I werkzeuge/baukasten.py 2026-11-30_0737` läuft, bricht aber erwartungsgemäß mit „Anker 0x statt 1x gefunden“ ab (Baukasten 1–6 ist auf den Export 27.10. gebaut). Für Paket 31/B braucht der Einsetz-Chat die Übergabe des Analyse-Chats (genaue Aufrufe, Basis-Export).
+
+---
+
 ## 30.11.2026 · Paket 29 Mängel im Builder (🟡)
 
 - SharePoint: drei neue Spalten in `RG_Maengel` angelegt (`ErledigtVon`, `ErledigtVonEmail`, `ErledigtKommentar`) per Konsolen-Skript, Ausgabe geprüft. Vorab-Test V1: `Status` hat `Offen`/`InArbeit`/`Erledigt`, Standard `Offen`. `RG_Maengel` hatte 1 Eintrag.
