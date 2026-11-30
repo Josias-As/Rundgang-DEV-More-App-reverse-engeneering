@@ -2169,9 +2169,9 @@ PDF_ITEMS = ("Filter(colMgDurch As d, (varMgTest || !Coalesce(d.TestDatensatz, f
 def kachel(i, zahl, text, onselect, farbe):
     x = "24 + %d * ((Parent.Width - 84) / 4 + 12)" % i
     return [
-        lbl("lblMgK%dZahl" % i, zahl, x, "172", "(Parent.Width - 84) / 4", "64", size=22, bold=True, color=farbe,
-            Fill="clrKarte", PaddingLeft="16", VerticalAlign="VerticalAlign.Top", PaddingTop="6", Visible=TAB("liste")),
-        lbl("lblMgK%dText" % i, text, x, "206", "(Parent.Width - 84) / 4", "26", size=12, color="clrTextGrau", PaddingLeft="16", Visible=TAB("liste")),
+        lbl("lblMgK%dZahl" % i, zahl, x, "172", "(Parent.Width - 84) / 4", "64", size=20, bold=True, color=farbe,
+            Fill="clrKarte", PaddingLeft="16", VerticalAlign="VerticalAlign.Top", PaddingTop="4", Visible=TAB("liste")),
+        lbl("lblMgK%dText" % i, text, x, "212", "(Parent.Width - 84) / 4", "22", size=12, color="clrTextGrau", PaddingLeft="16", Visible=TAB("liste")),
         btn("btnMgK%d" % i, '""', x, "172", "(Parent.Width - 84) / 4", "64", onselect, art="kopf", Fill="RGBA(0, 0, 0, 0)", Color="clrText",
             HoverFill="RGBA(23, 20, 150, 0.06)", PressedFill="RGBA(23, 20, 150, 0.12)", DisabledFill="RGBA(0, 0, 0, 0)",
             BorderColor="clrRahmen", BorderThickness="1", Visible=TAB("liste"), **radius(8)),

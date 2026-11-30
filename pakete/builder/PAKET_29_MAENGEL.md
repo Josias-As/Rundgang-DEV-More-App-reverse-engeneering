@@ -491,8 +491,8 @@ Screens:
             FontWeight: =FontWeight.Semibold
             Height: =64
             PaddingLeft: =16
-            PaddingTop: =6
-            Size: =22
+            PaddingTop: =4
+            Size: =20
             Text: =CountRows(Filter(Filter(colMg, (varMgTest || !Coalesce(TestDatensatz, false)) && (varMgRg = "" || RundgangName = varMgRg)), Status.Value <> mgErledigt))
             VerticalAlign: =VerticalAlign.Top
             Visible: =varMgTab = "liste"
@@ -504,14 +504,14 @@ Screens:
           Properties:
             Color: =clrTextGrau
             Font: =Font.'Segoe UI'
-            Height: =26
+            Height: =22
             PaddingLeft: =16
             Size: =12
             Text: ="nicht erledigt"
             Visible: =varMgTab = "liste"
             Width: =(Parent.Width - 84) / 4
             X: =24 + 0 * ((Parent.Width - 84) / 4 + 12)
-            Y: =206
+            Y: =212
       - btnMgK0:
           Control: Classic/Button@2.2.0
           Properties:
@@ -552,8 +552,8 @@ Screens:
             FontWeight: =FontWeight.Semibold
             Height: =64
             PaddingLeft: =16
-            PaddingTop: =6
-            Size: =22
+            PaddingTop: =4
+            Size: =20
             Text: =CountRows(Filter(Filter(colMg, (varMgTest || !Coalesce(TestDatensatz, false)) && (varMgRg = "" || RundgangName = varMgRg)), (Status.Value <> mgErledigt && !IsBlank(Frist) && Frist < Today())))
             VerticalAlign: =VerticalAlign.Top
             Visible: =varMgTab = "liste"
@@ -565,14 +565,14 @@ Screens:
           Properties:
             Color: =clrTextGrau
             Font: =Font.'Segoe UI'
-            Height: =26
+            Height: =22
             PaddingLeft: =16
             Size: =12
             Text: ="überfällig (Frist vorbei)"
             Visible: =varMgTab = "liste"
             Width: =(Parent.Width - 84) / 4
             X: =24 + 1 * ((Parent.Width - 84) / 4 + 12)
-            Y: =206
+            Y: =212
       - btnMgK1:
           Control: Classic/Button@2.2.0
           Properties:
@@ -613,8 +613,8 @@ Screens:
             FontWeight: =FontWeight.Semibold
             Height: =64
             PaddingLeft: =16
-            PaddingTop: =6
-            Size: =22
+            PaddingTop: =4
+            Size: =20
             Text: =CountRows(Filter(Filter(colMg, (varMgTest || !Coalesce(TestDatensatz, false)) && (varMgRg = "" || RundgangName = varMgRg)), Status.Value = mgErledigt && ErledigtAm >= DateAdd(Today(), -30, TimeUnit.Days)))
             VerticalAlign: =VerticalAlign.Top
             Visible: =varMgTab = "liste"
@@ -626,14 +626,14 @@ Screens:
           Properties:
             Color: =clrTextGrau
             Font: =Font.'Segoe UI'
-            Height: =26
+            Height: =22
             PaddingLeft: =16
             Size: =12
             Text: ="in den letzten 30 Tagen erledigt"
             Visible: =varMgTab = "liste"
             Width: =(Parent.Width - 84) / 4
             X: =24 + 2 * ((Parent.Width - 84) / 4 + 12)
-            Y: =206
+            Y: =212
       - btnMgK2:
           Control: Classic/Button@2.2.0
           Properties:
@@ -674,8 +674,8 @@ Screens:
             FontWeight: =FontWeight.Semibold
             Height: =64
             PaddingLeft: =16
-            PaddingTop: =6
-            Size: =22
+            PaddingTop: =4
+            Size: =20
             Text: |-
               =With({e: Filter(Filter(colMg, (varMgTest || !Coalesce(TestDatensatz, false)) && (varMgRg = "" || RundgangName = varMgRg)), Status.Value = mgErledigt && !IsBlank(ErledigtAm))}, If(IsEmpty(e), "–", Text(Round(Average(e, DateDiff(FestgestelltAm, ErledigtAm, TimeUnit.Days)), 1)) & " Tage"))
             VerticalAlign: =VerticalAlign.Top
@@ -688,14 +688,14 @@ Screens:
           Properties:
             Color: =clrTextGrau
             Font: =Font.'Segoe UI'
-            Height: =26
+            Height: =22
             PaddingLeft: =16
             Size: =12
             Text: ="ø bis erledigt"
             Visible: =varMgTab = "liste"
             Width: =(Parent.Width - 84) / 4
             X: =24 + 3 * ((Parent.Width - 84) / 4 + 12)
-            Y: =206
+            Y: =212
       - btnMgK3:
           Control: Classic/Button@2.2.0
           Properties:
