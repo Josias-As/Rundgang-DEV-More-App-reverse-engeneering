@@ -20,8 +20,8 @@ SICHTBAR_ZUSTAND = {
 
 
 # Werte der mehrarmigen If-Formeln im Prüfzustand (Prüfpunkt „Zahl“, beschreibbar, keine Frage offen)
-WERTE = {("conPRest", "Y"): "360", ("lblEdArt", "Width"): "130", ("txtVsWert", "Width"): "160"}
-SICHT = {"lblEdName": False, "lblVsListe": False, "txtEdName": True}
+WERTE = {("conPRest", "Y"): "360", ("lblEdArt", "Width"): "130"}
+SICHT = {"lblEdName": False, "txtEdName": True}
 
 
 def zahl(expr, pw, ph, sw=0, sh=0):

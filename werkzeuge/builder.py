@@ -1414,46 +1414,20 @@ VS_REGELN = ('"• " & If(Coalesce(%(c)s.Pflicht, false), "Pflichtfrage", "freiw
              'If(Coalesce(%(c)s.AnleitungID, 0) > 0, Char(10) & "• ⓘ Anleitung „" & Coalesce(LookUp(RG_Anleitungen, ID = %(c)s.AnleitungID).Title, "?") & "“", "") & '
              'If(Coalesce(%(c)s.ZugangscodeID, 0) > 0, Char(10) & "• 🔑 Zugangscode „" & Coalesce(LookUp(RG_Zugangscodes, ID = %(c)s.ZugangscodeID).Title, "?") & "“ (erst nach Antippen sichtbar)", "")') % {"c": CUR, "f": FOTO_IST}
 
-vs_karte = con("conVsKarte", dict({"X": "16", "Y": "40", "Width": "Parent.Width - 32", "Height": "300", "Fill": "clrKarte", "BorderColor": "clrRahmen",
-                                   "BorderThickness": "1", "Visible": "varAuswahlEbene = 3"}, **radius(8)), [
-    lbl("lblVsFrage", '%s.Title & If(Coalesce(%s.Pflicht, false), " *", "")' % (CUR, CUR), "16", "8", "Parent.Width - 32", "44", size=15, bold=True),
-    lbl("lblVsHinweis", 'Coalesce(%s.Hinweis, "")' % CUR, "16", "52", "Parent.Width - 32", "22", size=12, color="clrTextGrau", Wrap="false"),
-    btn("btnVsIO", 'If(Trim(Coalesce(%s.TextIO, "")) = "", "i.O.", %s.TextIO)' % (CUR, CUR), "16", "80", VS_W % (CUR, CUR), "44", "false", art="sekundaer", DisplayMode="DisplayMode.Disabled",
-        DisabledFill="clrErfolgHell", DisabledColor="clrErfolg", DisabledBorderColor="clrErfolg", Visible=ist_typ("IONIO")),
-    btn("btnVsNIO", 'If(Trim(Coalesce(%s.TextNIO, "")) = "", "n.i.O.", %s.TextNIO)' % (CUR, CUR), "24 + btnVsIO.Width", "80", VS_W % (CUR, CUR), "44", "false", art="sekundaer", DisplayMode="DisplayMode.Disabled",
-        DisabledFill="clrFehlerHell", DisabledColor="clrFehler", DisabledBorderColor="clrFehler", Visible=ist_typ("IONIO")),
-    txt("txtVsWert", '""', "false", "16", "80", 'If(%s, 160, Parent.Width - 32)' % ist_typ("ZAHL"), "44", 'If(%s, "Wert", "Eingabe")' % ist_typ("ZAHL"),
-        '"Vorschau Eingabe"', DisplayMode="DisplayMode.Disabled", Visible=ist_typ("ZAHL", "TEXT")),
-    lbl("lblVsEinheit", 'Coalesce(%s.Einheit, "")' % CUR, "184", "80", "Parent.Width - 200", "44", size=14, Visible=ist_typ("ZAHL")),
-    dd("ddVsAuswahl", 'Filter(Split(Coalesce(%s.Auswahlwerte, ""), ";"), Trim(Value) <> "")' % CUR, "Value", '""', "false", "16", "80",
-       "Parent.Width - 32", "44", '"Vorschau Auswahl"', DisplayMode="DisplayMode.Edit", AllowEmptySelection="true", Visible=ist_typ("AUSWAHL")),
-    lbl("lblVsMehr", 'Concat(Filter(Split(Coalesce(%s.Auswahlwerte, ""), ";"), Trim(Value) <> "") As s, "☐ " & Trim(s.Value), Char(10))' % CUR,
-        "16", "80", "Parent.Width - 32", "84", size=13, VerticalAlign="VerticalAlign.Top", Visible=ist_typ("MEHRFACH")),
-    lbl("lblVsDatum", '"📅 TT.MM.JJJJ" & If(%s, "     🕒 hh : mm", "")' % ist_typ("DATUMZEIT"), "16", "80", "Parent.Width - 32", "44", size=14,
-        Visible=ist_typ("DATUM", "DATUMZEIT")),
-    lbl("lblVsRegeln", VS_REGELN, "16", "170", "Parent.Width - 32", "124", size=12, color="clrTextGrau", VerticalAlign="VerticalAlign.Top"),
-])
+# Vorschau-Karte (conVsKarte), lblVsTitel und lblVsListe mit Paket 30 entfernt (30.11.): die Prüfliste füllt die rechte Spalte.
 
 ed_rechts = con("conEdRechts", {"X": "940", "Y": "64", "Width": "Parent.Width - 940", "Height": "Parent.Height - 64", "Fill": "clrKarte",
                                 "BorderColor": "clrRahmen", "BorderThickness": "1"}, [
-    lbl("lblVsTitel", 'Switch(varAuswahlEbene, 3, "Vorschau – so sieht es der Prüfer", 2, "Diese Seite enthält", 1, "Dieser Bereich enthält", "Vorschau")',
-        "16", "6", "Parent.Width - 32", "30", size=14, bold=True),
-    vs_karte,
-    lbl("lblVsListe", 'If(varAuswahlEbene = 2, Concat(Sort(Filter(colP, KategorieID = varAuswahlID), RgReihenfolge * 1000000 + ID) As p, "• " & If(Trim(Coalesce(p.Abschnitt, "")) = "", "", Trim(p.Abschnitt) & " › ") & p.Title & "  (" & fnTypName(p.Eingabetyp.Value) & If(Coalesce(p.Pflicht, false), ", Pflicht", "") & If(Coalesce(p.BedingungPunkt, 0) <> 0, ", bedingt", "") & ")", Char(10)), '
-        'varAuswahlEbene = 1, Concat(Sort(Filter(colK, BereichID = varAuswahlID), RgReihenfolge * 1000000 + ID) As k, "• " & k.Title & "  (" & CountRows(Filter(colP, KategorieID = k.ID)) & " Prüfpunkte)", Char(10)), '
-        '"Links etwas antippen.")',
-        "16", "40", "Parent.Width - 32", "300", size=13, VerticalAlign="VerticalAlign.Top", Overflow="Overflow.Scroll",
-        Visible="varAuswahlEbene <> 3"),
     lbl("lblPrTitel", '"Prüfung: " & If(' + FEHLER_ANZ + ' = 0, "keine Fehler", ' + FEHLER_ANZ + ' & " Fehler") & If(' + HINWEIS_ANZ + ' > 0, ", " & ' + HINWEIS_ANZ + ' & " Hinweise", "")',
-        "16", "350", "Parent.Width - 32", "30", size=14, bold=True, Color='If(' + FEHLER_ANZ + ' > 0, clrFehler, clrErfolg)'),
-    gal("galPr", PRUEF_ITEMS, "16", "384", "Parent.Width - 32", "Parent.Height - 392", 52, [
+        "16", "8", "Parent.Width - 32", "30", size=14, bold=True, Color='If(' + FEHLER_ANZ + ' > 0, clrFehler, clrErfolg)'),
+    gal("galPr", PRUEF_ITEMS, "16", "44", "Parent.Width - 32", "Parent.Height - 52", 52, [
         lbl("lblPrPunkt", '"●"', "0", "0", "20", "Parent.TemplateHeight", size=12, Color='If(ThisItem.Art = "Fehler", clrFehler, clrWarnung)'),
         lbl("lblPrText", "ThisItem.Text", "22", "0", "Parent.TemplateWidth - 26", "Parent.TemplateHeight", size=12),
         btn("btnPrZeile", '""', "0", "0", "Parent.TemplateWidth", "Parent.TemplateHeight", "If(!varIsLoading && ThisItem.Ebene > 0,\n    " + ind(SPRUNG, 4) + "\n)",
             art="kopf", Fill="RGBA(0, 0, 0, 0)", HoverFill="RGBA(23, 20, 150, 0.06)", PressedFill="RGBA(23, 20, 150, 0.12)",
             DisabledFill="RGBA(0, 0, 0, 0)", **radius(0)),
     ], '"Prüfung des Rundgangs"'),
-    lbl("lblPrLeer", '"Alles in Ordnung ✓"', "16", "384", "Parent.Width - 32", "40", size=13, color="clrErfolg", Visible="IsEmpty(galPr.AllItems)"),
+    lbl("lblPrLeer", '"Alles in Ordnung ✓"', "16", "44", "Parent.Width - 32", "40", size=13, color="clrErfolg", Visible="IsEmpty(galPr.AllItems)"),
 ])
 
 # linke Spalte: Gliederung
@@ -2711,7 +2685,6 @@ TEXTE = [
     ("btnPBild", "Bild ändern", 13, 124, 16, 1), ("btnKoPruefer", "👤 Prüfer ›", 14, 180, 20, 1), ("btnPfZurueck", "← Ansprechpartner", 14, 210, 20, 1),
     ("lblPlKopfT", "Kopfdaten für das Protokoll", 13, 600, 0, 1), ("btnPCode", "🔑", 13, 48, 4, 1), ("btnAnCodes", "🔑 Zugangscodes ›", 14, 220, 20, 1),
     ("btnZcZurueck", "← Anleitungen", 14, 170, 20, 1), ("ddPCode", "Bedienteil Kältemaschine 1 (inaktiv oder gelöscht)", 14, 572, 60, 1),
-    ("lblVsTitel", "Vorschau – so sieht es der Prüfer", 14, 394, 0, 1),
     ("btnPNio", "⚠ Bei n.i.O.: Rückfrage + kritisch  ›", 12, 316, 20, 1), ("btnPNio", "Bei n.i.O.: nichts Besonderes  ›", 12, 316, 20, 1),
     ("btnPZahlMehr", "Verlauf/Vergleich  ›", 12, 204, 20, 1),
     ("btnLiMaengel", "⚠ Mängel (123 offen)  ›", 14, 260, 20, 1), ("btnMgHaken", "✓ Erledigt", 13, 112, 8, 1), ("btnMgHaken", "Wirklich?", 13, 112, 8, 1),
