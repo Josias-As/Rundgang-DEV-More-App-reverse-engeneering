@@ -2,11 +2,15 @@ If(!varIsLoading && Now() >= varSperreBis;
     Set(varSperreBis; DateAdd(Now(); 1; TimeUnit.Seconds));;
     Set(varPruefer; {Name: Coalesce(ThisItem.DisplayName; ThisItem.Mail); Email: Lower(ThisItem.Mail)});;
     Refresh(RG_Pruefer);;
-    If(IsBlank(LookUp(RG_Pruefer; Email = Lower(ThisItem.Mail)).ID);
-        IfError(Patch(RG_Pruefer; Defaults(RG_Pruefer); {Title: Coalesce(ThisItem.DisplayName; ThisItem.Mail); Email: Lower(ThisItem.Mail); Aktiv: true}); Notify("In die Prüferliste konnte nicht gespeichert werden – du prüfst trotzdem unter diesem Namen."; NotificationType.Warning));;
-        Refresh(RG_Pruefer);;
-        ClearCollect(colPrueferAlle; ShowColumns(RG_Pruefer; ID; Title; Email; Aktiv))
+    With({alt: LookUp(RG_Pruefer; Email = Lower(ThisItem.Mail))};
+        If(IsBlank(alt.ID);
+            If(IsError(Patch(RG_Pruefer; Defaults(RG_Pruefer); {Title: Coalesce(ThisItem.DisplayName; ThisItem.Mail); Email: Lower(ThisItem.Mail); Aktiv: true})); Notify("In die Prüferliste konnte nicht gespeichert werden – du prüfst trotzdem unter diesem Namen."; NotificationType.Warning));
+            !Coalesce(alt.Aktiv; false);
+            If(IsError(Patch(RG_Pruefer; LookUp(RG_Pruefer; ID = alt.ID); {Aktiv: true})); Notify("Die Prüferliste konnte nicht aktualisiert werden – du prüfst trotzdem unter diesem Namen."; NotificationType.Warning))
+        )
     );;
+    Refresh(RG_Pruefer);;
+    ClearCollect(colPrueferAlle; ShowColumns(RG_Pruefer; ID; Title; Email; Aktiv));;
     Reset(txtPwSuche);;
     Set(varPrWahl; false)
 )

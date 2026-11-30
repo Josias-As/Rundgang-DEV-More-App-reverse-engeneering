@@ -1,0 +1,1 @@
+If(!((Coalesce(varPruefer.Email; "") = "" || Coalesce(varPruefer.Name; "") = "")); Set(varPrWahl; false))

@@ -1728,11 +1728,15 @@ PR_WAEHLEN28 = ("If(!varIsLoading && Now() >= varSperreBis,\n"
                 "    Set(varPrWahl, false)\n)")
 PR_LADEN28 = "ClearCollect(colPrueferAlle, ShowColumns(RG_Pruefer, ID, Title, Email, Aktiv))"
 PR_NEU28 = ("    Refresh(RG_Pruefer);\n"
-            "    If(IsBlank(LookUp(RG_Pruefer, Email = Lower(ThisItem.Mail)).ID),\n"
-            "        IfError(Patch(RG_Pruefer, Defaults(RG_Pruefer), {Title: Coalesce(ThisItem.DisplayName, ThisItem.Mail), Email: Lower(ThisItem.Mail), Aktiv: true}), Notify(\"In die Prüferliste konnte nicht gespeichert werden – du prüfst trotzdem unter diesem Namen.\", NotificationType.Warning));\n"
-            "        Refresh(RG_Pruefer);\n"
-            "        " + PR_LADEN28 + "\n"
-            "    );\n")
+            "    With({alt: LookUp(RG_Pruefer, Email = Lower(ThisItem.Mail))},\n"
+            "        If(IsBlank(alt.ID),\n"
+            "            If(IsError(Patch(RG_Pruefer, Defaults(RG_Pruefer), {Title: Coalesce(ThisItem.DisplayName, ThisItem.Mail), Email: Lower(ThisItem.Mail), Aktiv: true})), Notify(\"In die Prüferliste konnte nicht gespeichert werden – du prüfst trotzdem unter diesem Namen.\", NotificationType.Warning)),\n"
+            "            !Coalesce(alt.Aktiv, false),\n"
+            "            If(IsError(Patch(RG_Pruefer, LookUp(RG_Pruefer, ID = alt.ID), {Aktiv: true})), Notify(\"Die Prüferliste konnte nicht aktualisiert werden – du prüfst trotzdem unter diesem Namen.\", NotificationType.Warning))\n"
+            "        )\n"
+            "    );\n"
+            "    Refresh(RG_Pruefer);\n"
+            "    " + PR_LADEN28 + ";\n")
 
 
 def paket28(st):

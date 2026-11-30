@@ -1,0 +1,1 @@
+Sort(Filter(colPrueferAlle; Coalesce(Aktiv; false) && Trim(Coalesce(Email; "")) <> "" && Trim(Coalesce(Title; "")) <> ""); Lower(Title))

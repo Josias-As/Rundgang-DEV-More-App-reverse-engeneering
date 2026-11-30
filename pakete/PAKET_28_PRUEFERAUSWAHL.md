@@ -8,8 +8,9 @@ Stand 30.11.2026. Erzeugt mit `werkzeuge/baukasten.py` (paket28), `werkzeuge/bui
 - Prüfer statt `User()` an allen Prüfer-Stellen (Start, Kategorie, kritisch, Abschluss, Unterschrift). `Geraetekonto` = angemeldetes Konto. **Admin bleibt am Konto** (`User()`).
 - Builder: Bildschirm **„👤 Prüfer“** wie in Paket 11 (Liste, aktiv/inaktiv, Personensuche).
 - **Fehler vom ersten Einsetzen sind eingebaut:** A16 Connector heißt in beiden Apps `'Office365-Benutzer'` (Vorab-Test V1), A18 Suchfelder nur an `varIsLoading`, A20 Liste mit `ShowColumns` und „gewählt“ = Name **und** E-Mail, A17 kein `IfError` als Wert (Builder-Prüfer-Bildschirm umgebaut auf `If(IsError(…))`), A19 Nachprüf-Liste am Ende + alle Formeln als Dateien in `pakete/paket28_formeln/`.
+- **Folge von Antwort 3:** Tippt der nächste Prüfer nicht auf „wechseln“, prüft er unter dem Namen des Vorgängers weiter. Ein Prüfer, der im Builder inaktiv gesetzt wird, bleibt bis zum Neustart oder Wechsel gewählt. Wer über „Andere Person suchen“ einen inaktiven Prüfer wählt, macht ihn wieder aktiv (wie im Builder).
 - Unterschrift, Kopfdaten, Paket 26 und 27 bleiben unverändert. Die Grundlage für `btnRgAktion` und `btnKaSpeichern` ist die Paket-26-Fassung aus dem Export.
-- Umfang: DEV 10 Properties + 11 neue Steuerelemente (`conPwWahl`), Builder 1 Bildschirm + 1 Knopf, Reparaturen in Teil 0. Generatoren 0 Fehler; Mutation DEV 13/13, Builder 19/19, Paket-28-Prüfungen 9/9 (kein `User()` an Prüfer-Stellen, `varIstAdmin` weiter `User()`, kein Zurücksetzen nach dem Abschluss, A16/A18/A20). **Nicht in Studio getestet.**
+- Umfang: DEV 10 Properties + 11 neue Steuerelemente (`conPwWahl`), Builder 1 Bildschirm + 1 Knopf, Reparaturen in Teil 0. Generatoren 0 Fehler; Mutation DEV 13/13, Builder 19/19, Paket-28-Prüfungen 9/9 (kein `User()` an Prüfer-Stellen, `varIstAdmin` weiter `User()`, kein Zurücksetzen nach dem Abschluss, A16/A18/A20). Unabhängig geprüft (`arbeit/2026-11-30_Paket28/pruefung_unabhaengig.md`, kein hoher Befund, alle 8 Befunde eingearbeitet) → **zum Einfügen freigegeben. Nicht in Studio getestet.**
 
 ## Teil 0 – Reparaturen aus dem Export 30.11. (zuerst)
 
@@ -209,11 +210,15 @@ Keine neuen Spalten. `RG_Pruefer` (Title, Email, Aktiv) und `RG_Durchfuehrungen.
                     Set(varSperreBis, DateAdd(Now(), 1, TimeUnit.Seconds));
                     Set(varPruefer, {Name: Coalesce(ThisItem.DisplayName, ThisItem.Mail), Email: Lower(ThisItem.Mail)});
                     Refresh(RG_Pruefer);
-                    If(IsBlank(LookUp(RG_Pruefer, Email = Lower(ThisItem.Mail)).ID),
-                        IfError(Patch(RG_Pruefer, Defaults(RG_Pruefer), {Title: Coalesce(ThisItem.DisplayName, ThisItem.Mail), Email: Lower(ThisItem.Mail), Aktiv: true}), Notify("In die Prüferliste konnte nicht gespeichert werden – du prüfst trotzdem unter diesem Namen.", NotificationType.Warning));
-                        Refresh(RG_Pruefer);
-                        ClearCollect(colPrueferAlle, ShowColumns(RG_Pruefer, ID, Title, Email, Aktiv))
+                    With({alt: LookUp(RG_Pruefer, Email = Lower(ThisItem.Mail))},
+                        If(IsBlank(alt.ID),
+                            If(IsError(Patch(RG_Pruefer, Defaults(RG_Pruefer), {Title: Coalesce(ThisItem.DisplayName, ThisItem.Mail), Email: Lower(ThisItem.Mail), Aktiv: true})), Notify("In die Prüferliste konnte nicht gespeichert werden – du prüfst trotzdem unter diesem Namen.", NotificationType.Warning)),
+                            !Coalesce(alt.Aktiv, false),
+                            If(IsError(Patch(RG_Pruefer, LookUp(RG_Pruefer, ID = alt.ID), {Aktiv: true})), Notify("Die Prüferliste konnte nicht aktualisiert werden – du prüfst trotzdem unter diesem Namen.", NotificationType.Warning))
+                        )
                     );
+                    Refresh(RG_Pruefer);
+                    ClearCollect(colPrueferAlle, ShowColumns(RG_Pruefer, ID, Title, Email, Aktiv));
                     Reset(txtPwSuche);
                     Set(varPrWahl, false)
                 )
@@ -1092,17 +1097,20 @@ Screens:
 | T5 | „Rundgang abschließen“ | Unterschrift-Fenster mit dem Namen der gewählten Person |
 | T6 | Unterschreiben und abschließen | Protokoll mit Unterschrift und Name der gewählten Person; Mängel `FestgestelltVon` = ihre E-Mail |
 | T7 | Zurück zur Startseite | **Kein** „Wer prüft?“: oben steht weiter derselbe Name (Antwort 3) |
-| T8 | App schließen und neu öffnen | „Wer prüft?“ erscheint wieder |
+| T8 | App ganz beenden (Tablet: aus der Liste der offenen Apps wegwischen; Browser: Seite neu laden) und neu öffnen | „Wer prüft?“ erscheint wieder (nur Minimieren startet die App nicht neu) |
 | T9 | Builder › Ansprechpartner › 👤 Prüfer: Person suchen, „+“; Eintrag inaktiv | Suchfeld ist bedienbar (A18); erscheint/verschwindet in der App-Auswahl (nach Neustart) |
 | T10 | Mitten im Lauf Prüfer wechseln, Kategorie speichern | neue Kategorie mit neuem Prüfer, ältere behalten ihren; Unterschrift leistet, wer abschließt |
 | T11 | Kritischer Mangel → „Bescheid gegeben“ | `KritischVon` = gewählte Person |
 | T12 | Admin-Funktionen (Testmodus usw.) | hängen weiter am angemeldeten Konto, nicht am gewählten Prüfer |
 | T13 | Startseite: „Weiter ›“ im roten Hinweis direkt nach dem Start | erst „Wer prüft?“, der Hinweis liegt darunter |
-| T14 (A20) | In SharePoint bei einem Prüfer `Title` leeren, App neu starten | dieser Eintrag erscheint **nicht** in der Liste; ein Prüfer ohne Namen kann nicht gewählt werden, „Schließen“ bleibt weg. Danach `Title` wieder eintragen |
+| T14 (A20) | In SharePoint bei einem Prüfer `Title` auf ein Leerzeichen setzen (Pflichtspalte), App neu starten | dieser Eintrag erscheint **nicht** in der Liste; ein Prüfer ohne Namen kann nicht gewählt werden, „Schließen“ bleibt weg. Danach `Title` wieder eintragen |
+| T15 | Builder: Prüfer auf „inaktiv“, DEV neu starten | erscheint nicht mehr in der Liste. Über „Andere Person suchen“ gewählt → wird wieder aktiv (in `RG_Pruefer` und im Builder) |
+
+Alle Tests immer ab der Startseite (`scrStart`) beginnen, in Studio also nicht direkt auf einem anderen Bildschirm in die Vorschau gehen – sonst ist kein Prüfer gewählt.
 
 ## Rückweg
 
-Vorher-Fassungen aus dem Anhang einsetzen, `conPwWahl` (DEV) bzw. `scrPruefer` und `btnKoPruefer` (Builder) löschen, Datenquellen `RG_Pruefer` und Office 365-Benutzer entfernen (= Stand Paket 25/26). Teil 0 bleibt.
+Reihenfolge, sonst wird es rot: 1. Vorher-Fassungen aus dem Anhang einsetzen (alle 10 DEV-Properties). 2. `conPwWahl` (DEV) bzw. `btnKoPruefer`, dann `scrPruefer` (Builder) löschen. 3. Zuletzt die Datenquellen `RG_Pruefer` und Office 365-Benutzer entfernen (= Stand Paket 25/26). Teil 0 bleibt.
 
 ## Nachprüf-Liste (A19) – nach dem Einsetzen jede Zeile in Studio vergleichen
 
@@ -1127,6 +1135,9 @@ Alle Formeln stehen zusätzlich als Dateien in `pakete/paket28_formeln/` (eine D
 | `DEV btnPwName.OnSelect` | `If(!varIsLoading && Now() >= varSperreBis; Se` | `Set(varPruefer` | `; Reset(txtPwSuche);; Set(varPrWahl; false) )` |
 | `DEV btnPwTreffer.OnSelect` | `If(!varIsLoading && Now() >= varSperreBis; Se` | `Patch(RG_Pruefer` | `; Reset(txtPwSuche);; Set(varPrWahl; false) )` |
 | `DEV txtPwSuche.DisplayMode` | `If(varIsLoading; DisplayMode.View; DisplayMod` | `If(varIsLoading` | `sLoading; DisplayMode.View; DisplayMode.Edit)` |
+| `DEV galPwListe.Items` | `Sort(Filter(colPrueferAlle; Coalesce(Aktiv; f` | `Trim(Coalesce(Title` | `im(Coalesce(Title; "")) <> ""); Lower(Title))` |
+| `DEV btnPwZu.OnSelect` | `If(!((Coalesce(varPruefer.Email; "") = "" \|\| ` | `Set(varPrWahl; false)` | `efer.Name; "") = "")); Set(varPrWahl; false))` |
+| `DEV lblPwHinweis.Text` | `"Bitte deinen Namen antippen. Er gilt, bis du` | `oder die App neu startest` | `„wechseln“ tippst oder die App neu startest."` |
 | `Builder scrPruefer.OnVisible` | `Set(varIsLoading; true);; Set(varLadeText; ""` | `ShowColumns(RG_Pruefer` | ` Reset(txtPfSuche);; Set(varIsLoading; false)` |
 | `Builder galPfSuche.Items` | `If(Len(Trim(txtPfSuche.Text)) >= 3; Filter('O` | `'Office365-Benutzer'.SearchUserV2` | `e}).value; !IsBlank(Mail) && AccountEnabled))` |
 | `Builder txtPfSuche.DisplayMode` | `If(varIsLoading; DisplayMode.View; DisplayMod` | `If(varIsLoading` | `sLoading; DisplayMode.View; DisplayMode.Edit)` |
