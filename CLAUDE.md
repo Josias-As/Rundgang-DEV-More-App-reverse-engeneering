@@ -105,6 +105,8 @@ Stand: 27.10.2026. Kennzeichnung: **belegt** (Export/Dokument), **gemessen**, **
 - **Tagesrundgang (30.11.), Idee, noch nicht gebaut:** alle Rundgänge eines Tages nacheinander, eine Unterschrift am Ende, ein Gesamt-PDF, Einzel-PDFs nur im Archiv. Entwurf zur Abstimmung: Artifact https://claude.ai/artifact/7hGTyyqVSV4jEEm93hT5bA, Prompt `arbeit/2026-11-30_Tagesrundgang/`.
 - **Reihenfolge ab 09.11. (Vorschlag):** 25 → 24 → 26 Fehler A3, A4, A5, A9, A10, A12, A13, A14 → B1–B4 + D1 → 27 vor Go-live (Archiv-Schalter) → 28 Flows rückmelden → 29 Zurücksetzen mit Code → 30 Aufräumen C1–C27.
 
+- **Einsetz-Status:** `status/EINSETZ_STATUS.md` (pflegt der Einsetz-Chat, neueste oben) – **vor jeder Stand-Frage lesen** (`git pull`). Stand 30.11. 15:14: P28 ✅ in beiden Apps (Abweichung: DEV-Connector heißt `Office365Users`, Builder `'Office365-Benutzer'`; `lblStartNutzer` ersetzt durch Knopf `btnStartNutzer` „👤 Name ▾“ in `conStartKopf` → beim nächsten Abgleich als Soll übernehmen), P29 + P30 🟡 eingebaut, Export-Abgleich offen. Abschnitt „WZB“ → „AV“ (Prüfpunkte 521, 812, 567). Lehre: Browser auf Englisch (`Accept-Language`) zerstört eingegebene Formeln → vor dem Einsetzen prüfen, dass die Formelleiste `;` zeigt.
+
 ## 5a. Fragen an Josias (30.11.)
 - **Fragen immer über die Abfragefelder (AskUserQuestion)**, nie als langer Text. Erst kurze Antwort/Ergebnis, die Abfrage danach. Kontext knapp in die Optionen.
 
