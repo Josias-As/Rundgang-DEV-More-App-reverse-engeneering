@@ -11,8 +11,9 @@ Stand 30.11.2026. Erzeugt mit `werkzeuge/builder.py` (`scr_maengel`, Prüfung `p
 - **Vollansicht rechts:** alles zum Mangel, Verlauf „festgestellt … von …, erledigt … von …“, Fotos öffnen, **Protokoll (PDF)** des Laufs, Status Offen / In Arbeit / Erledigt, Maßnahme, Verantwortlich, Frist (bei „In Arbeit“ automatisch +7 Tage, wenn leer), Kommentar zur Erledigung, Speichern.
 - **Gespeichert beim Erledigen:** `ErledigtAm` (heute), `ErledigtVon` (Name), `ErledigtVonEmail` – vom angemeldeten Builder-Konto. „Wieder öffnen“ löscht diese drei.
 - **Reiter „PDF-Berichte“:** abgeschlossene Läufe im Zeitraum mit Datum, Rundgang, Prüfer, Zahl der Mängel (davon offen) und „PDF öffnen ›“. Filter: alle / mit Mängeln / mit offenen Mängeln.
-- **Später (eigene kleine Pakete, ohne neue Spalten):** „Wiederkehrend (3× in 90 Tagen)“ und „vermutlich behoben“.
-- Jede Schreibstelle liest den Mangel frisch (`Refresh` + `LookUp`), sperrt Doppelklick und liest nach (Generator-Prüfung `pruefe_maengel`, 4 Schreibstellen). Umfang: 1 Bildschirm + 1 Knopf, 3 Properties. Generator 0 Fehler, Mutation 22/22. Unabhängig geprüft (`arbeit/2026-11-30_Paket29_Maengel/pruefung_unabhaengig.md`, Befunde 1–9 eingearbeitet) → **zum Einfügen freigegeben. Nicht in Studio getestet.**
+- **Wie oft und wie lange (Ergänzung 30.11.):** Orange Marke in der Zeile, z. B. „3× · seit 21 Tagen“, wenn derselbe Mangel (gleicher Rundgang + gleiche Frage) mehrfach festgestellt wurde oder seit mindestens 7 Tagen offen ist. In der Vollansicht: „Kam 3× vor: 09.11., 16.11., 23.11. · zuerst vor 21 Tagen“. Gezählt wird im geladenen Zeitraum (Standard „Alles“), Testläufe nur wenn eingeschaltet.
+- **Später (kleines Paket, ohne neue Spalten):** „vermutlich behoben“.
+- Jede Schreibstelle liest den Mangel frisch (`Refresh` + `LookUp`), sperrt Doppelklick und liest nach (Generator-Prüfung `pruefe_maengel`, 4 Schreibstellen). Umfang: 1 Bildschirm + 1 Knopf, 7 Properties. Generator 0 Fehler, Mutation 22/22. Unabhängig geprüft (`arbeit/2026-11-30_Paket29_Maengel/pruefung_unabhaengig.md`, Befunde 1–9 eingearbeitet) → **zum Einfügen freigegeben. Nicht in Studio getestet.**
 - **Zeitraum** bezieht sich auf das Datum, an dem der Mangel **festgestellt** wurde (steht oben rechts dabei). Hängt das Laden, führt „Zur Übersicht“ im Ladefenster zurück.
 
 ## Teil B – Builder
@@ -806,9 +807,26 @@ Screens:
                   Height: =24
                   Size: =14
                   Text: =ThisItem.Frage
-                  Width: =Parent.TemplateWidth - 200
+                  Width: =Parent.TemplateWidth - 364
                   Wrap: =false
                   X: =70
+                  Y: =6
+            - lblMgWdh:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =clrWarnung
+                  Fill: =clrWarnungHell
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =22
+                  Size: =11
+                  Text: |-
+                    =With({w: Filter(colMg As o, o.RundgangName = ThisItem.RundgangName && o.Frage = ThisItem.Frage && (varMgTest || !Coalesce(o.TestDatensatz, false)))}, If(CountRows(w) > 1, CountRows(w) & "× · ", "") & "seit " & DateDiff(Min(w, FestgestelltAm), Now(), TimeUnit.Days) & " Tagen")
+                  Visible: |-
+                    =With({w: Filter(colMg As o, o.RundgangName = ThisItem.RundgangName && o.Frage = ThisItem.Frage && (varMgTest || !Coalesce(o.TestDatensatz, false)))}, CountRows(w) > 1 || (ThisItem.Status.Value <> mgErledigt && DateDiff(ThisItem.FestgestelltAm, Now(), TimeUnit.Days) >= 7))
+                  Width: =160
+                  X: =Parent.TemplateWidth - 288
                   Y: =6
             - lblMgOrt:
                 Control: Label@2.5.1
@@ -1011,12 +1029,25 @@ Screens:
                   Wrap: =false
                   X: =16
                   Y: =78
+            - lblMgDWdh:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =If(CountRows(Filter(colMg As o, o.RundgangName = LookUp(colMg, ID = varMgID).RundgangName && o.Frage = LookUp(colMg, ID = varMgID).Frage && (varMgTest || !Coalesce(o.TestDatensatz, false)))) > 1, clrWarnung, clrTextGrau)
+                  Font: =Font.'Segoe UI'
+                  Height: =20
+                  Size: =12
+                  Text: |-
+                    =With({w: Filter(colMg As o, o.RundgangName = LookUp(colMg, ID = varMgID).RundgangName && o.Frage = LookUp(colMg, ID = varMgID).Frage && (varMgTest || !Coalesce(o.TestDatensatz, false)))}, If(CountRows(w) > 1, "Kam " & CountRows(w) & "× vor: " & Concat(Sort(w, FestgestelltAm) As q, Text(q.FestgestelltAm, "dd.mm."), ", ") & "  ·  zuerst vor " & DateDiff(Min(w, FestgestelltAm), Now(), TimeUnit.Days) & " Tagen", "Bisher nur einmal festgestellt (im geladenen Zeitraum)."))
+                  Width: =Parent.Width - 32
+                  Wrap: =false
+                  X: =16
+                  Y: =98
             - lblMgDWert:
                 Control: Label@2.5.1
                 Properties:
                   Color: =clrText
                   Font: =Font.'Segoe UI'
-                  Height: =44
+                  Height: =26
                   Overflow: =Overflow.Scroll
                   Size: =13
                   Text: |-
@@ -1024,7 +1055,7 @@ Screens:
                   VerticalAlign: =VerticalAlign.Top
                   Width: =Parent.Width - 32
                   X: =16
-                  Y: =100
+                  Y: =118
             - galMgFotos:
                 Control: Gallery@2.15.0
                 Variant: Vertical
@@ -1764,7 +1795,75 @@ Set(varMgID; 0)
 
 **Nachprüfen:** endet auf `Set(varMgID; 0)`
 
-### B2.3 · `scrListe.OnVisible`
+### B2.3 · `galPr.Height`
+
+**Pfad:** `scrEditor › conEdRechts › galPr` → Height
+
+```
+Parent.Height - 52
+```
+
+```diff
+-Parent.Height - 392
++Parent.Height - 52
+```
+
+**Kurz erklärt:** 
+
+**Nachprüfen:** endet auf `Parent.Height - 52`
+
+### B2.4 · `galPr.Y`
+
+**Pfad:** `scrEditor › conEdRechts › galPr` → Y
+
+```
+44
+```
+
+```diff
+-384
++44
+```
+
+**Kurz erklärt:** 
+
+**Nachprüfen:** endet auf `44`
+
+### B2.5 · `lblPrLeer.Y`
+
+**Pfad:** `scrEditor › conEdRechts › lblPrLeer` → Y
+
+```
+44
+```
+
+```diff
+-384
++44
+```
+
+**Kurz erklärt:** 
+
+**Nachprüfen:** endet auf `44`
+
+### B2.6 · `lblPrTitel.Y`
+
+**Pfad:** `scrEditor › conEdRechts › lblPrTitel` → Y
+
+```
+8
+```
+
+```diff
+-350
++8
+```
+
+**Kurz erklärt:** 
+
+**Nachprüfen:** endet auf `8`
+
+### B2.7 · `scrListe.OnVisible`
 
 **Pfad:** `scrListe` → OnVisible
 
@@ -1808,6 +1907,8 @@ Set(varIsLoading; false)
 | T13 | Ansicht „Von mir erledigt“ | nur die in T9/T11 erledigten Mängel; Kachel „überfällig“ antippen → Ansicht springt auf „Überfällig“, nur Mängel mit Frist vor heute |
 | T13b | Kommentar zur Erledigung tippen, dann Status „Erledigt“ | Kommentar bleibt im Feld stehen; „Speichern“ speichert ihn |
 | T13c | 2 Mängel ankreuzen, dann Ansicht oder Zeitraum wechseln | Auswahl ist leer (nichts Unsichtbares wird mit erledigt) |
+| T13e | Denselben Prüfpunkt in zwei Läufen n.i.O. melden (Testlauf, „Testläufe“ an) | beide Zeilen zeigen „2× · seit … Tagen“; Vollansicht „Kam 2× vor: …“ mit beiden Daten |
+| T13f | Mangel, der seit 7+ Tagen offen ist und nur einmal vorkam | Marke „seit n Tagen“ (ohne „×“); erledigte Einzelmängel ohne Marke |
 | T13d | Mangel mit 4 oder mehr Fotos | alle Fotos als Knöpfe sichtbar (2 Zeilen, darüber scrollen) |
 | T14 | Reiter „PDF-Berichte“ → „PDF öffnen ›“ | Protokoll öffnet im Browser; Läufe ohne Archiv zeigen „noch nicht archiviert“ (gesperrt) |
 | T15 | „Testläufe“ an/aus | Testläufe erscheinen/verschwinden in beiden Reitern und in den Zahlen |
@@ -1914,6 +2015,30 @@ Set(varNioOffen; false);;
 Set(varKoID; 0);;
 Set(varZaOffen; false);;
 Set(varAnID; 0)
+```
+
+**Builder `galPr.Height` vorher**
+
+```
+Parent.Height - 392
+```
+
+**Builder `galPr.Y` vorher**
+
+```
+384
+```
+
+**Builder `lblPrLeer.Y` vorher**
+
+```
+384
+```
+
+**Builder `lblPrTitel.Y` vorher**
+
+```
+350
 ```
 
 **Builder `scrListe.OnVisible` vorher**

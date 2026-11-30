@@ -2053,6 +2053,9 @@ MG_LADEN = ("Set(varIsLoading, true);\nSet(varLadeText, \"Mängel werden geladen
             "Set(varIsLoading, false)")
 MG_RESET = "Reset(txtMgDMassnahme);\nReset(txtMgDVerantw);\nReset(dpMgDFrist);\nReset(txtMgDErlKom)"
 MG_NAME = 'Coalesce(LookUp(colMgPruefer As q, Lower(q.Email) = Lower(Coalesce(%s, ""))).Title, %s, "")'
+MG_GRUPPE = ('Filter(colMg As o, o.RundgangName = %(x)s.RundgangName && o.Frage = %(x)s.Frage && (varMgTest || !Coalesce(o.TestDatensatz, false)))')
+MG_WDH_TEXT = ('With({w: ' + MG_GRUPPE + '}, If(CountRows(w) > 1, CountRows(w) & "× · ", "") & "seit " & DateDiff(Min(w, FestgestelltAm), Now(), TimeUnit.Days) & " Tagen")')
+MG_WDH_SICHT = ('With({w: ' + MG_GRUPPE + '}, CountRows(w) > 1 || (%(x)s.Status.Value <> mgErledigt && DateDiff(%(x)s.FestgestelltAm, Now(), TimeUnit.Days) >= 7))')
 MG_NACH = ("Patch(colMg, LookUp(colMg, ID = {id}), LookUp(RG_Maengel, ID = {id}));\n")
 
 
@@ -2165,7 +2168,9 @@ mg_zeile = [
         Visible="ThisItem.Status.Value <> mgErledigt"),
     lbl("lblMgPunkt", '"●"', "50", "0", "18", "Parent.TemplateHeight - 4", size=14,
         Color="If(ThisItem.Status.Value = mgErledigt, clrErfolg, ThisItem.Status.Value = mgInArbeit, clrWarnung, clrFehler)"),
-    lbl("lblMgFrage", "ThisItem.Frage", "70", "6", "Parent.TemplateWidth - 200", "24", size=14, bold=True, Wrap="false"),
+    lbl("lblMgFrage", "ThisItem.Frage", "70", "6", "Parent.TemplateWidth - 364", "24", size=14, bold=True, Wrap="false"),
+    lbl("lblMgWdh", MG_WDH_TEXT % {"x": "ThisItem"}, "Parent.TemplateWidth - 288", "6", "160", "22", size=11, bold=True, color="clrWarnung",
+        Fill="clrWarnungHell", Align="Align.Center", Visible=MG_WDH_SICHT % {"x": "ThisItem"}),
     lbl("lblMgOrt", 'Coalesce(ThisItem.RundgangName, "") & "  ›  " & Coalesce(ThisItem.BereichName, "") & "  ›  " & Coalesce(ThisItem.KategorieName, "") & '
         'If(Trim(Coalesce(ThisItem.Wert, "")) = "", "", "  ·  Wert: " & ThisItem.Wert)',
         "70", "30", "Parent.TemplateWidth - 200", "20", size=12, color="clrTextGrau", Wrap="false"),
@@ -2195,8 +2200,10 @@ mg_detail = con("conMgDetail", {"X": "748", "Y": "248", "Width": "Parent.Width -
         'If(%(c)s.Status.Value = mgErledigt, "  ·  erledigt" & If(IsBlank(%(c)s.ErledigtAm), "", " " & Text(%(c)s.ErledigtAm, "dd.mm.yyyy")) & If(Coalesce(%(c)s.ErledigtVon, "") = "", "", " von " & %(c)s.ErledigtVon), "")'
         % {"c": MG_CUR, "n1": MG_NAME % (MG_CUR + ".FestgestelltVon", MG_CUR + ".FestgestelltVon")},
         "16", "78", "Parent.Width - 32", "20", size=12, Wrap="false"),
+    lbl("lblMgDWdh", 'With({w: ' + MG_GRUPPE % {"x": MG_CUR} + '}, If(CountRows(w) > 1, "Kam " & CountRows(w) & "× vor: " & Concat(Sort(w, FestgestelltAm) As q, Text(q.FestgestelltAm, "dd.mm."), ", ") & "  ·  zuerst vor " & DateDiff(Min(w, FestgestelltAm), Now(), TimeUnit.Days) & " Tagen", "Bisher nur einmal festgestellt (im geladenen Zeitraum)."))',
+        "16", "98", "Parent.Width - 32", "20", size=12, Wrap="false", Color='If(CountRows(' + MG_GRUPPE % {"x": MG_CUR} + ') > 1, clrWarnung, clrTextGrau)'),
     lbl("lblMgDWert", 'If(Trim(Coalesce(%(c)s.Wert, "")) = "", "", "Wert: " & %(c)s.Wert & Char(10)) & "Kommentar: " & Coalesce(%(c)s.Kommentar, "–")' % {"c": MG_CUR},
-        "16", "100", "Parent.Width - 32", "44", size=13, VerticalAlign="VerticalAlign.Top", Overflow="Overflow.Scroll"),
+        "16", "118", "Parent.Width - 32", "26", size=13, VerticalAlign="VerticalAlign.Top", Overflow="Overflow.Scroll"),
     gal("galMgFotos", 'Filter(Split(Coalesce(%s.FotoUrls, ""), " | "), Trim(Value) <> "")' % MG_CUR, "16", "148", "Parent.Width - 236", "72", 36, [
         btn("btnMgFoto", '"📷 öffnen"', "0", "0", "Parent.TemplateWidth - 6", "32", "Launch(Trim(ThisItem.Value))", art="sekundaer", size=12,
             PaddingLeft="2", PaddingRight="2"),
@@ -2687,7 +2694,7 @@ TEXTE = [
     ("btnZcZurueck", "← Anleitungen", 14, 170, 20, 1), ("ddPCode", "Bedienteil Kältemaschine 1 (inaktiv oder gelöscht)", 14, 572, 60, 1),
     ("btnPNio", "⚠ Bei n.i.O.: Rückfrage + kritisch  ›", 12, 316, 20, 1), ("btnPNio", "Bei n.i.O.: nichts Besonderes  ›", 12, 316, 20, 1),
     ("btnPZahlMehr", "Verlauf/Vergleich  ›", 12, 204, 20, 1),
-    ("btnLiMaengel", "⚠ Mängel (123 offen)  ›", 14, 260, 20, 1), ("btnMgHaken", "✓ Erledigt", 13, 112, 8, 1), ("btnMgHaken", "Wirklich?", 13, 112, 8, 1),
+    ("btnLiMaengel", "⚠ Mängel (123 offen)  ›", 14, 260, 20, 1), ("btnMgHaken", "✓ Erledigt", 13, 112, 8, 1), ("lblMgWdh", "12× · seit 365 Tagen", 11, 160, 10, 1), ("btnMgHaken", "Wirklich?", 13, 112, 8, 1),
     ("btnMgWahlAlle", "Wirklich 123 erledigen?", 14, 300, 20, 1), ("btnMgWahlAlle", "✓ Ausgewählte erledigen", 14, 300, 20, 1),
     ("btnMgDPdf", "Protokoll (PDF) ›", 12, 196, 20, 1), ("btnMgFoto", "📷 öffnen", 12, 110, 8, 1), ("btnMgPOeffnen", "noch nicht archiviert", 13, 220, 20, 1),
     ("btnMgTest", "✓ Testläufe", 13, 152, 20, 1), ("ddMgAnsicht", "Von mir erledigt", 13, 210, 60, 1), ("ddMgZeitraum", "Eigener Zeitraum", 13, 210, 60, 1),

@@ -34,7 +34,8 @@ def main():
          "- **Vollansicht rechts:** alles zum Mangel, Verlauf „festgestellt … von …, erledigt … von …“, Fotos öffnen, **Protokoll (PDF)** des Laufs, Status Offen / In Arbeit / Erledigt, Maßnahme, Verantwortlich, Frist (bei „In Arbeit“ automatisch +7 Tage, wenn leer), Kommentar zur Erledigung, Speichern.",
          "- **Gespeichert beim Erledigen:** `ErledigtAm` (heute), `ErledigtVon` (Name), `ErledigtVonEmail` – vom angemeldeten Builder-Konto. „Wieder öffnen“ löscht diese drei.",
          "- **Reiter „PDF-Berichte“:** abgeschlossene Läufe im Zeitraum mit Datum, Rundgang, Prüfer, Zahl der Mängel (davon offen) und „PDF öffnen ›“. Filter: alle / mit Mängeln / mit offenen Mängeln.",
-         "- **Später (eigene kleine Pakete, ohne neue Spalten):** „Wiederkehrend (3× in 90 Tagen)“ und „vermutlich behoben“.",
+         "- **Wie oft und wie lange (Ergänzung 30.11.):** Orange Marke in der Zeile, z. B. „3× · seit 21 Tagen“, wenn derselbe Mangel (gleicher Rundgang + gleiche Frage) mehrfach festgestellt wurde oder seit mindestens 7 Tagen offen ist. In der Vollansicht: „Kam 3× vor: 09.11., 16.11., 23.11. · zuerst vor 21 Tagen“. Gezählt wird im geladenen Zeitraum (Standard „Alles“), Testläufe nur wenn eingeschaltet.",
+         "- **Später (kleines Paket, ohne neue Spalten):** „vermutlich behoben“.",
          "- Jede Schreibstelle liest den Mangel frisch (`Refresh` + `LookUp`), sperrt Doppelklick und liest nach (Generator-Prüfung `pruefe_maengel`, 4 Schreibstellen). "
          "Umfang: 1 Bildschirm + 1 Knopf, %d Properties. Generator 0 Fehler, Mutation 22/22. Unabhängig geprüft (`arbeit/2026-11-30_Paket29_Maengel/pruefung_unabhaengig.md`, Befunde 1–9 eingearbeitet) → **zum Einfügen freigegeben. Nicht in Studio getestet.**" % len(keys_b),
          "- **Zeitraum** bezieht sich auf das Datum, an dem der Mangel **festgestellt** wurde (steht oben rechts dabei). Hängt das Laden, führt „Zur Übersicht“ im Ladefenster zurück.", ""] + zb + [
@@ -54,6 +55,8 @@ def main():
          "| T13 | Ansicht „Von mir erledigt“ | nur die in T9/T11 erledigten Mängel; Kachel „überfällig“ antippen → Ansicht springt auf „Überfällig“, nur Mängel mit Frist vor heute |",
          "| T13b | Kommentar zur Erledigung tippen, dann Status „Erledigt“ | Kommentar bleibt im Feld stehen; „Speichern“ speichert ihn |",
          "| T13c | 2 Mängel ankreuzen, dann Ansicht oder Zeitraum wechseln | Auswahl ist leer (nichts Unsichtbares wird mit erledigt) |",
+         "| T13e | Denselben Prüfpunkt in zwei Läufen n.i.O. melden (Testlauf, „Testläufe“ an) | beide Zeilen zeigen „2× · seit … Tagen“; Vollansicht „Kam 2× vor: …“ mit beiden Daten |",
+         "| T13f | Mangel, der seit 7+ Tagen offen ist und nur einmal vorkam | Marke „seit n Tagen“ (ohne „×“); erledigte Einzelmängel ohne Marke |",
          "| T13d | Mangel mit 4 oder mehr Fotos | alle Fotos als Knöpfe sichtbar (2 Zeilen, darüber scrollen) |",
          "| T14 | Reiter „PDF-Berichte“ → „PDF öffnen ›“ | Protokoll öffnet im Browser; Läufe ohne Archiv zeigen „noch nicht archiviert“ (gesperrt) |",
          "| T15 | „Testläufe“ an/aus | Testläufe erscheinen/verschwinden in beiden Reitern und in den Zahlen |", "",

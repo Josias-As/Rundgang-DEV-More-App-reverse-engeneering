@@ -1,4 +1,4 @@
-Rundgang-Builder: 8 Bildschirme, 456 Steuerelemente, 6470 Properties, 64 Variablen, 18 Funktionen
+Rundgang-Builder: 8 Bildschirme, 458 Steuerelemente, 6491 Properties, 64 Variablen, 18 Funktionen
 Patch-Felder geprüft: 358
 YAML scrListe: 636 Properties zeichengleich zurückgelesen
 YAML scrEditor: 3092 Properties zeichengleich zurückgelesen
@@ -7,7 +7,7 @@ YAML scrKontakte: 396 Properties zeichengleich zurückgelesen
 YAML scrAnleitungen: 279 Properties zeichengleich zurückgelesen
 YAML scrCodes: 280 Properties zeichengleich zurückgelesen
 YAML scrPruefer: 196 Properties zeichengleich zurückgelesen
-YAML scrMaengel: 1114 Properties zeichengleich zurückgelesen
+YAML scrMaengel: 1135 Properties zeichengleich zurückgelesen
 
 Prüferauswahl (Paket 28):
   Prüfer-Bildschirm: Connector 'Office365-Benutzer', Suchfeld, Laden, IfError geprüft
@@ -85,6 +85,7 @@ Textbreiten (Segoe UI, Schätzung je Zeichenart, Punkt -> Pixel x 1,333):
   btnPZahlMehr            169 px (+10 %) /  184 px, 1 Zeile(n), erlaubt 1  ok  'Verlauf/Vergleich  ›'
   btnLiMaengel            237 px (+10 %) /  240 px, 1 Zeile(n), erlaubt 1  ok  '⚠ Mängel (123 offen)  ›'
   btnMgHaken               93 px (+10 %) /  104 px, 1 Zeile(n), erlaubt 1  ok  '✓ Erledigt'
+  lblMgWdh                147 px (+10 %) /  150 px, 1 Zeile(n), erlaubt 1  ok  '12× · seit 365 Tagen'
   btnMgHaken               80 px (+10 %) /  104 px, 1 Zeile(n), erlaubt 1  ok  'Wirklich?'
   btnMgWahlAlle           213 px (+10 %) /  280 px, 1 Zeile(n), erlaubt 1  ok  'Wirklich 123 erledigen?'
   btnMgWahlAlle           235 px (+10 %) /  280 px, 1 Zeile(n), erlaubt 1  ok  '✓ Ausgewählte erledigen'

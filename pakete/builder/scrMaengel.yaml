@@ -734,9 +734,26 @@ Screens:
                   Height: =24
                   Size: =14
                   Text: =ThisItem.Frage
-                  Width: =Parent.TemplateWidth - 200
+                  Width: =Parent.TemplateWidth - 364
                   Wrap: =false
                   X: =70
+                  Y: =6
+            - lblMgWdh:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =clrWarnung
+                  Fill: =clrWarnungHell
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =22
+                  Size: =11
+                  Text: |-
+                    =With({w: Filter(colMg As o, o.RundgangName = ThisItem.RundgangName && o.Frage = ThisItem.Frage && (varMgTest || !Coalesce(o.TestDatensatz, false)))}, If(CountRows(w) > 1, CountRows(w) & "× · ", "") & "seit " & DateDiff(Min(w, FestgestelltAm), Now(), TimeUnit.Days) & " Tagen")
+                  Visible: |-
+                    =With({w: Filter(colMg As o, o.RundgangName = ThisItem.RundgangName && o.Frage = ThisItem.Frage && (varMgTest || !Coalesce(o.TestDatensatz, false)))}, CountRows(w) > 1 || (ThisItem.Status.Value <> mgErledigt && DateDiff(ThisItem.FestgestelltAm, Now(), TimeUnit.Days) >= 7))
+                  Width: =160
+                  X: =Parent.TemplateWidth - 288
                   Y: =6
             - lblMgOrt:
                 Control: Label@2.5.1
@@ -939,12 +956,25 @@ Screens:
                   Wrap: =false
                   X: =16
                   Y: =78
+            - lblMgDWdh:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =If(CountRows(Filter(colMg As o, o.RundgangName = LookUp(colMg, ID = varMgID).RundgangName && o.Frage = LookUp(colMg, ID = varMgID).Frage && (varMgTest || !Coalesce(o.TestDatensatz, false)))) > 1, clrWarnung, clrTextGrau)
+                  Font: =Font.'Segoe UI'
+                  Height: =20
+                  Size: =12
+                  Text: |-
+                    =With({w: Filter(colMg As o, o.RundgangName = LookUp(colMg, ID = varMgID).RundgangName && o.Frage = LookUp(colMg, ID = varMgID).Frage && (varMgTest || !Coalesce(o.TestDatensatz, false)))}, If(CountRows(w) > 1, "Kam " & CountRows(w) & "× vor: " & Concat(Sort(w, FestgestelltAm) As q, Text(q.FestgestelltAm, "dd.mm."), ", ") & "  ·  zuerst vor " & DateDiff(Min(w, FestgestelltAm), Now(), TimeUnit.Days) & " Tagen", "Bisher nur einmal festgestellt (im geladenen Zeitraum)."))
+                  Width: =Parent.Width - 32
+                  Wrap: =false
+                  X: =16
+                  Y: =98
             - lblMgDWert:
                 Control: Label@2.5.1
                 Properties:
                   Color: =clrText
                   Font: =Font.'Segoe UI'
-                  Height: =44
+                  Height: =26
                   Overflow: =Overflow.Scroll
                   Size: =13
                   Text: |-
@@ -952,7 +982,7 @@ Screens:
                   VerticalAlign: =VerticalAlign.Top
                   Width: =Parent.Width - 32
                   X: =16
-                  Y: =100
+                  Y: =118
             - galMgFotos:
                 Control: Gallery@2.15.0
                 Variant: Vertical
