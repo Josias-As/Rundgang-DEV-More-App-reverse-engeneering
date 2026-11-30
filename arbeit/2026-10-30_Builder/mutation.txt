@@ -17,5 +17,8 @@ Prüfpunkt unten abgeschnitten (Paket 27) gefunden
 Connector als Office365Users (A16)       gefunden
 Suchfeld an varSchreibbar (A18)          gefunden
 Prüferliste ohne ShowColumns (A20)       gefunden
+Mangel erledigt ohne E-Mail (P29)        gefunden
+Mangel ohne frisches Lesen (P29)         gefunden
+Mängel-Eingabe an varSchreibbar (P29)    gefunden
 Abschnitt fehlt in der Kopie             gefunden
-Ergebnis: 19/19
+Ergebnis: 22/22

@@ -45,10 +45,11 @@ NEU_SPALTEN = {
     "RG_Anleitungen": {"Title": "Text", "Anleitung": "Text", "Aktiv": "Ja/Nein"},
     "RG_Zugangscodes": {"Title": "Text", "Code": "Text", "Hinweis": "Text", "Aktiv": "Ja/Nein"},
     "RG_Pruefer": {"Title": "Text", "Email": "Text", "Aktiv": "Ja/Nein"},
+    "RG_Maengel": {"ErledigtVon": "Text", "ErledigtVonEmail": "Text", "ErledigtKommentar": "Text (mehrzeilig)"},
     "RG_Ansprechpartner": {"Title": "Text", "Kontakt": "Text", "Telefon": "Text", "Hinweis": "Text", "Allgemein": "Ja/Nein", "Aktiv": "Ja/Nein"},
 }
 AUSWAHL_SPALTEN = {"Eingabetyp", "Foto", "Grenzmodus"}
-QUELLEN = ["RG_Rundgaenge", "RG_Bereiche", "RG_Kategorien", "RG_Pruefpunkte", "RG_Plan", "RG_Durchfuehrungen", "RG_Hinweisbilder", "RG_Ansprechpartner", "RG_Anleitungen", "RG_Zugangscodes", "RG_Pruefer"]
+QUELLEN = ["RG_Rundgaenge", "RG_Bereiche", "RG_Kategorien", "RG_Pruefpunkte", "RG_Plan", "RG_Durchfuehrungen", "RG_Hinweisbilder", "RG_Ansprechpartner", "RG_Anleitungen", "RG_Zugangscodes", "RG_Pruefer", "RG_Maengel"]
 
 # ---------------------------------------------------------------- App.Formulas und App.OnStart
 
@@ -67,6 +68,9 @@ clrWarnung = ColorValue("#9A5B00");
 clrWarnungHell = ColorValue("#FFF4E0");
 clrGesperrt = ColorValue("#9AA0A6");
 clrGesperrtHell = ColorValue("#EEF0F3");
+mgOffen = "Offen";
+mgInArbeit = "InArbeit";
+mgErledigt = "Erledigt";
 cfgBildBibliothek = "https://technoformgroup.sharepoint.com/sites/IMSKonzept/RG_Hinweisbilder";
 fnStatus(s: Text, aktiv: Boolean): Text = If(s = "Vorlage", "Vorlage", aktiv, "Aktiv", s = "Entwurf", "Entwurf", "Archiviert");
 fnAktiveFassung(f: Number): Number = If(Coalesce(f, 0) > 0, f, 1);
@@ -82,6 +86,7 @@ fnBedNorm(w: Text): Text = Lower(Substitute(Substitute(Trim(Coalesce(w, "")), ".
 fnBedGueltig(w: Text, typ: Text, auswahl: Text): Boolean = With({n: fnBedNorm(w)}, n = "*" || ((typ = "IONIO" || typ = "ZAHL") && (n = "io" || n = "nio")) || ((typ = "AUSWAHL" || typ = "MEHRFACH") && CountRows(Filter(Split(auswahl, ";") As s, fnBedNorm(s.Value) = n)) > 0));
 fnBedText(w: Text): Text = Switch(fnBedNorm(w), "nio", "n.i.O. (Mangel)", "io", "i.O.", "*", "beantwortet", Trim(Coalesce(w, "")));
 fnWochentag(n: Number): Text = Switch(n, 1, "Montag", 2, "Dienstag", 3, "Mittwoch", 4, "Donnerstag", 5, "Freitag", 6, "Samstag", 7, "Sonntag", "?");
+fnLinkAnzahlMg(t: Text): Number = CountRows(Filter(Split(Coalesce(t, ""), " | ") As s, Trim(s.Value) <> ""));
 fnZyklus(z: Number): Text = If(Coalesce(z, 1) <= 1, "jede Woche", "alle " & z & " Wochen");
 fnMontag(d: Date): DateTime = DateAdd(d, 1 - Weekday(d, StartOfWeek.Monday), TimeUnit.Days);
 fnPlanPasst(start: DateTime, bis: DateTime, wt: Number, zyklus: Number, d: Date): Boolean = With({t0: DateDiff(start, d, TimeUnit.Days), t: DateDiff(DateAdd(start, 1 - Weekday(start, StartOfWeek.Monday), TimeUnit.Days), d, TimeUnit.Days)}, !IsBlank(start) && Weekday(d, StartOfWeek.Monday) = wt && t0 >= 0 && (IsBlank(bis) || DateDiff(d, bis, TimeUnit.Days) >= 0) && Mod(RoundDown(t / 7, 0), Max(1, zyklus)) = 0);'''
@@ -100,6 +105,8 @@ ONSTART_VARS = [
     ("varQuelleNurAktiv", "false"), ("varHeuteLaeuft", "false"), ("varPlanRgID", "0"),
     ("varPlanRg", "Defaults(RG_Rundgaenge)"), ("varCodeOffen", "false"), ("varZcID", "0"), ("varEntwurfOk", "true"), ("varAktivRest", "false"), ("varVorlageNeu", "Defaults(RG_Rundgaenge)"),
     ("varNioOffen", "false"), ("varKoID", "0"), ("varZaOffen", "false"), ("varAnID", "0"),
+    ("varMgTab", '"liste"'), ("varMgAnsicht", '"offen"'), ("varMgPdfAnsicht", '"alle"'), ("varMgZeitraum", '"alles"'),
+    ("varMgVon", "Date(2000, 1, 1)"), ("varMgBis", "DateAdd(Today(), 1, TimeUnit.Days)"), ("varMgRg", '""'), ("varMgTest", "false"), ("varMgID", "0"),
 ]
 ONSTART = ";\n".join("Set(%s, %s)" % kv for kv in ONSTART_VARS)
 
@@ -885,12 +892,15 @@ LI_ITEMS = ('Sort(Filter(colRg, fnStatus(Status, Aktiv) <> "Vorlage" && (varAlle
 scr_liste = C("scrListe", "Screen", {
     "Fill": "clrHintergrund",
     "OnVisible": "Set(varIsLoading, true);\nSet(varLadeText, \"\");\nSet(varFrage, \"\");\nSet(varNeuOffen, false);\n"
-                 "Concurrent(Refresh(RG_Rundgaenge), Refresh(RG_Plan));\n"
-                 "Concurrent(ClearCollect(colRg, RG_Rundgaenge), ClearCollect(colPlanAlle, RG_Plan));\nSet(varIsLoading, false)",
+                 "Concurrent(Refresh(RG_Rundgaenge), Refresh(RG_Plan), Refresh(RG_Maengel));\n"
+                 "Concurrent(ClearCollect(colRg, RG_Rundgaenge), ClearCollect(colPlanAlle, RG_Plan), "
+                 "ClearCollect(colMgZahl, ShowColumns(Filter(RG_Maengel, Status.Value = mgOffen || Status.Value = mgInArbeit), ID, TestDatensatz)));\nSet(varIsLoading, false)",
 }, [
     con("conLiKopf", {"Fill": "clrPrimaer", "Width": "Parent.Width", "Height": "64"}, [
         lbl("lblLiTitel", '"Rundgang-Builder"', "24", "0", "500", "64", size=22, color="Color.White", bold=True),
         lbl("lblLiNutzer", "User().FullName", "Parent.Width - 424", "0", "400", "64", size=13, color="Color.White", Align="Align.Right"),
+        btn("btnLiMaengel", '"⚠ Mängel (" & CountRows(Filter(colMgZahl, !Coalesce(TestDatensatz, false))) & " offen)  ›"', "Parent.Width - 704", "12", "260", "40",
+            "If(" + FREI + ",\n    Set(varFrage, \"\");\n    Navigate(scrMaengel, ScreenTransition.None)\n)", art="kopf"),
     ]),
     btn("btnLiNeu", '"+ Neuer Rundgang"', "24", "84", "220", "44",
         "If(" + FREI + ",\n    Set(varFrage, \"\");\n    Set(varNeuLeer, true);\n    Reset(txtNeuName);\n    Set(varNeuOffen, true)\n)"),
@@ -2045,7 +2055,264 @@ scr_pruefer = C("scrPruefer", "Screen", {
     laden_overlay("conPfLaden"),
 ])
 
-SCREENS = [scr_liste, scr_editor, scr_plan, scr_kontakte, scr_anleitungen, scr_codes, scr_pruefer]
+# ---------------------------------------------------------------- Bildschirm Mängel (Paket 29)
+MG_CUR = "LookUp(colMg, ID = varMgID)"
+MG_ERL = "Status.Value = mgErledigt"
+MG_UEBER = "(Status.Value <> mgErledigt && !IsBlank(Frist) && Frist < Today())"
+MG_BASIS = "Filter(colMg, (varMgTest || !Coalesce(TestDatensatz, false)) && (varMgRg = \"\" || RundgangName = varMgRg))"
+MG_SUCHE = ("(Len(Trim(txtMgSuche.Text)) = 0 || Lower(Trim(txtMgSuche.Text)) in Lower(Coalesce(Frage, \"\") & \" \" & Coalesce(BereichName, \"\") & \" \" & "
+            "Coalesce(KategorieName, \"\") & \" \" & Coalesce(Kommentar, \"\") & \" \" & Coalesce(Massnahme, \"\") & \" \" & Coalesce(Verantwortlich, \"\")))")
+MG_ITEMS = ("Sort(Filter(" + MG_BASIS + ", " + MG_SUCHE + " && Switch(varMgAnsicht, \"offen\", Status.Value <> mgErledigt, \"inarbeit\", Status.Value = mgInArbeit, "
+            "\"ueber\", " + MG_UEBER + ", \"erledigt\", " + MG_ERL + ", \"mir\", " + MG_ERL + " && Lower(Coalesce(ErledigtVonEmail, \"\")) = Lower(User().Email), true)), "
+            "If(" + MG_UEBER + ", 0, Status.Value <> mgErledigt, 1, 2) * 10000000000000 + If(" + MG_ERL + ", -Value(Coalesce(ErledigtAm, Today())), Value(FestgestelltAm)))")
+MG_LADEN = ("Set(varIsLoading, true);\nSet(varLadeText, \"Mängel werden geladen …\");\n"
+            "Concurrent(Refresh(RG_Maengel), Refresh(RG_Durchfuehrungen), Refresh(RG_Pruefer));\n"
+            "Concurrent(\n"
+            "    ClearCollect(colMg, Sort(Filter(RG_Maengel, FestgestelltAm >= varMgVon && FestgestelltAm < varMgBis), FestgestelltAm, SortOrder.Descending)),\n"
+            "    ClearCollect(colMgDurch, Sort(Filter(RG_Durchfuehrungen, StartZeit >= varMgVon && StartZeit < varMgBis), StartZeit, SortOrder.Descending)),\n"
+            "    ClearCollect(colMgPruefer, ShowColumns(RG_Pruefer, Title, Email))\n"
+            ");\n"
+            "Clear(colMgWahl);\n"
+            "Set(varFrage, \"\");\n"
+            "If(IsBlank(" + MG_CUR + ".ID), Set(varMgID, 0));\n"
+            "Set(varLadeText, \"\");\n"
+            "Set(varIsLoading, false)")
+MG_RESET = "Reset(txtMgDMassnahme);\nReset(txtMgDVerantw);\nReset(dpMgDFrist);\nReset(txtMgDErlKom)"
+MG_NAME = 'Coalesce(LookUp(colMgPruefer As q, Lower(q.Email) = Lower(Coalesce(%s, ""))).Title, %s, "")'
+MG_NACH = ("Patch(colMg, LookUp(colMg, ID = {id}), LookUp(RG_Maengel, ID = {id}));\n")
+
+
+def mg_patch_status(idx, ziel):
+    """Status eines Mangels setzen (frisch gelesen, Nachlese). ziel = Formel des neuen Status."""
+    return ("Set(varIsLoading, true);\nSet(varPatchFehler, false);\nRefresh(RG_Maengel);\n"
+            "With({m: LookUp(RG_Maengel, ID = " + idx + "), z: " + ziel + "},\n"
+            "    If(IsBlank(m.ID),\n"
+            "        Set(varPatchFehler, true),\n"
+            "        z = mgErledigt,\n"
+            "        If(IsError(Patch(RG_Maengel, m, {Status: {Value: z}, ErledigtAm: Today(), ErledigtVon: User().FullName, ErledigtVonEmail: Lower(User().Email)})), Set(varPatchFehler, true)),\n"
+            "        If(IsError(Patch(RG_Maengel, m, {Status: {Value: z}, ErledigtAm: Blank(), ErledigtVon: \"\", ErledigtVonEmail: \"\", "
+            "Frist: If(z = mgInArbeit && IsBlank(m.Frist), DateAdd(Today(), 7, TimeUnit.Days), m.Frist)})), Set(varPatchFehler, true))\n"
+            "    );\n"
+            "    If(LookUp(RG_Maengel, ID = " + idx + ").Status.Value <> z, Set(varPatchFehler, true));\n"
+            "    " + MG_NACH.format(id=idx).strip() + "\n"
+            ");\n"
+            "If(varPatchFehler, Notify(\"Nicht gespeichert. Bitte „↻ Neu laden“ und erneut versuchen.\", NotificationType.Error));\n"
+            "Set(varIsLoading, false)")
+
+
+MG_HAKEN = zweimal('"mg" & ThisItem.ID', mg_patch_status("ThisItem.ID", "mgErledigt").replace("\n", "\n        ")
+                   + ";\n        If(!varPatchFehler, Notify(\"Mangel erledigt.\", NotificationType.Success))")
+MG_ALLE = zweimal('"mgalle"', (
+    "Set(varIsLoading, true);\n"
+    "Clear(colMgFehler);\n"
+    "Refresh(RG_Maengel);\n"
+    "ForAll(colMgWahl As w,\n"
+    "    With({m: LookUp(RG_Maengel, ID = w.ID)},\n"
+    "        If(IsBlank(m.ID),\n"
+    "            Collect(colMgFehler, {ID: w.ID}),\n"
+    "            m.Status.Value <> mgErledigt,\n"
+    "            If(IsError(Patch(RG_Maengel, m, {Status: {Value: mgErledigt}, ErledigtAm: Today(), ErledigtVon: User().FullName, ErledigtVonEmail: Lower(User().Email)})), Collect(colMgFehler, {ID: w.ID}))\n"
+    "        )\n"
+    "    )\n"
+    ");\n"
+    "Refresh(RG_Maengel);\n"
+    "ForAll(colMgWahl As w, If(LookUp(RG_Maengel, ID = w.ID).Status.Value <> mgErledigt && IsBlank(LookUp(colMgFehler, ID = w.ID).ID), Collect(colMgFehler, {ID: w.ID})));\n"
+    "ClearCollect(colMg, Sort(Filter(RG_Maengel, FestgestelltAm >= varMgVon && FestgestelltAm < varMgBis), FestgestelltAm, SortOrder.Descending));\n"
+    "If(IsEmpty(colMgFehler),\n"
+    "    Notify(CountRows(colMgWahl) & \" Mängel erledigt.\", NotificationType.Success);\n"
+    "    Clear(colMgWahl),\n"
+    "    Notify(CountRows(colMgFehler) & \" von \" & CountRows(colMgWahl) & \" Mängeln konnten nicht gespeichert werden. Sie bleiben ausgewählt.\", NotificationType.Error);\n"
+    "    ClearCollect(colMgWahl, colMgFehler)\n"
+    ");\n"
+    "Set(varIsLoading, false)").replace("\n", "\n        "))
+MG_SPEICHERN = ("If(" + FREI + " && varMgID > 0,\n"
+                "    " + LOCK + ";\n"
+                "    Set(varIsLoading, true);\n    Set(varPatchFehler, false);\n    Refresh(RG_Maengel);\n"
+                "    With({m: LookUp(RG_Maengel, ID = varMgID)},\n"
+                "        If(IsBlank(m.ID),\n"
+                "            Set(varPatchFehler, true),\n"
+                "            If(IsError(Patch(RG_Maengel, m, {Massnahme: Trim(txtMgDMassnahme.Text), Verantwortlich: Trim(txtMgDVerantw.Text), Frist: dpMgDFrist.SelectedDate, ErledigtKommentar: Trim(txtMgDErlKom.Text)})), Set(varPatchFehler, true))\n"
+                "        )\n"
+                "    );\n"
+                "    " + MG_NACH.format(id="varMgID").strip() + "\n"
+                "    If(varPatchFehler, Notify(\"Nicht gespeichert. Bitte erneut versuchen.\", NotificationType.Error), Notify(\"Gespeichert.\", NotificationType.Success));\n"
+                "    Set(varIsLoading, false)\n)")
+MG_ZEITRAUM = ("Set(varMgZeitraum, Self.Selected.W);\n"
+               "If(Self.Selected.W <> \"eigen\",\n"
+               "    Set(varMgVon, Switch(Self.Selected.W, \"heute\", Today(), \"7\", DateAdd(Today(), -6, TimeUnit.Days), \"30\", DateAdd(Today(), -29, TimeUnit.Days), "
+               "\"jahr\", Date(Year(Today()), 1, 1), Date(2000, 1, 1)));\n"
+               "    Set(varMgBis, DateAdd(Today(), 1, TimeUnit.Days));\n"
+               "    Select(btnMgNeuLaden),\n"
+               "    Set(varMgVon, DateAdd(Today(), -29, TimeUnit.Days));\n    Set(varMgBis, DateAdd(Today(), 1, TimeUnit.Days));\n"
+               "    Reset(dpMgVon);\n    Reset(dpMgBis);\n    Select(btnMgNeuLaden)\n)")
+MG_EIGEN = ("If(varMgZeitraum = \"eigen\" && !IsBlank(dpMgVon.SelectedDate) && !IsBlank(dpMgBis.SelectedDate),\n"
+            "    Set(varMgVon, dpMgVon.SelectedDate);\n"
+            "    Set(varMgBis, DateAdd(dpMgBis.SelectedDate, 1, TimeUnit.Days));\n"
+            "    Select(btnMgNeuLaden)\n)")
+ANSICHT_L = ('Table({W: "offen", N: "Nicht erledigt"}, {W: "inarbeit", N: "Nur in Arbeit"}, {W: "ueber", N: "Überfällig"}, '
+             '{W: "erledigt", N: "Erledigt"}, {W: "mir", N: "Von mir erledigt"}, {W: "alle", N: "Alle"})')
+ANSICHT_P = 'Table({W: "alle", N: "Alle Berichte"}, {W: "mit", N: "Mit Mängeln"}, {W: "offen", N: "Mit offenen Mängeln"})'
+ZEITRAUM = ('Table({W: "heute", N: "Heute"}, {W: "7", N: "Letzte 7 Tage"}, {W: "30", N: "Letzte 30 Tage"}, {W: "jahr", N: "Dieses Jahr"}, '
+            '{W: "alles", N: "Alles"}, {W: "eigen", N: "Eigener Zeitraum"})')
+RG_ITEMS = 'Ungroup(Table({T: Table({N: "Alle Rundgänge"})}, {T: ForAll(Sort(Filter(colRg, fnStatus(Status, Aktiv) <> "Vorlage"), Lower(Title)) As r, {N: r.Title})}), T)'
+DM_FREI = "If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)"
+DM_TXT = "If(varIsLoading, DisplayMode.View, DisplayMode.Edit)"
+TAB = lambda w: 'varMgTab = "%s"' % w  # noqa: E731
+PDF_MG = "CountRows(Filter(colMg, DurchfuehrungID = %s.ID))"
+PDF_OFFEN = "CountRows(Filter(colMg, DurchfuehrungID = %s.ID && Status.Value <> mgErledigt))"
+PDF_ITEMS = ("Filter(colMgDurch As d, (varMgTest || !Coalesce(d.TestDatensatz, false)) && (varMgRg = \"\" || d.RundgangName = varMgRg) && "
+             "(!IsBlank(d.ProtokollUrl) || !IsBlank(d.EndeZeit)) && "
+             "(Len(Trim(txtMgSuche.Text)) = 0 || Lower(Trim(txtMgSuche.Text)) in Lower(Coalesce(d.RundgangName, \"\") & \" \" & Coalesce(d.PrueferName, \"\"))) && "
+             "Switch(varMgPdfAnsicht, \"mit\", " + PDF_MG % "d" + " > 0, \"offen\", " + PDF_OFFEN % "d" + " > 0, true))")
+
+
+def kachel(i, zahl, text, onselect, farbe):
+    x = "24 + %d * ((Parent.Width - 84) / 4 + 12)" % i
+    return [
+        lbl("lblMgK%dZahl" % i, zahl, x, "172", "(Parent.Width - 84) / 4", "64", size=22, bold=True, color=farbe,
+            Fill="clrKarte", PaddingLeft="16", VerticalAlign="VerticalAlign.Top", PaddingTop="6", Visible=TAB("liste")),
+        lbl("lblMgK%dText" % i, text, x, "206", "(Parent.Width - 84) / 4", "26", size=12, color="clrTextGrau", PaddingLeft="16", Visible=TAB("liste")),
+        btn("btnMgK%d" % i, '""', x, "172", "(Parent.Width - 84) / 4", "64", onselect, art="kopf", Fill="RGBA(0, 0, 0, 0)", Color="clrText",
+            HoverFill="RGBA(23, 20, 150, 0.06)", PressedFill="RGBA(23, 20, 150, 0.12)", DisabledFill="RGBA(0, 0, 0, 0)",
+            BorderColor="clrRahmen", BorderThickness="1", Visible=TAB("liste"), **radius(8)),
+    ]
+
+
+def setze_ansicht(w):
+    return 'Set(varMgAnsicht, "%s");\nReset(ddMgAnsicht)' % w
+
+
+mg_zeile = [
+    lbl("lblMgHinter", '""', "0", "0", "Parent.TemplateWidth", "Parent.TemplateHeight - 4",
+        Fill="If(ThisItem.ID = varMgID, clrPrimaerHell, clrKarte)"),
+    btn("btnMgWahl", 'If(ThisItem.ID in colMgWahl.ID, "☑", "☐")', "6", "18", "40", "40",
+        "If(ThisItem.ID in colMgWahl.ID, RemoveIf(colMgWahl, ID = ThisItem.ID), Collect(colMgWahl, {ID: ThisItem.ID}));\nSet(varFrage, \"\")",
+        art="sekundaer", size=18, BorderThickness="0", Fill="RGBA(0, 0, 0, 0)", PaddingLeft="0", PaddingRight="0",
+        Visible="ThisItem.Status.Value <> mgErledigt"),
+    lbl("lblMgPunkt", '"●"', "50", "0", "18", "Parent.TemplateHeight - 4", size=14,
+        Color="If(ThisItem.Status.Value = mgErledigt, clrErfolg, ThisItem.Status.Value = mgInArbeit, clrWarnung, clrFehler)"),
+    lbl("lblMgFrage", "ThisItem.Frage", "70", "6", "Parent.TemplateWidth - 200", "24", size=14, bold=True, Wrap="false"),
+    lbl("lblMgOrt", 'Coalesce(ThisItem.RundgangName, "") & "  ›  " & Coalesce(ThisItem.BereichName, "") & "  ›  " & Coalesce(ThisItem.KategorieName, "") & '
+        'If(Trim(Coalesce(ThisItem.Wert, "")) = "", "", "  ·  Wert: " & ThisItem.Wert)',
+        "70", "30", "Parent.TemplateWidth - 200", "20", size=12, color="clrTextGrau", Wrap="false"),
+    lbl("lblMgInfo", '"festgestellt " & Text(ThisItem.FestgestelltAm, "dd.mm.yyyy") & '
+        'If(ThisItem.Status.Value = mgInArbeit, "  ·  in Arbeit", "") & '
+        'If(ThisItem.Status.Value <> mgErledigt && !IsBlank(ThisItem.Frist), "  ·  Frist " & Text(ThisItem.Frist, "dd.mm.yyyy") & If(ThisItem.Frist < Today(), " (überfällig)", ""), "") & '
+        'If(ThisItem.Status.Value = mgErledigt, "  ·  erledigt " & Text(ThisItem.ErledigtAm, "dd.mm.yyyy") & " von " & Coalesce(ThisItem.ErledigtVon, ""), "") & '
+        'If(fnLinkAnzahlMg(ThisItem.FotoUrls) > 0, "  ·  📷 " & fnLinkAnzahlMg(ThisItem.FotoUrls), "")',
+        "70", "50", "Parent.TemplateWidth - 200", "20", size=12, Wrap="false",
+        Color='If(ThisItem.Status.Value <> mgErledigt && !IsBlank(ThisItem.Frist) && ThisItem.Frist < Today(), clrFehler, clrTextGrau)'),
+    btn("btnMgZeile", '""', "50", "0", "Parent.TemplateWidth - 176", "Parent.TemplateHeight - 4",
+        "Set(varMgID, ThisItem.ID);\nSet(varFrage, \"\");\n" + MG_RESET, art="kopf",
+        Fill="RGBA(0, 0, 0, 0)", HoverFill="RGBA(23, 20, 150, 0.06)", PressedFill="RGBA(23, 20, 150, 0.12)", DisabledFill="RGBA(0, 0, 0, 0)", **radius(0)),
+    btn("btnMgHaken", 'If(varFrage = "mg" & ThisItem.ID, "Wirklich?", "✓ Erledigt")', "Parent.TemplateWidth - 122", "16", "112", "40", MG_HAKEN,
+        size=13, PaddingLeft="4", PaddingRight="4", Fill="clrErfolg", HoverFill="ColorFade(clrErfolg, -20%)", PressedFill="ColorFade(clrErfolg, -35%)",
+        Visible="ThisItem.Status.Value <> mgErledigt"),
+    lbl("lblMgErl", '"✓ erledigt"', "Parent.TemplateWidth - 122", "16", "112", "40", size=13, color="clrErfolg", bold=True, Align="Align.Center",
+        Visible="ThisItem.Status.Value = mgErledigt"),
+]
+
+mg_detail = con("conMgDetail", {"X": "748", "Y": "248", "Width": "Parent.Width - 772", "Height": "Parent.Height - 264", "Fill": "clrKarte",
+                                "Visible": TAB("liste") + " && varMgID > 0 && !IsBlank(" + MG_CUR + ".ID)", **radius(8)}, [
+    lbl("lblMgDFrage", MG_CUR + ".Frage", "16", "8", "Parent.Width - 32", "48", size=16, bold=True, VerticalAlign="VerticalAlign.Top"),
+    lbl("lblMgDOrt", 'Coalesce(%(c)s.RundgangName, "") & "  ›  " & Coalesce(%(c)s.BereichName, "") & "  ›  " & Coalesce(%(c)s.KategorieName, "")' % {"c": MG_CUR},
+        "16", "56", "Parent.Width - 32", "20", size=12, color="clrTextGrau", Wrap="false"),
+    lbl("lblMgDVerlauf", '"Festgestellt " & Text(%(c)s.FestgestelltAm, "dd.mm.yyyy hh:mm") & " von " & %(n1)s & '
+        'If(%(c)s.Status.Value = mgErledigt, "  ·  erledigt " & Text(%(c)s.ErledigtAm, "dd.mm.yyyy") & " von " & Coalesce(%(c)s.ErledigtVon, ""), "")'
+        % {"c": MG_CUR, "n1": MG_NAME % (MG_CUR + ".FestgestelltVon", MG_CUR + ".FestgestelltVon")},
+        "16", "78", "Parent.Width - 32", "20", size=12, Wrap="false"),
+    lbl("lblMgDWert", 'If(Trim(Coalesce(%(c)s.Wert, "")) = "", "", "Wert: " & %(c)s.Wert & Char(10)) & "Kommentar: " & Coalesce(%(c)s.Kommentar, "–")' % {"c": MG_CUR},
+        "16", "100", "Parent.Width - 32", "44", size=13, VerticalAlign="VerticalAlign.Top", Overflow="Overflow.Scroll"),
+    gal("galMgFotos", 'Filter(Split(Coalesce(%s.FotoUrls, ""), " | "), Trim(Value) <> "")' % MG_CUR, "16", "148", "Parent.Width - 236", "36", 36, [
+        btn("btnMgFoto", '"📷 öffnen"', "0", "0", "Parent.TemplateWidth - 6", "32", "Launch(Trim(ThisItem.Value))", art="sekundaer", size=12,
+            PaddingLeft="2", PaddingRight="2"),
+    ], '"Fotos"', wrap=3),
+    btn("btnMgDPdf", '"Protokoll (PDF) ›"', "Parent.Width - 212", "148", "196", "32",
+        "With({d: LookUp(RG_Durchfuehrungen, ID = %s.DurchfuehrungID)},\n    If(IsBlank(d.ProtokollUrl), Notify(\"Zu diesem Rundgang gibt es noch kein archiviertes Protokoll.\", NotificationType.Warning), Launch(d.ProtokollUrl))\n)" % MG_CUR,
+        art="sekundaer", size=12),
+    lbl("lblMgDStatusT", '"Status"', "16", "190", "300", "20", size=12, color="clrTextGrau"),
+    optionen("galMgDStatus", 'Table({W: mgOffen, N: "Offen"}, {W: mgInArbeit, N: "In Arbeit"}, {W: mgErledigt, N: "Erledigt"})', MG_CUR + ".Status.Value",
+             "If(" + FREI + " && ThisItem.W <> " + MG_CUR + ".Status.Value,\n    " + LOCK + ";\n    "
+             + mg_patch_status("varMgID", "ThisItem.W").replace("\n", "\n    ") + ";\n    " + MG_RESET.replace("\n", "\n    ") + "\n)",
+             "16", "210", "420", 3, '"Status"', h=40, size=13, aktiv=DM_FREI),
+    lbl("lblMgDMassT", '"Maßnahme"', "16", "256", "300", "20", size=12, color="clrTextGrau"),
+    txt("txtMgDMassnahme", 'Coalesce(%s.Massnahme, "")' % MG_CUR, "false", "16", "276", "Parent.Width - 32", "52", '"Was wird getan?"', '"Maßnahme"',
+        multi=True, DisplayMode=DM_TXT, Size="13"),
+    lbl("lblMgDVerT", '"Verantwortlich"', "16", "334", "(Parent.Width - 48) / 2", "20", size=12, color="clrTextGrau"),
+    txt("txtMgDVerantw", 'Coalesce(%s.Verantwortlich, "")' % MG_CUR, "false", "16", "354", "(Parent.Width - 48) / 2", "40", '"z. B. Haustechnik"', '"Verantwortlich"',
+        DisplayMode=DM_TXT, Size="13"),
+    lbl("lblMgDFristT", '"Frist"', "(Parent.Width - 48) / 2 + 32", "334", "200", "20", size=12, color="clrTextGrau"),
+    dp("dpMgDFrist", MG_CUR + ".Frist", "false", "(Parent.Width - 48) / 2 + 32", "354", "(Parent.Width - 48) / 2", "40", '"Frist"'),
+    lbl("lblMgDErlT", '"Kommentar zur Erledigung (optional)"', "16", "400", "400", "20", size=12, color="clrTextGrau"),
+    txt("txtMgDErlKom", 'Coalesce(%s.ErledigtKommentar, "")' % MG_CUR, "false", "16", "420", "Parent.Width - 196", "48", '"z. B. Filter getauscht"', '"Kommentar zur Erledigung"',
+        multi=True, DisplayMode=DM_TXT, Size="13"),
+    btn("btnMgDSpeichern", '"Speichern"', "Parent.Width - 168", "420", "152", "48", MG_SPEICHERN, size=14),
+])
+
+scr_maengel = C("scrMaengel", "Screen", {
+    "Fill": "clrHintergrund",
+    "OnVisible": "Set(varFrage, \"\");\nReset(ddMgAnsicht);\nReset(ddMgPdfAnsicht);\nReset(ddMgZeitraum);\nReset(ddMgRg);\n" + MG_LADEN,
+}, [
+    con("conMgKopf", {"Fill": "clrPrimaer", "Width": "Parent.Width", "Height": "64"}, [
+        btn("btnMgZurueck", '"← Übersicht"', "16", "12", "140", "40", "If(!varIsLoading, Navigate(scrListe, ScreenTransition.None))", art="kopf"),
+        lbl("lblMgTitel", '"Mängel"', "172", "0", "300", "64", size=20, color="Color.White", bold=True),
+        btn("btnMgNeuLaden", '"↻ Neu laden"', "Parent.Width - 176", "12", "160", "40", "If(!varIsLoading,\n    " + MG_LADEN.replace("\n", "\n    ") + "\n)", art="kopf"),
+    ]),
+    optionen("galMgTab", 'Table({W: "liste", N: "Mängel"}, {W: "pdf", N: "PDF-Berichte"})', "varMgTab",
+             'Set(varMgTab, ThisItem.W);\nSet(varFrage, "")', "24", "72", "360", 2, '"Ansicht"', h=40, size=14, aktiv=DM_FREI),
+    lbl("lblMgStand", '"im Zeitraum: " & CountRows(colMg) & " Mängel, " & CountRows(colMgDurch) & " Rundgänge" & If(CountRows(colMg) >= 500, "  ·  Es werden höchstens 500 geladen – Zeitraum verkleinern.", "")',
+        "560", "72", "Parent.Width - 584", "40", size=12, Align="Align.Right", Color="If(CountRows(colMg) >= 500, clrFehler, clrTextGrau)"),
+    dd("ddMgAnsicht", ANSICHT_L, "N", 'LookUp(' + ANSICHT_L + ', W = varMgAnsicht).N', 'Set(varMgAnsicht, Self.Selected.W);\nSet(varFrage, "")',
+       "24", "120", "210", "40", '"Ansicht"', Visible=TAB("liste"), DisplayMode=DM_FREI, Size="13"),
+    dd("ddMgPdfAnsicht", ANSICHT_P, "N", 'LookUp(' + ANSICHT_P + ', W = varMgPdfAnsicht).N', 'Set(varMgPdfAnsicht, Self.Selected.W)',
+       "24", "120", "210", "40", '"Ansicht der Berichte"', Visible=TAB("pdf"), DisplayMode=DM_FREI, Size="13"),
+    dd("ddMgZeitraum", ZEITRAUM, "N", 'LookUp(' + ZEITRAUM + ', W = varMgZeitraum).N', MG_ZEITRAUM,
+       "246", "120", "210", "40", '"Zeitraum"', DisplayMode=DM_FREI, Size="13"),
+    dp("dpMgVon", "If(varMgZeitraum = \"eigen\", varMgVon, DateAdd(Today(), -29, TimeUnit.Days))", MG_EIGEN, "468", "120", "140", "40", '"Von"',
+       Visible='varMgZeitraum = "eigen"'),
+    dp("dpMgBis", "If(varMgZeitraum = \"eigen\", DateAdd(varMgBis, -1, TimeUnit.Days), Today())", MG_EIGEN, "620", "120", "140", "40", '"Bis"',
+       Visible='varMgZeitraum = "eigen"'),
+    dd("ddMgRg", RG_ITEMS, "N", 'If(varMgRg = "", "Alle Rundgänge", varMgRg)', 'Set(varMgRg, If(Self.Selected.N = "Alle Rundgänge", "", Self.Selected.N))',
+       "772", "120", "310", "40", '"Rundgang"', DisplayMode=DM_FREI, Size="12"),
+    txt("txtMgSuche", '""', "false", "1094", "120", "Parent.Width - 1118", "40", '"Suchen …"', '"Suchen"', DisplayMode=DM_TXT, DelayOutput="true"),
+    btn("btnMgTest", 'If(varMgTest, "✓ Testläufe", "Testläufe")', "396", "72", "152", "40", "Set(varMgTest, !varMgTest)", art="sekundaer", size=13,
+        Fill="If(varMgTest, clrPrimaerHell, clrKarte)"),
+] + kachel(0, 'CountRows(Filter(' + MG_BASIS + ', Status.Value <> mgErledigt))', '"nicht erledigt"', setze_ansicht("offen"), "clrFehler")
+  + kachel(1, 'CountRows(Filter(' + MG_BASIS + ', ' + MG_UEBER + '))', '"überfällig (Frist vorbei)"', setze_ansicht("ueber"), "clrWarnung")
+  + kachel(2, 'CountRows(Filter(' + MG_BASIS + ', ' + MG_ERL + ' && ErledigtAm >= DateAdd(Today(), -30, TimeUnit.Days)))', '"erledigt in den letzten 30 Tagen"',
+           setze_ansicht("erledigt"), "clrErfolg")
+  + kachel(3, 'With({e: Filter(' + MG_BASIS + ', ' + MG_ERL + ' && !IsBlank(ErledigtAm))}, If(IsEmpty(e), "–", Text(Round(Average(e, DateDiff(FestgestelltAm, ErledigtAm, TimeUnit.Days)), 1)) & " Tage"))',
+           '"ø bis erledigt"', setze_ansicht("erledigt"), "clrPrimaer")
+  + [
+    gal("galMg", MG_ITEMS, "24", "248", "712", "Parent.Height - 248 - 72", 80, mg_zeile, '"Mängel"', Visible=TAB("liste")),
+    lbl("lblMgLeer", 'If(varIsLoading, "", "Keine Mängel in dieser Ansicht.")', "24", "260", "712", "40", size=14, color="clrTextGrau",
+        Visible=TAB("liste") + " && IsEmpty(galMg.AllItems)"),
+    lbl("lblMgDetailLeer", '"Links einen Mangel antippen: Hier stehen dann alle Angaben, Fotos, Maßnahme, Frist und Verlauf."', "760", "260", "Parent.Width - 784", "60",
+        size=13, color="clrTextGrau", Visible=TAB("liste") + " && (varMgID = 0 || IsBlank(" + MG_CUR + ".ID))"),
+    mg_detail,
+    lbl("lblMgWahl", 'CountRows(colMgWahl) & " ausgewählt"', "24", "Parent.Height - 60", "180", "44", size=14, bold=True,
+        Visible=TAB("liste") + " && !IsEmpty(colMgWahl)"),
+    btn("btnMgWahlAlle", 'If(varFrage = "mgalle", "Wirklich " & CountRows(colMgWahl) & " erledigen?", "✓ Ausgewählte erledigen")', "212", "Parent.Height - 60", "300", "44", MG_ALLE,
+        Fill="clrErfolg", HoverFill="ColorFade(clrErfolg, -20%)", PressedFill="ColorFade(clrErfolg, -35%)", Visible=TAB("liste") + " && !IsEmpty(colMgWahl)"),
+    btn("btnMgWahlLeer", '"Auswahl aufheben"', "524", "Parent.Height - 60", "200", "44", 'Clear(colMgWahl);\nSet(varFrage, "")', art="sekundaer",
+        Visible=TAB("liste") + " && !IsEmpty(colMgWahl)"),
+    gal("galMgPdf", "Sort(" + PDF_ITEMS + ", Value(StartZeit), SortOrder.Descending)", "24", "176", "Parent.Width - 48", "Parent.Height - 192", 64, [
+        lbl("lblMgPHinter", '""', "0", "0", "Parent.TemplateWidth", "Parent.TemplateHeight - 4", Fill="clrKarte"),
+        lbl("lblMgPTitel", 'Text(ThisItem.StartZeit, "dd.mm.yyyy") & "  ·  " & Coalesce(ThisItem.RundgangName, "") & If(Coalesce(ThisItem.TestDatensatz, false), "  ·  Test", "")',
+            "16", "4", "Parent.TemplateWidth - 260", "28", size=14, bold=True, Wrap="false"),
+        lbl("lblMgPInfo", '"Prüfer: " & Coalesce(ThisItem.PrueferName, "") & "  ·  " & ' + PDF_MG % "ThisItem" + ' & " Mängel" & '
+            'If(' + PDF_OFFEN % "ThisItem" + ' > 0, " (davon " & ' + PDF_OFFEN % "ThisItem" + ' & " offen)", "")',
+            "16", "32", "Parent.TemplateWidth - 260", "24", size=12, color="clrTextGrau", Wrap="false"),
+        btn("btnMgPOeffnen", 'If(IsBlank(ThisItem.ProtokollUrl), "noch nicht archiviert", "PDF öffnen ›")', "Parent.TemplateWidth - 236", "10", "220", "40",
+            "If(!IsBlank(ThisItem.ProtokollUrl), Launch(ThisItem.ProtokollUrl))", art="sekundaer", size=13,
+            DisplayMode="If(IsBlank(ThisItem.ProtokollUrl), DisplayMode.Disabled, DisplayMode.Edit)"),
+    ], '"PDF-Berichte"', Visible=TAB("pdf")),
+    lbl("lblMgPLeer", 'If(varIsLoading, "", "Keine Berichte in diesem Zeitraum.")', "24", "186", "Parent.Width - 48", "40", size=14, color="clrTextGrau",
+        Visible=TAB("pdf") + " && IsEmpty(galMgPdf.AllItems)"),
+    laden_overlay("conMgLaden"),
+])
+
+SCREENS = [scr_liste, scr_editor, scr_plan, scr_kontakte, scr_anleitungen, scr_codes, scr_pruefer, scr_maengel]
 
 
 def maske(f):
@@ -2185,7 +2452,7 @@ def yaml_screen(s):
 
 # ---------------------------------------------------------------- Prüfungen
 
-BUILTINS = set("""Office365Users Mail AccountEnabled If Set Not And Or CountRows Filter LookUp Sort First Last Coalesce IsBlank IsEmpty Blank Text Value Trim Lower Upper Len
+BUILTINS = set("""Year Average DateValue Round Office365Users Mail AccountEnabled If Set Not And Or CountRows Filter LookUp Sort First Last Coalesce IsBlank IsEmpty Blank Text Value Trim Lower Upper Len
 Left Mid Right Split Concat ForAll Sequence Index Table With Patch Collect ClearCollect Clear Remove RemoveIf Distinct Notify
 NotificationType Navigate ScreenTransition Refresh Concurrent IfError IsError Reset Select SetFocus Launch Now Today DateAdd DateDiff
 TimeUnit Switch Max Min RoundDown Mod Defaults User GUID Substitute StartsWith Color ColorValue ColorFade RGBA DisplayMode Font
@@ -2447,6 +2714,12 @@ TEXTE = [
     ("lblVsTitel", "Vorschau – so sieht es der Prüfer", 14, 394, 0, 1),
     ("btnPNio", "⚠ Bei n.i.O.: Rückfrage + kritisch  ›", 12, 316, 20, 1), ("btnPNio", "Bei n.i.O.: nichts Besonderes  ›", 12, 316, 20, 1),
     ("btnPZahlMehr", "Verlauf/Vergleich  ›", 12, 204, 20, 1),
+    ("btnLiMaengel", "⚠ Mängel (123 offen)  ›", 14, 260, 20, 1), ("btnMgHaken", "✓ Erledigt", 13, 112, 8, 1), ("btnMgHaken", "Wirklich?", 13, 112, 8, 1),
+    ("btnMgWahlAlle", "Wirklich 123 erledigen?", 14, 300, 20, 1), ("btnMgWahlAlle", "✓ Ausgewählte erledigen", 14, 300, 20, 1),
+    ("btnMgDPdf", "Protokoll (PDF) ›", 12, 196, 20, 1), ("btnMgFoto", "📷 öffnen", 12, 110, 8, 1), ("btnMgPOeffnen", "noch nicht archiviert", 13, 220, 20, 1),
+    ("btnMgTest", "✓ Testläufe", 13, 152, 20, 1), ("ddMgAnsicht", "Von mir erledigt", 13, 210, 60, 1), ("ddMgZeitraum", "Eigener Zeitraum", 13, 210, 60, 1),
+    ("ddMgRg", "Infrastrukturrundgang TGI MMS", 12, 310, 60, 1), ("lblMgK1Text", "überfällig (Frist vorbei)", 12, 310, 16, 1),
+    ("lblMgK2Text", "erledigt in den letzten 30 Tagen", 12, 310, 16, 1), ("galMgTab", "PDF-Berichte", 14, 180 - 6, 20, 1),
     ("ddPKategorie", "Kältemaschine 1 (Außenbereich)", 13, 340, 60, 1), ("ddPKategorie", "Sanitär Herren · Produktionshalle", 13, 340, 60, 1),
     ("lblPrTitel", "Prüfung: 12 Fehler, 3 Hinweise", 14, 394, 0, 1),
     ("btnHolenUebernehmen", "Kategorie übernehmen", 14, 260, 20, 1), ("btnAktJetzt", "Jetzt aktivieren", 14, 200, 20, 1),
@@ -2589,6 +2862,34 @@ def pruefe_pruefer():
     return fehler, zeilen
 
 
+def pruefe_maengel():
+    """Paket 29: Schreibstellen auf RG_Maengel frisch gelesen + Nachlese, Erledigt mit Name und E-Mail, Eingaben nicht an varSchreibbar."""
+    zeilen, fehler = [], 0
+    scr = [x for x in SCREENS if x.name == "scrMaengel"][0]
+    props = {}
+    for c, _ in alle(scr):
+        for k, v in c.props.items():
+            props[c.name + "." + k] = v
+    for k, v in props.items():
+        if "Patch(RG_Maengel" in v:
+            if "Refresh(RG_Maengel)" not in v or "LookUp(RG_Maengel, ID =" not in v:
+                fehler += 1
+                zeilen.append("  %s schreibt ohne frisch gelesenen Datensatz  FEHLER" % k)
+            for m in re.finditer(r"Status: \{Value: (\w+)\}, ErledigtAm: Today\(\)([^}]*)\}", v):
+                if "ErledigtVon: User().FullName" not in m.group(2) or "ErledigtVonEmail: Lower(User().Email)" not in m.group(2):
+                    fehler += 1
+                    zeilen.append("  %s: Erledigt ohne Name/E-Mail  FEHLER" % k)
+            if "Value: z}" not in v and "mgErledigt}, ErledigtAm: Today()" not in v and "Massnahme:" not in v:
+                fehler += 1
+                zeilen.append("  %s: unbekannte Schreibstelle  FEHLER" % k)
+        if k.endswith(".DisplayMode") and "varSchreibbar" in v:
+            fehler += 1
+            zeilen.append("  %s hängt an varSchreibbar (wie A18)  FEHLER" % k)
+    n_schreib = sum(1 for v in props.values() if "Patch(RG_Maengel" in v)
+    zeilen.append("  Mängel-Bildschirm: %d Schreibstellen geprüft" % n_schreib)
+    return fehler, zeilen
+
+
 def main():
     app_ref = rg.App("2026-10-27_0909")
     fehler, zeilen, props, kontrollen = pruefen(app_ref)
@@ -2597,7 +2898,9 @@ def main():
     f4, z4 = pruefe_rechtecke_edp()
     f5, z5 = pruefe_pruefer()
     zeilen += ["", "Prüferauswahl (Paket 28):"] + z5
-    fehler += f2 + f3 + f4 + f5
+    f6, z6 = pruefe_maengel()
+    zeilen += ["", "Mängel (Paket 29):"] + z6
+    fehler += f2 + f3 + f4 + f5 + f6
     zeilen += ["", "Rechtecke in conEdP je Eingabetyp (Bildschirm 768 px hoch):"] + z4
     zeilen += ["", "Textbreiten (Segoe UI, Schätzung je Zeichenart, Punkt -> Pixel x 1,333):"] + z2 + z3
     zeilen += ["", "Abfragen auf SharePoint (Delegation nachlesen):"] + delegation(props)

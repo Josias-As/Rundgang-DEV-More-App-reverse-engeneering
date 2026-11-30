@@ -52,4 +52,13 @@ Set(varVorlageNeu; Defaults(RG_Rundgaenge));;
 Set(varNioOffen; false);;
 Set(varKoID; 0);;
 Set(varZaOffen; false);;
-Set(varAnID; 0)
+Set(varAnID; 0);;
+Set(varMgTab; "liste");;
+Set(varMgAnsicht; "offen");;
+Set(varMgPdfAnsicht; "alle");;
+Set(varMgZeitraum; "alles");;
+Set(varMgVon; Date(2000; 1; 1));;
+Set(varMgBis; DateAdd(Today(); 1; TimeUnit.Days));;
+Set(varMgRg; "");;
+Set(varMgTest; false);;
+Set(varMgID; 0)

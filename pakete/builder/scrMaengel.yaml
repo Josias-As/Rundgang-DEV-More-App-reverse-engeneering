@@ -1,0 +1,1497 @@
+Screens:
+  scrMaengel:
+    Properties:
+      Fill: =clrHintergrund
+      OnVisible: |-
+        =Set(varFrage, "");
+        Reset(ddMgAnsicht);
+        Reset(ddMgPdfAnsicht);
+        Reset(ddMgZeitraum);
+        Reset(ddMgRg);
+        Set(varIsLoading, true);
+        Set(varLadeText, "Mängel werden geladen …");
+        Concurrent(Refresh(RG_Maengel), Refresh(RG_Durchfuehrungen), Refresh(RG_Pruefer));
+        Concurrent(
+            ClearCollect(colMg, Sort(Filter(RG_Maengel, FestgestelltAm >= varMgVon && FestgestelltAm < varMgBis), FestgestelltAm, SortOrder.Descending)),
+            ClearCollect(colMgDurch, Sort(Filter(RG_Durchfuehrungen, StartZeit >= varMgVon && StartZeit < varMgBis), StartZeit, SortOrder.Descending)),
+            ClearCollect(colMgPruefer, ShowColumns(RG_Pruefer, Title, Email))
+        );
+        Clear(colMgWahl);
+        Set(varFrage, "");
+        If(IsBlank(LookUp(colMg, ID = varMgID).ID), Set(varMgID, 0));
+        Set(varLadeText, "");
+        Set(varIsLoading, false)
+    Children:
+      - conMgKopf:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderThickness: =0
+            Fill: =clrPrimaer
+            Height: =64
+            Width: =Parent.Width
+          Children:
+            - btnMgZurueck:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =Color.White
+                  DisabledBorderColor: =clrGesperrtHell
+                  DisabledColor: =clrGesperrt
+                  DisabledFill: =clrGesperrtHell
+                  DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+                  Fill: =RGBA(255, 255, 255, 0.12)
+                  Font: =Font.'Segoe UI'
+                  Height: =40
+                  HoverColor: =Color.White
+                  HoverFill: =RGBA(255, 255, 255, 0.24)
+                  OnSelect: =If(!varIsLoading, Navigate(scrListe, ScreenTransition.None))
+                  PressedColor: =Color.White
+                  PressedFill: =RGBA(255, 255, 255, 0.32)
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =14
+                  Text: ="← Übersicht"
+                  Width: =140
+                  X: =16
+                  Y: =12
+            - lblMgTitel:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =Color.White
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =64
+                  Size: =20
+                  Text: ="Mängel"
+                  Width: =300
+                  X: =172
+                  Y: =0
+            - btnMgNeuLaden:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =Color.White
+                  DisabledBorderColor: =clrGesperrtHell
+                  DisabledColor: =clrGesperrt
+                  DisabledFill: =clrGesperrtHell
+                  DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+                  Fill: =RGBA(255, 255, 255, 0.12)
+                  Font: =Font.'Segoe UI'
+                  Height: =40
+                  HoverColor: =Color.White
+                  HoverFill: =RGBA(255, 255, 255, 0.24)
+                  OnSelect: |-
+                    =If(!varIsLoading,
+                        Set(varIsLoading, true);
+                        Set(varLadeText, "Mängel werden geladen …");
+                        Concurrent(Refresh(RG_Maengel), Refresh(RG_Durchfuehrungen), Refresh(RG_Pruefer));
+                        Concurrent(
+                            ClearCollect(colMg, Sort(Filter(RG_Maengel, FestgestelltAm >= varMgVon && FestgestelltAm < varMgBis), FestgestelltAm, SortOrder.Descending)),
+                            ClearCollect(colMgDurch, Sort(Filter(RG_Durchfuehrungen, StartZeit >= varMgVon && StartZeit < varMgBis), StartZeit, SortOrder.Descending)),
+                            ClearCollect(colMgPruefer, ShowColumns(RG_Pruefer, Title, Email))
+                        );
+                        Clear(colMgWahl);
+                        Set(varFrage, "");
+                        If(IsBlank(LookUp(colMg, ID = varMgID).ID), Set(varMgID, 0));
+                        Set(varLadeText, "");
+                        Set(varIsLoading, false)
+                    )
+                  PressedColor: =Color.White
+                  PressedFill: =RGBA(255, 255, 255, 0.32)
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =14
+                  Text: ="↻ Neu laden"
+                  Width: =160
+                  X: =Parent.Width - 176
+                  Y: =12
+      - galMgTab:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            AccessibleLabel: ="Ansicht"
+            Height: =40
+            Items: |-
+              =Table({W: "liste", N: "Mängel"}, {W: "pdf", N: "PDF-Berichte"})
+            ShowScrollbar: =false
+            TemplatePadding: =0
+            TemplateSize: =40
+            Width: =360
+            WrapCount: =2
+            X: =24
+            Y: =72
+          Children:
+            - btnMgTab:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =If(ThisItem.W = varMgTab, clrPrimaer, clrRahmen)
+                  BorderThickness: =1
+                  Color: =If(ThisItem.W = varMgTab, Color.White, clrText)
+                  DisabledBorderColor: =If(ThisItem.W = varMgTab, clrPrimaer, clrRahmen)
+                  DisabledColor: =If(ThisItem.W = varMgTab, clrPrimaer, clrTextGrau)
+                  DisabledFill: =If(ThisItem.W = varMgTab, clrPrimaerHell, clrKarte)
+                  DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+                  Fill: =If(ThisItem.W = varMgTab, clrPrimaer, clrKarte)
+                  Font: =Font.'Segoe UI'
+                  Height: =36
+                  HoverColor: =If(ThisItem.W = varMgTab, Color.White, clrText)
+                  HoverFill: =If(ThisItem.W = varMgTab, ColorFade(clrPrimaer, -20%), clrPrimaerHell)
+                  OnSelect: |-
+                    =Set(varMgTab, ThisItem.W);
+                    Set(varFrage, "")
+                  PressedColor: =Color.White
+                  PressedFill: =ColorFade(clrPrimaer, -35%)
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =14
+                  Text: =ThisItem.N
+                  Width: =Parent.TemplateWidth - 6
+                  X: =0
+                  Y: =0
+      - lblMgStand:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Color: =If(CountRows(colMg) >= 500, clrFehler, clrTextGrau)
+            Font: =Font.'Segoe UI'
+            Height: =40
+            Size: =12
+            Text: |-
+              ="im Zeitraum: " & CountRows(colMg) & " Mängel, " & CountRows(colMgDurch) & " Rundgänge" & If(CountRows(colMg) >= 500, "  ·  Es werden höchstens 500 geladen – Zeitraum verkleinern.", "")
+            Width: =Parent.Width - 584
+            X: =560
+            Y: =72
+      - ddMgAnsicht:
+          Control: Classic/DropDown@2.3.1
+          Properties:
+            AccessibleLabel: ="Ansicht"
+            BorderColor: =clrRahmen
+            BorderThickness: =1
+            ChevronBackground: =clrPrimaer
+            ChevronFill: =Color.White
+            ChevronHoverBackground: =ColorFade(clrPrimaer, -20%)
+            ChevronHoverFill: =Color.White
+            Color: =clrText
+            Default: |-
+              =LookUp(Table({W: "offen", N: "Nicht erledigt"}, {W: "inarbeit", N: "Nur in Arbeit"}, {W: "ueber", N: "Überfällig"}, {W: "erledigt", N: "Erledigt"}, {W: "mir", N: "Von mir erledigt"}, {W: "alle", N: "Alle"}), W = varMgAnsicht).N
+            DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =clrKarte
+            Font: =Font.'Segoe UI'
+            Height: =40
+            HoverFill: =clrPrimaerHell
+            Items: |-
+              =Table({W: "offen", N: "Nicht erledigt"}, {W: "inarbeit", N: "Nur in Arbeit"}, {W: "ueber", N: "Überfällig"}, {W: "erledigt", N: "Erledigt"}, {W: "mir", N: "Von mir erledigt"}, {W: "alle", N: "Alle"})
+            Items.Value: =N
+            OnChange: |-
+              =Set(varMgAnsicht, Self.Selected.W);
+              Set(varFrage, "")
+            PaddingLeft: =10
+            PressedColor: =Color.White
+            PressedFill: =clrPrimaer
+            SelectionColor: =Color.White
+            SelectionFill: =clrPrimaer
+            Size: =13
+            Visible: =varMgTab = "liste"
+            Width: =210
+            X: =24
+            Y: =120
+      - ddMgPdfAnsicht:
+          Control: Classic/DropDown@2.3.1
+          Properties:
+            AccessibleLabel: ="Ansicht der Berichte"
+            BorderColor: =clrRahmen
+            BorderThickness: =1
+            ChevronBackground: =clrPrimaer
+            ChevronFill: =Color.White
+            ChevronHoverBackground: =ColorFade(clrPrimaer, -20%)
+            ChevronHoverFill: =Color.White
+            Color: =clrText
+            Default: |-
+              =LookUp(Table({W: "alle", N: "Alle Berichte"}, {W: "mit", N: "Mit Mängeln"}, {W: "offen", N: "Mit offenen Mängeln"}), W = varMgPdfAnsicht).N
+            DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =clrKarte
+            Font: =Font.'Segoe UI'
+            Height: =40
+            HoverFill: =clrPrimaerHell
+            Items: |-
+              =Table({W: "alle", N: "Alle Berichte"}, {W: "mit", N: "Mit Mängeln"}, {W: "offen", N: "Mit offenen Mängeln"})
+            Items.Value: =N
+            OnChange: =Set(varMgPdfAnsicht, Self.Selected.W)
+            PaddingLeft: =10
+            PressedColor: =Color.White
+            PressedFill: =clrPrimaer
+            SelectionColor: =Color.White
+            SelectionFill: =clrPrimaer
+            Size: =13
+            Visible: =varMgTab = "pdf"
+            Width: =210
+            X: =24
+            Y: =120
+      - ddMgZeitraum:
+          Control: Classic/DropDown@2.3.1
+          Properties:
+            AccessibleLabel: ="Zeitraum"
+            BorderColor: =clrRahmen
+            BorderThickness: =1
+            ChevronBackground: =clrPrimaer
+            ChevronFill: =Color.White
+            ChevronHoverBackground: =ColorFade(clrPrimaer, -20%)
+            ChevronHoverFill: =Color.White
+            Color: =clrText
+            Default: |-
+              =LookUp(Table({W: "heute", N: "Heute"}, {W: "7", N: "Letzte 7 Tage"}, {W: "30", N: "Letzte 30 Tage"}, {W: "jahr", N: "Dieses Jahr"}, {W: "alles", N: "Alles"}, {W: "eigen", N: "Eigener Zeitraum"}), W = varMgZeitraum).N
+            DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =clrKarte
+            Font: =Font.'Segoe UI'
+            Height: =40
+            HoverFill: =clrPrimaerHell
+            Items: |-
+              =Table({W: "heute", N: "Heute"}, {W: "7", N: "Letzte 7 Tage"}, {W: "30", N: "Letzte 30 Tage"}, {W: "jahr", N: "Dieses Jahr"}, {W: "alles", N: "Alles"}, {W: "eigen", N: "Eigener Zeitraum"})
+            Items.Value: =N
+            OnChange: |-
+              =Set(varMgZeitraum, Self.Selected.W);
+              If(Self.Selected.W <> "eigen",
+                  Set(varMgVon, Switch(Self.Selected.W, "heute", Today(), "7", DateAdd(Today(), -6, TimeUnit.Days), "30", DateAdd(Today(), -29, TimeUnit.Days), "jahr", Date(Year(Today()), 1, 1), Date(2000, 1, 1)));
+                  Set(varMgBis, DateAdd(Today(), 1, TimeUnit.Days));
+                  Select(btnMgNeuLaden),
+                  Set(varMgVon, DateAdd(Today(), -29, TimeUnit.Days));
+                  Set(varMgBis, DateAdd(Today(), 1, TimeUnit.Days));
+                  Reset(dpMgVon);
+                  Reset(dpMgBis);
+                  Select(btnMgNeuLaden)
+              )
+            PaddingLeft: =10
+            PressedColor: =Color.White
+            PressedFill: =clrPrimaer
+            SelectionColor: =Color.White
+            SelectionFill: =clrPrimaer
+            Size: =13
+            Width: =210
+            X: =246
+            Y: =120
+      - dpMgVon:
+          Control: Classic/DatePicker@2.6.0
+          Properties:
+            AccessibleLabel: ="Von"
+            BorderColor: =clrRahmen
+            Color: =clrText
+            DefaultDate: =If(varMgZeitraum = "eigen", varMgVon, DateAdd(Today(), -29, TimeUnit.Days))
+            DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+            Font: =Font.'Segoe UI'
+            Format: =DateTimeFormat.ShortDate
+            Height: =40
+            IconBackground: =clrPrimaer
+            IconFill: =Color.White
+            OnChange: |-
+              =If(varMgZeitraum = "eigen" && !IsBlank(dpMgVon.SelectedDate) && !IsBlank(dpMgBis.SelectedDate),
+                  Set(varMgVon, dpMgVon.SelectedDate);
+                  Set(varMgBis, DateAdd(dpMgBis.SelectedDate, 1, TimeUnit.Days));
+                  Select(btnMgNeuLaden)
+              )
+            Size: =14
+            StartOfWeek: =StartOfWeek.Monday
+            Visible: =varMgZeitraum = "eigen"
+            Width: =140
+            X: =468
+            Y: =120
+      - dpMgBis:
+          Control: Classic/DatePicker@2.6.0
+          Properties:
+            AccessibleLabel: ="Bis"
+            BorderColor: =clrRahmen
+            Color: =clrText
+            DefaultDate: =If(varMgZeitraum = "eigen", DateAdd(varMgBis, -1, TimeUnit.Days), Today())
+            DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+            Font: =Font.'Segoe UI'
+            Format: =DateTimeFormat.ShortDate
+            Height: =40
+            IconBackground: =clrPrimaer
+            IconFill: =Color.White
+            OnChange: |-
+              =If(varMgZeitraum = "eigen" && !IsBlank(dpMgVon.SelectedDate) && !IsBlank(dpMgBis.SelectedDate),
+                  Set(varMgVon, dpMgVon.SelectedDate);
+                  Set(varMgBis, DateAdd(dpMgBis.SelectedDate, 1, TimeUnit.Days));
+                  Select(btnMgNeuLaden)
+              )
+            Size: =14
+            StartOfWeek: =StartOfWeek.Monday
+            Visible: =varMgZeitraum = "eigen"
+            Width: =140
+            X: =620
+            Y: =120
+      - ddMgRg:
+          Control: Classic/DropDown@2.3.1
+          Properties:
+            AccessibleLabel: ="Rundgang"
+            BorderColor: =clrRahmen
+            BorderThickness: =1
+            ChevronBackground: =clrPrimaer
+            ChevronFill: =Color.White
+            ChevronHoverBackground: =ColorFade(clrPrimaer, -20%)
+            ChevronHoverFill: =Color.White
+            Color: =clrText
+            Default: =If(varMgRg = "", "Alle Rundgänge", varMgRg)
+            DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =clrKarte
+            Font: =Font.'Segoe UI'
+            Height: =40
+            HoverFill: =clrPrimaerHell
+            Items: |-
+              =Ungroup(Table({T: Table({N: "Alle Rundgänge"})}, {T: ForAll(Sort(Filter(colRg, fnStatus(Status, Aktiv) <> "Vorlage"), Lower(Title)) As r, {N: r.Title})}), T)
+            Items.Value: =N
+            OnChange: =Set(varMgRg, If(Self.Selected.N = "Alle Rundgänge", "", Self.Selected.N))
+            PaddingLeft: =10
+            PressedColor: =Color.White
+            PressedFill: =clrPrimaer
+            SelectionColor: =Color.White
+            SelectionFill: =clrPrimaer
+            Size: =12
+            Width: =310
+            X: =772
+            Y: =120
+      - txtMgSuche:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="Suchen"
+            BorderColor: =clrRahmen
+            Color: =clrText
+            Default: =""
+            DelayOutput: =true
+            DisplayMode: =If(varIsLoading, DisplayMode.View, DisplayMode.Edit)
+            Fill: =clrKarte
+            FocusedBorderColor: =clrPrimaer
+            Font: =Font.'Segoe UI'
+            Height: =40
+            HintText: ="Suchen …"
+            HoverBorderColor: =clrPrimaer
+            OnChange: =false
+            Size: =14
+            Width: =Parent.Width - 1118
+            X: =1094
+            Y: =120
+      - btnMgTest:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =clrPrimaer
+            BorderThickness: =1
+            Color: =clrPrimaer
+            DisabledBorderColor: =clrGesperrtHell
+            DisabledColor: =clrGesperrt
+            DisabledFill: =clrGesperrtHell
+            DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =If(varMgTest, clrPrimaerHell, clrKarte)
+            Font: =Font.'Segoe UI'
+            Height: =40
+            HoverColor: =clrPrimaer
+            HoverFill: =clrPrimaerHell
+            OnSelect: =Set(varMgTest, !varMgTest)
+            PressedColor: =clrPrimaer
+            PressedFill: =clrPrimaerHell
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =13
+            Text: =If(varMgTest, "✓ Testläufe", "Testläufe")
+            Width: =152
+            X: =396
+            Y: =72
+      - lblMgK0Zahl:
+          Control: Label@2.5.1
+          Properties:
+            Color: =clrFehler
+            Fill: =clrKarte
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =64
+            PaddingLeft: =16
+            PaddingTop: =6
+            Size: =22
+            Text: =CountRows(Filter(Filter(colMg, (varMgTest || !Coalesce(TestDatensatz, false)) && (varMgRg = "" || RundgangName = varMgRg)), Status.Value <> mgErledigt))
+            VerticalAlign: =VerticalAlign.Top
+            Visible: =varMgTab = "liste"
+            Width: =(Parent.Width - 84) / 4
+            X: =24 + 0 * ((Parent.Width - 84) / 4 + 12)
+            Y: =172
+      - lblMgK0Text:
+          Control: Label@2.5.1
+          Properties:
+            Color: =clrTextGrau
+            Font: =Font.'Segoe UI'
+            Height: =26
+            PaddingLeft: =16
+            Size: =12
+            Text: ="nicht erledigt"
+            Visible: =varMgTab = "liste"
+            Width: =(Parent.Width - 84) / 4
+            X: =24 + 0 * ((Parent.Width - 84) / 4 + 12)
+            Y: =206
+      - btnMgK0:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =clrRahmen
+            BorderThickness: =1
+            Color: =clrText
+            DisabledBorderColor: =clrGesperrtHell
+            DisabledColor: =clrGesperrt
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =RGBA(0, 0, 0, 0)
+            Font: =Font.'Segoe UI'
+            Height: =64
+            HoverColor: =Color.White
+            HoverFill: =RGBA(23, 20, 150, 0.06)
+            OnSelect: |-
+              =Set(varMgAnsicht, "offen");
+              Reset(ddMgAnsicht)
+            PressedColor: =Color.White
+            PressedFill: =RGBA(23, 20, 150, 0.12)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =14
+            Text: =""
+            Visible: =varMgTab = "liste"
+            Width: =(Parent.Width - 84) / 4
+            X: =24 + 0 * ((Parent.Width - 84) / 4 + 12)
+            Y: =172
+      - lblMgK1Zahl:
+          Control: Label@2.5.1
+          Properties:
+            Color: =clrWarnung
+            Fill: =clrKarte
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =64
+            PaddingLeft: =16
+            PaddingTop: =6
+            Size: =22
+            Text: =CountRows(Filter(Filter(colMg, (varMgTest || !Coalesce(TestDatensatz, false)) && (varMgRg = "" || RundgangName = varMgRg)), (Status.Value <> mgErledigt && !IsBlank(Frist) && Frist < Today())))
+            VerticalAlign: =VerticalAlign.Top
+            Visible: =varMgTab = "liste"
+            Width: =(Parent.Width - 84) / 4
+            X: =24 + 1 * ((Parent.Width - 84) / 4 + 12)
+            Y: =172
+      - lblMgK1Text:
+          Control: Label@2.5.1
+          Properties:
+            Color: =clrTextGrau
+            Font: =Font.'Segoe UI'
+            Height: =26
+            PaddingLeft: =16
+            Size: =12
+            Text: ="überfällig (Frist vorbei)"
+            Visible: =varMgTab = "liste"
+            Width: =(Parent.Width - 84) / 4
+            X: =24 + 1 * ((Parent.Width - 84) / 4 + 12)
+            Y: =206
+      - btnMgK1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =clrRahmen
+            BorderThickness: =1
+            Color: =clrText
+            DisabledBorderColor: =clrGesperrtHell
+            DisabledColor: =clrGesperrt
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =RGBA(0, 0, 0, 0)
+            Font: =Font.'Segoe UI'
+            Height: =64
+            HoverColor: =Color.White
+            HoverFill: =RGBA(23, 20, 150, 0.06)
+            OnSelect: |-
+              =Set(varMgAnsicht, "ueber");
+              Reset(ddMgAnsicht)
+            PressedColor: =Color.White
+            PressedFill: =RGBA(23, 20, 150, 0.12)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =14
+            Text: =""
+            Visible: =varMgTab = "liste"
+            Width: =(Parent.Width - 84) / 4
+            X: =24 + 1 * ((Parent.Width - 84) / 4 + 12)
+            Y: =172
+      - lblMgK2Zahl:
+          Control: Label@2.5.1
+          Properties:
+            Color: =clrErfolg
+            Fill: =clrKarte
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =64
+            PaddingLeft: =16
+            PaddingTop: =6
+            Size: =22
+            Text: =CountRows(Filter(Filter(colMg, (varMgTest || !Coalesce(TestDatensatz, false)) && (varMgRg = "" || RundgangName = varMgRg)), Status.Value = mgErledigt && ErledigtAm >= DateAdd(Today(), -30, TimeUnit.Days)))
+            VerticalAlign: =VerticalAlign.Top
+            Visible: =varMgTab = "liste"
+            Width: =(Parent.Width - 84) / 4
+            X: =24 + 2 * ((Parent.Width - 84) / 4 + 12)
+            Y: =172
+      - lblMgK2Text:
+          Control: Label@2.5.1
+          Properties:
+            Color: =clrTextGrau
+            Font: =Font.'Segoe UI'
+            Height: =26
+            PaddingLeft: =16
+            Size: =12
+            Text: ="erledigt in den letzten 30 Tagen"
+            Visible: =varMgTab = "liste"
+            Width: =(Parent.Width - 84) / 4
+            X: =24 + 2 * ((Parent.Width - 84) / 4 + 12)
+            Y: =206
+      - btnMgK2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =clrRahmen
+            BorderThickness: =1
+            Color: =clrText
+            DisabledBorderColor: =clrGesperrtHell
+            DisabledColor: =clrGesperrt
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =RGBA(0, 0, 0, 0)
+            Font: =Font.'Segoe UI'
+            Height: =64
+            HoverColor: =Color.White
+            HoverFill: =RGBA(23, 20, 150, 0.06)
+            OnSelect: |-
+              =Set(varMgAnsicht, "erledigt");
+              Reset(ddMgAnsicht)
+            PressedColor: =Color.White
+            PressedFill: =RGBA(23, 20, 150, 0.12)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =14
+            Text: =""
+            Visible: =varMgTab = "liste"
+            Width: =(Parent.Width - 84) / 4
+            X: =24 + 2 * ((Parent.Width - 84) / 4 + 12)
+            Y: =172
+      - lblMgK3Zahl:
+          Control: Label@2.5.1
+          Properties:
+            Color: =clrPrimaer
+            Fill: =clrKarte
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =64
+            PaddingLeft: =16
+            PaddingTop: =6
+            Size: =22
+            Text: |-
+              =With({e: Filter(Filter(colMg, (varMgTest || !Coalesce(TestDatensatz, false)) && (varMgRg = "" || RundgangName = varMgRg)), Status.Value = mgErledigt && !IsBlank(ErledigtAm))}, If(IsEmpty(e), "–", Text(Round(Average(e, DateDiff(FestgestelltAm, ErledigtAm, TimeUnit.Days)), 1)) & " Tage"))
+            VerticalAlign: =VerticalAlign.Top
+            Visible: =varMgTab = "liste"
+            Width: =(Parent.Width - 84) / 4
+            X: =24 + 3 * ((Parent.Width - 84) / 4 + 12)
+            Y: =172
+      - lblMgK3Text:
+          Control: Label@2.5.1
+          Properties:
+            Color: =clrTextGrau
+            Font: =Font.'Segoe UI'
+            Height: =26
+            PaddingLeft: =16
+            Size: =12
+            Text: ="ø bis erledigt"
+            Visible: =varMgTab = "liste"
+            Width: =(Parent.Width - 84) / 4
+            X: =24 + 3 * ((Parent.Width - 84) / 4 + 12)
+            Y: =206
+      - btnMgK3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =clrRahmen
+            BorderThickness: =1
+            Color: =clrText
+            DisabledBorderColor: =clrGesperrtHell
+            DisabledColor: =clrGesperrt
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =RGBA(0, 0, 0, 0)
+            Font: =Font.'Segoe UI'
+            Height: =64
+            HoverColor: =Color.White
+            HoverFill: =RGBA(23, 20, 150, 0.06)
+            OnSelect: |-
+              =Set(varMgAnsicht, "erledigt");
+              Reset(ddMgAnsicht)
+            PressedColor: =Color.White
+            PressedFill: =RGBA(23, 20, 150, 0.12)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =14
+            Text: =""
+            Visible: =varMgTab = "liste"
+            Width: =(Parent.Width - 84) / 4
+            X: =24 + 3 * ((Parent.Width - 84) / 4 + 12)
+            Y: =172
+      - galMg:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            AccessibleLabel: ="Mängel"
+            Height: =Parent.Height - 248 - 72
+            Items: =Sort(Filter(Filter(colMg, (varMgTest || !Coalesce(TestDatensatz, false)) && (varMgRg = "" || RundgangName = varMgRg)), (Len(Trim(txtMgSuche.Text)) = 0 || Lower(Trim(txtMgSuche.Text)) in Lower(Coalesce(Frage, "") & " " & Coalesce(BereichName, "") & " " & Coalesce(KategorieName, "") & " " & Coalesce(Kommentar, "") & " " & Coalesce(Massnahme, "") & " " & Coalesce(Verantwortlich, ""))) && Switch(varMgAnsicht, "offen", Status.Value <> mgErledigt, "inarbeit", Status.Value = mgInArbeit, "ueber", (Status.Value <> mgErledigt && !IsBlank(Frist) && Frist < Today()), "erledigt", Status.Value = mgErledigt, "mir", Status.Value = mgErledigt && Lower(Coalesce(ErledigtVonEmail, "")) = Lower(User().Email), true)), If((Status.Value <> mgErledigt && !IsBlank(Frist) && Frist < Today()), 0, Status.Value <> mgErledigt, 1, 2) * 10000000000000 + If(Status.Value = mgErledigt, -Value(Coalesce(ErledigtAm, Today())), Value(FestgestelltAm)))
+            ShowScrollbar: =true
+            TemplatePadding: =0
+            TemplateSize: =80
+            Visible: =varMgTab = "liste"
+            Width: =712
+            X: =24
+            Y: =248
+          Children:
+            - lblMgHinter:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =clrText
+                  Fill: =If(ThisItem.ID = varMgID, clrPrimaerHell, clrKarte)
+                  Font: =Font.'Segoe UI'
+                  Height: =Parent.TemplateHeight - 4
+                  Size: =14
+                  Text: =""
+                  Width: =Parent.TemplateWidth
+                  X: =0
+                  Y: =0
+            - btnMgWahl:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =clrPrimaer
+                  BorderThickness: =0
+                  Color: =clrPrimaer
+                  DisabledBorderColor: =clrGesperrtHell
+                  DisabledColor: =clrGesperrt
+                  DisabledFill: =clrGesperrtHell
+                  DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+                  Fill: =RGBA(0, 0, 0, 0)
+                  Font: =Font.'Segoe UI'
+                  Height: =40
+                  HoverColor: =clrPrimaer
+                  HoverFill: =clrPrimaerHell
+                  OnSelect: |-
+                    =If(ThisItem.ID in colMgWahl.ID, RemoveIf(colMgWahl, ID = ThisItem.ID), Collect(colMgWahl, {ID: ThisItem.ID}));
+                    Set(varFrage, "")
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PressedColor: =clrPrimaer
+                  PressedFill: =clrPrimaerHell
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =18
+                  Text: =If(ThisItem.ID in colMgWahl.ID, "☑", "☐")
+                  Visible: =ThisItem.Status.Value <> mgErledigt
+                  Width: =40
+                  X: =6
+                  Y: =18
+            - lblMgPunkt:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =If(ThisItem.Status.Value = mgErledigt, clrErfolg, ThisItem.Status.Value = mgInArbeit, clrWarnung, clrFehler)
+                  Font: =Font.'Segoe UI'
+                  Height: =Parent.TemplateHeight - 4
+                  Size: =14
+                  Text: ="●"
+                  Width: =18
+                  X: =50
+                  Y: =0
+            - lblMgFrage:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =clrText
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  Size: =14
+                  Text: =ThisItem.Frage
+                  Width: =Parent.TemplateWidth - 200
+                  Wrap: =false
+                  X: =70
+                  Y: =6
+            - lblMgOrt:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =clrTextGrau
+                  Font: =Font.'Segoe UI'
+                  Height: =20
+                  Size: =12
+                  Text: |-
+                    =Coalesce(ThisItem.RundgangName, "") & "  ›  " & Coalesce(ThisItem.BereichName, "") & "  ›  " & Coalesce(ThisItem.KategorieName, "") & If(Trim(Coalesce(ThisItem.Wert, "")) = "", "", "  ·  Wert: " & ThisItem.Wert)
+                  Width: =Parent.TemplateWidth - 200
+                  Wrap: =false
+                  X: =70
+                  Y: =30
+            - lblMgInfo:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =If(ThisItem.Status.Value <> mgErledigt && !IsBlank(ThisItem.Frist) && ThisItem.Frist < Today(), clrFehler, clrTextGrau)
+                  Font: =Font.'Segoe UI'
+                  Height: =20
+                  Size: =12
+                  Text: ="festgestellt " & Text(ThisItem.FestgestelltAm, "dd.mm.yyyy") & If(ThisItem.Status.Value = mgInArbeit, "  ·  in Arbeit", "") & If(ThisItem.Status.Value <> mgErledigt && !IsBlank(ThisItem.Frist), "  ·  Frist " & Text(ThisItem.Frist, "dd.mm.yyyy") & If(ThisItem.Frist < Today(), " (überfällig)", ""), "") & If(ThisItem.Status.Value = mgErledigt, "  ·  erledigt " & Text(ThisItem.ErledigtAm, "dd.mm.yyyy") & " von " & Coalesce(ThisItem.ErledigtVon, ""), "") & If(fnLinkAnzahlMg(ThisItem.FotoUrls) > 0, "  ·  📷 " & fnLinkAnzahlMg(ThisItem.FotoUrls), "")
+                  Width: =Parent.TemplateWidth - 200
+                  Wrap: =false
+                  X: =70
+                  Y: =50
+            - btnMgZeile:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =Color.White
+                  DisabledBorderColor: =clrGesperrtHell
+                  DisabledColor: =clrGesperrt
+                  DisabledFill: =RGBA(0, 0, 0, 0)
+                  DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+                  Fill: =RGBA(0, 0, 0, 0)
+                  Font: =Font.'Segoe UI'
+                  Height: =Parent.TemplateHeight - 4
+                  HoverColor: =Color.White
+                  HoverFill: =RGBA(23, 20, 150, 0.06)
+                  OnSelect: |-
+                    =Set(varMgID, ThisItem.ID);
+                    Set(varFrage, "");
+                    Reset(txtMgDMassnahme);
+                    Reset(txtMgDVerantw);
+                    Reset(dpMgDFrist);
+                    Reset(txtMgDErlKom)
+                  PressedColor: =Color.White
+                  PressedFill: =RGBA(23, 20, 150, 0.12)
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  Size: =14
+                  Text: =""
+                  Width: =Parent.TemplateWidth - 176
+                  X: =50
+                  Y: =0
+            - btnMgHaken:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =Color.White
+                  DisabledBorderColor: =clrGesperrtHell
+                  DisabledColor: =clrGesperrt
+                  DisabledFill: =clrGesperrtHell
+                  DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+                  Fill: =clrErfolg
+                  Font: =Font.'Segoe UI'
+                  Height: =40
+                  HoverColor: =Color.White
+                  HoverFill: =ColorFade(clrErfolg, -20%)
+                  OnSelect: |-
+                    =If(!varIsLoading && Now() >= varSperreBis,
+                        If(varFrage <> "mg" & ThisItem.ID,
+                            Set(varFrage, "mg" & ThisItem.ID);
+                            Set(varSperreBis, DateAdd(Now(), 1, TimeUnit.Seconds)),
+                            Set(varFrage, "");
+                            Set(varIsLoading, true);
+                            Set(varPatchFehler, false);
+                            Refresh(RG_Maengel);
+                            With({m: LookUp(RG_Maengel, ID = ThisItem.ID), z: mgErledigt},
+                                If(IsBlank(m.ID),
+                                    Set(varPatchFehler, true),
+                                    z = mgErledigt,
+                                    If(IsError(Patch(RG_Maengel, m, {Status: {Value: z}, ErledigtAm: Today(), ErledigtVon: User().FullName, ErledigtVonEmail: Lower(User().Email)})), Set(varPatchFehler, true)),
+                                    If(IsError(Patch(RG_Maengel, m, {Status: {Value: z}, ErledigtAm: Blank(), ErledigtVon: "", ErledigtVonEmail: "", Frist: If(z = mgInArbeit && IsBlank(m.Frist), DateAdd(Today(), 7, TimeUnit.Days), m.Frist)})), Set(varPatchFehler, true))
+                                );
+                                If(LookUp(RG_Maengel, ID = ThisItem.ID).Status.Value <> z, Set(varPatchFehler, true));
+                                Patch(colMg, LookUp(colMg, ID = ThisItem.ID), LookUp(RG_Maengel, ID = ThisItem.ID));
+                            );
+                            If(varPatchFehler, Notify("Nicht gespeichert. Bitte „↻ Neu laden“ und erneut versuchen.", NotificationType.Error));
+                            Set(varIsLoading, false);
+                            If(!varPatchFehler, Notify("Mangel erledigt.", NotificationType.Success))
+                        )
+                    )
+                  PaddingLeft: =4
+                  PaddingRight: =4
+                  PressedColor: =Color.White
+                  PressedFill: =ColorFade(clrErfolg, -35%)
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =13
+                  Text: =If(varFrage = "mg" & ThisItem.ID, "Wirklich?", "✓ Erledigt")
+                  Visible: =ThisItem.Status.Value <> mgErledigt
+                  Width: =112
+                  X: =Parent.TemplateWidth - 122
+                  Y: =16
+            - lblMgErl:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =clrErfolg
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =40
+                  Size: =13
+                  Text: ="✓ erledigt"
+                  Visible: =ThisItem.Status.Value = mgErledigt
+                  Width: =112
+                  X: =Parent.TemplateWidth - 122
+                  Y: =16
+      - lblMgLeer:
+          Control: Label@2.5.1
+          Properties:
+            Color: =clrTextGrau
+            Font: =Font.'Segoe UI'
+            Height: =40
+            Size: =14
+            Text: =If(varIsLoading, "", "Keine Mängel in dieser Ansicht.")
+            Visible: =varMgTab = "liste" && IsEmpty(galMg.AllItems)
+            Width: =712
+            X: =24
+            Y: =260
+      - lblMgDetailLeer:
+          Control: Label@2.5.1
+          Properties:
+            Color: =clrTextGrau
+            Font: =Font.'Segoe UI'
+            Height: =60
+            Size: =13
+            Text: |-
+              ="Links einen Mangel antippen: Hier stehen dann alle Angaben, Fotos, Maßnahme, Frist und Verlauf."
+            Visible: =varMgTab = "liste" && (varMgID = 0 || IsBlank(LookUp(colMg, ID = varMgID).ID))
+            Width: =Parent.Width - 784
+            X: =760
+            Y: =260
+      - conMgDetail:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderThickness: =0
+            Fill: =clrKarte
+            Height: =Parent.Height - 264
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Visible: =varMgTab = "liste" && varMgID > 0 && !IsBlank(LookUp(colMg, ID = varMgID).ID)
+            Width: =Parent.Width - 772
+            X: =748
+            Y: =248
+          Children:
+            - lblMgDFrage:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =clrText
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =48
+                  Size: =16
+                  Text: =LookUp(colMg, ID = varMgID).Frage
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =Parent.Width - 32
+                  X: =16
+                  Y: =8
+            - lblMgDOrt:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =clrTextGrau
+                  Font: =Font.'Segoe UI'
+                  Height: =20
+                  Size: =12
+                  Text: =Coalesce(LookUp(colMg, ID = varMgID).RundgangName, "") & "  ›  " & Coalesce(LookUp(colMg, ID = varMgID).BereichName, "") & "  ›  " & Coalesce(LookUp(colMg, ID = varMgID).KategorieName, "")
+                  Width: =Parent.Width - 32
+                  Wrap: =false
+                  X: =16
+                  Y: =56
+            - lblMgDVerlauf:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =clrText
+                  Font: =Font.'Segoe UI'
+                  Height: =20
+                  Size: =12
+                  Text: ="Festgestellt " & Text(LookUp(colMg, ID = varMgID).FestgestelltAm, "dd.mm.yyyy hh:mm") & " von " & Coalesce(LookUp(colMgPruefer As q, Lower(q.Email) = Lower(Coalesce(LookUp(colMg, ID = varMgID).FestgestelltVon, ""))).Title, LookUp(colMg, ID = varMgID).FestgestelltVon, "") & If(LookUp(colMg, ID = varMgID).Status.Value = mgErledigt, "  ·  erledigt " & Text(LookUp(colMg, ID = varMgID).ErledigtAm, "dd.mm.yyyy") & " von " & Coalesce(LookUp(colMg, ID = varMgID).ErledigtVon, ""), "")
+                  Width: =Parent.Width - 32
+                  Wrap: =false
+                  X: =16
+                  Y: =78
+            - lblMgDWert:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =clrText
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  Overflow: =Overflow.Scroll
+                  Size: =13
+                  Text: |-
+                    =If(Trim(Coalesce(LookUp(colMg, ID = varMgID).Wert, "")) = "", "", "Wert: " & LookUp(colMg, ID = varMgID).Wert & Char(10)) & "Kommentar: " & Coalesce(LookUp(colMg, ID = varMgID).Kommentar, "–")
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =Parent.Width - 32
+                  X: =16
+                  Y: =100
+            - galMgFotos:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  AccessibleLabel: ="Fotos"
+                  Height: =36
+                  Items: =Filter(Split(Coalesce(LookUp(colMg, ID = varMgID).FotoUrls, ""), " | "), Trim(Value) <> "")
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =36
+                  Width: =Parent.Width - 236
+                  WrapCount: =3
+                  X: =16
+                  Y: =148
+                Children:
+                  - btnMgFoto:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =clrPrimaer
+                        BorderThickness: =1
+                        Color: =clrPrimaer
+                        DisabledBorderColor: =clrGesperrtHell
+                        DisabledColor: =clrGesperrt
+                        DisabledFill: =clrGesperrtHell
+                        DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =clrKarte
+                        Font: =Font.'Segoe UI'
+                        Height: =32
+                        HoverColor: =clrPrimaer
+                        HoverFill: =clrPrimaerHell
+                        OnSelect: =Launch(Trim(ThisItem.Value))
+                        PaddingLeft: =2
+                        PaddingRight: =2
+                        PressedColor: =clrPrimaer
+                        PressedFill: =clrPrimaerHell
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =12
+                        Text: ="📷 öffnen"
+                        Width: =Parent.TemplateWidth - 6
+                        X: =0
+                        Y: =0
+            - btnMgDPdf:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =clrPrimaer
+                  BorderThickness: =1
+                  Color: =clrPrimaer
+                  DisabledBorderColor: =clrGesperrtHell
+                  DisabledColor: =clrGesperrt
+                  DisabledFill: =clrGesperrtHell
+                  DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+                  Fill: =clrKarte
+                  Font: =Font.'Segoe UI'
+                  Height: =32
+                  HoverColor: =clrPrimaer
+                  HoverFill: =clrPrimaerHell
+                  OnSelect: |-
+                    =With({d: LookUp(RG_Durchfuehrungen, ID = LookUp(colMg, ID = varMgID).DurchfuehrungID)},
+                        If(IsBlank(d.ProtokollUrl), Notify("Zu diesem Rundgang gibt es noch kein archiviertes Protokoll.", NotificationType.Warning), Launch(d.ProtokollUrl))
+                    )
+                  PressedColor: =clrPrimaer
+                  PressedFill: =clrPrimaerHell
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =12
+                  Text: ="Protokoll (PDF) ›"
+                  Width: =196
+                  X: =Parent.Width - 212
+                  Y: =148
+            - lblMgDStatusT:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =clrTextGrau
+                  Font: =Font.'Segoe UI'
+                  Height: =20
+                  Size: =12
+                  Text: ="Status"
+                  Width: =300
+                  X: =16
+                  Y: =190
+            - galMgDStatus:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  AccessibleLabel: ="Status"
+                  Height: =40
+                  Items: |-
+                    =Table({W: mgOffen, N: "Offen"}, {W: mgInArbeit, N: "In Arbeit"}, {W: mgErledigt, N: "Erledigt"})
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =40
+                  Width: =420
+                  WrapCount: =3
+                  X: =16
+                  Y: =210
+                Children:
+                  - btnMgDStatus:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =If(ThisItem.W = LookUp(colMg, ID = varMgID).Status.Value, clrPrimaer, clrRahmen)
+                        BorderThickness: =1
+                        Color: =If(ThisItem.W = LookUp(colMg, ID = varMgID).Status.Value, Color.White, clrText)
+                        DisabledBorderColor: =If(ThisItem.W = LookUp(colMg, ID = varMgID).Status.Value, clrPrimaer, clrRahmen)
+                        DisabledColor: =If(ThisItem.W = LookUp(colMg, ID = varMgID).Status.Value, clrPrimaer, clrTextGrau)
+                        DisabledFill: =If(ThisItem.W = LookUp(colMg, ID = varMgID).Status.Value, clrPrimaerHell, clrKarte)
+                        DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =If(ThisItem.W = LookUp(colMg, ID = varMgID).Status.Value, clrPrimaer, clrKarte)
+                        Font: =Font.'Segoe UI'
+                        Height: =36
+                        HoverColor: =If(ThisItem.W = LookUp(colMg, ID = varMgID).Status.Value, Color.White, clrText)
+                        HoverFill: =If(ThisItem.W = LookUp(colMg, ID = varMgID).Status.Value, ColorFade(clrPrimaer, -20%), clrPrimaerHell)
+                        OnSelect: |-
+                          =If(!varIsLoading && Now() >= varSperreBis && ThisItem.W <> LookUp(colMg, ID = varMgID).Status.Value,
+                              Set(varSperreBis, DateAdd(Now(), 1, TimeUnit.Seconds));
+                              Set(varIsLoading, true);
+                              Set(varPatchFehler, false);
+                              Refresh(RG_Maengel);
+                              With({m: LookUp(RG_Maengel, ID = varMgID), z: ThisItem.W},
+                                  If(IsBlank(m.ID),
+                                      Set(varPatchFehler, true),
+                                      z = mgErledigt,
+                                      If(IsError(Patch(RG_Maengel, m, {Status: {Value: z}, ErledigtAm: Today(), ErledigtVon: User().FullName, ErledigtVonEmail: Lower(User().Email)})), Set(varPatchFehler, true)),
+                                      If(IsError(Patch(RG_Maengel, m, {Status: {Value: z}, ErledigtAm: Blank(), ErledigtVon: "", ErledigtVonEmail: "", Frist: If(z = mgInArbeit && IsBlank(m.Frist), DateAdd(Today(), 7, TimeUnit.Days), m.Frist)})), Set(varPatchFehler, true))
+                                  );
+                                  If(LookUp(RG_Maengel, ID = varMgID).Status.Value <> z, Set(varPatchFehler, true));
+                                  Patch(colMg, LookUp(colMg, ID = varMgID), LookUp(RG_Maengel, ID = varMgID));
+                              );
+                              If(varPatchFehler, Notify("Nicht gespeichert. Bitte „↻ Neu laden“ und erneut versuchen.", NotificationType.Error));
+                              Set(varIsLoading, false);
+                              Reset(txtMgDMassnahme);
+                              Reset(txtMgDVerantw);
+                              Reset(dpMgDFrist);
+                              Reset(txtMgDErlKom)
+                          )
+                        PressedColor: =Color.White
+                        PressedFill: =ColorFade(clrPrimaer, -35%)
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =13
+                        Text: =ThisItem.N
+                        Width: =Parent.TemplateWidth - 6
+                        X: =0
+                        Y: =0
+            - lblMgDMassT:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =clrTextGrau
+                  Font: =Font.'Segoe UI'
+                  Height: =20
+                  Size: =12
+                  Text: ="Maßnahme"
+                  Width: =300
+                  X: =16
+                  Y: =256
+            - txtMgDMassnahme:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  AccessibleLabel: ="Maßnahme"
+                  BorderColor: =clrRahmen
+                  Color: =clrText
+                  Default: =Coalesce(LookUp(colMg, ID = varMgID).Massnahme, "")
+                  DisplayMode: =If(varIsLoading, DisplayMode.View, DisplayMode.Edit)
+                  Fill: =clrKarte
+                  FocusedBorderColor: =clrPrimaer
+                  Font: =Font.'Segoe UI'
+                  Height: =52
+                  HintText: ="Was wird getan?"
+                  HoverBorderColor: =clrPrimaer
+                  Mode: =TextMode.MultiLine
+                  OnChange: =false
+                  Size: =13
+                  Width: =Parent.Width - 32
+                  X: =16
+                  Y: =276
+            - lblMgDVerT:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =clrTextGrau
+                  Font: =Font.'Segoe UI'
+                  Height: =20
+                  Size: =12
+                  Text: ="Verantwortlich"
+                  Width: =(Parent.Width - 48) / 2
+                  X: =16
+                  Y: =334
+            - txtMgDVerantw:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  AccessibleLabel: ="Verantwortlich"
+                  BorderColor: =clrRahmen
+                  Color: =clrText
+                  Default: =Coalesce(LookUp(colMg, ID = varMgID).Verantwortlich, "")
+                  DisplayMode: =If(varIsLoading, DisplayMode.View, DisplayMode.Edit)
+                  Fill: =clrKarte
+                  FocusedBorderColor: =clrPrimaer
+                  Font: =Font.'Segoe UI'
+                  Height: =40
+                  HintText: ="z. B. Haustechnik"
+                  HoverBorderColor: =clrPrimaer
+                  OnChange: =false
+                  Size: =13
+                  Width: =(Parent.Width - 48) / 2
+                  X: =16
+                  Y: =354
+            - lblMgDFristT:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =clrTextGrau
+                  Font: =Font.'Segoe UI'
+                  Height: =20
+                  Size: =12
+                  Text: ="Frist"
+                  Width: =200
+                  X: =(Parent.Width - 48) / 2 + 32
+                  Y: =334
+            - dpMgDFrist:
+                Control: Classic/DatePicker@2.6.0
+                Properties:
+                  AccessibleLabel: ="Frist"
+                  BorderColor: =clrRahmen
+                  Color: =clrText
+                  DefaultDate: =LookUp(colMg, ID = varMgID).Frist
+                  DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+                  Font: =Font.'Segoe UI'
+                  Format: =DateTimeFormat.ShortDate
+                  Height: =40
+                  IconBackground: =clrPrimaer
+                  IconFill: =Color.White
+                  OnChange: =false
+                  Size: =14
+                  StartOfWeek: =StartOfWeek.Monday
+                  Width: =(Parent.Width - 48) / 2
+                  X: =(Parent.Width - 48) / 2 + 32
+                  Y: =354
+            - lblMgDErlT:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =clrTextGrau
+                  Font: =Font.'Segoe UI'
+                  Height: =20
+                  Size: =12
+                  Text: ="Kommentar zur Erledigung (optional)"
+                  Width: =400
+                  X: =16
+                  Y: =400
+            - txtMgDErlKom:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  AccessibleLabel: ="Kommentar zur Erledigung"
+                  BorderColor: =clrRahmen
+                  Color: =clrText
+                  Default: =Coalesce(LookUp(colMg, ID = varMgID).ErledigtKommentar, "")
+                  DisplayMode: =If(varIsLoading, DisplayMode.View, DisplayMode.Edit)
+                  Fill: =clrKarte
+                  FocusedBorderColor: =clrPrimaer
+                  Font: =Font.'Segoe UI'
+                  Height: =48
+                  HintText: ="z. B. Filter getauscht"
+                  HoverBorderColor: =clrPrimaer
+                  Mode: =TextMode.MultiLine
+                  OnChange: =false
+                  Size: =13
+                  Width: =Parent.Width - 196
+                  X: =16
+                  Y: =420
+            - btnMgDSpeichern:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =Color.White
+                  DisabledBorderColor: =clrGesperrtHell
+                  DisabledColor: =clrGesperrt
+                  DisabledFill: =clrGesperrtHell
+                  DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+                  Fill: =clrPrimaer
+                  Font: =Font.'Segoe UI'
+                  Height: =48
+                  HoverColor: =Color.White
+                  HoverFill: =ColorFade(clrPrimaer, -20%)
+                  OnSelect: |-
+                    =If(!varIsLoading && Now() >= varSperreBis && varMgID > 0,
+                        Set(varSperreBis, DateAdd(Now(), 1, TimeUnit.Seconds));
+                        Set(varIsLoading, true);
+                        Set(varPatchFehler, false);
+                        Refresh(RG_Maengel);
+                        With({m: LookUp(RG_Maengel, ID = varMgID)},
+                            If(IsBlank(m.ID),
+                                Set(varPatchFehler, true),
+                                If(IsError(Patch(RG_Maengel, m, {Massnahme: Trim(txtMgDMassnahme.Text), Verantwortlich: Trim(txtMgDVerantw.Text), Frist: dpMgDFrist.SelectedDate, ErledigtKommentar: Trim(txtMgDErlKom.Text)})), Set(varPatchFehler, true))
+                            )
+                        );
+                        Patch(colMg, LookUp(colMg, ID = varMgID), LookUp(RG_Maengel, ID = varMgID));
+                        If(varPatchFehler, Notify("Nicht gespeichert. Bitte erneut versuchen.", NotificationType.Error), Notify("Gespeichert.", NotificationType.Success));
+                        Set(varIsLoading, false)
+                    )
+                  PressedColor: =Color.White
+                  PressedFill: =ColorFade(clrPrimaer, -35%)
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =14
+                  Text: ="Speichern"
+                  Width: =152
+                  X: =Parent.Width - 168
+                  Y: =420
+      - lblMgWahl:
+          Control: Label@2.5.1
+          Properties:
+            Color: =clrText
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =44
+            Size: =14
+            Text: =CountRows(colMgWahl) & " ausgewählt"
+            Visible: =varMgTab = "liste" && !IsEmpty(colMgWahl)
+            Width: =180
+            X: =24
+            Y: =Parent.Height - 60
+      - btnMgWahlAlle:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            Color: =Color.White
+            DisabledBorderColor: =clrGesperrtHell
+            DisabledColor: =clrGesperrt
+            DisabledFill: =clrGesperrtHell
+            DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =clrErfolg
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverColor: =Color.White
+            HoverFill: =ColorFade(clrErfolg, -20%)
+            OnSelect: |-
+              =If(!varIsLoading && Now() >= varSperreBis,
+                  If(varFrage <> "mgalle",
+                      Set(varFrage, "mgalle");
+                      Set(varSperreBis, DateAdd(Now(), 1, TimeUnit.Seconds)),
+                      Set(varFrage, "");
+                      Set(varIsLoading, true);
+                      Clear(colMgFehler);
+                      Refresh(RG_Maengel);
+                      ForAll(colMgWahl As w,
+                          With({m: LookUp(RG_Maengel, ID = w.ID)},
+                              If(IsBlank(m.ID),
+                                  Collect(colMgFehler, {ID: w.ID}),
+                                  m.Status.Value <> mgErledigt,
+                                  If(IsError(Patch(RG_Maengel, m, {Status: {Value: mgErledigt}, ErledigtAm: Today(), ErledigtVon: User().FullName, ErledigtVonEmail: Lower(User().Email)})), Collect(colMgFehler, {ID: w.ID}))
+                              )
+                          )
+                      );
+                      Refresh(RG_Maengel);
+                      ForAll(colMgWahl As w, If(LookUp(RG_Maengel, ID = w.ID).Status.Value <> mgErledigt && IsBlank(LookUp(colMgFehler, ID = w.ID).ID), Collect(colMgFehler, {ID: w.ID})));
+                      ClearCollect(colMg, Sort(Filter(RG_Maengel, FestgestelltAm >= varMgVon && FestgestelltAm < varMgBis), FestgestelltAm, SortOrder.Descending));
+                      If(IsEmpty(colMgFehler),
+                          Notify(CountRows(colMgWahl) & " Mängel erledigt.", NotificationType.Success);
+                          Clear(colMgWahl),
+                          Notify(CountRows(colMgFehler) & " von " & CountRows(colMgWahl) & " Mängeln konnten nicht gespeichert werden. Sie bleiben ausgewählt.", NotificationType.Error);
+                          ClearCollect(colMgWahl, colMgFehler)
+                      );
+                      Set(varIsLoading, false)
+                  )
+              )
+            PressedColor: =Color.White
+            PressedFill: =ColorFade(clrErfolg, -35%)
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =14
+            Text: =If(varFrage = "mgalle", "Wirklich " & CountRows(colMgWahl) & " erledigen?", "✓ Ausgewählte erledigen")
+            Visible: =varMgTab = "liste" && !IsEmpty(colMgWahl)
+            Width: =300
+            X: =212
+            Y: =Parent.Height - 60
+      - btnMgWahlLeer:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =clrPrimaer
+            BorderThickness: =1
+            Color: =clrPrimaer
+            DisabledBorderColor: =clrGesperrtHell
+            DisabledColor: =clrGesperrt
+            DisabledFill: =clrGesperrtHell
+            DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =clrKarte
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverColor: =clrPrimaer
+            HoverFill: =clrPrimaerHell
+            OnSelect: |-
+              =Clear(colMgWahl);
+              Set(varFrage, "")
+            PressedColor: =clrPrimaer
+            PressedFill: =clrPrimaerHell
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =14
+            Text: ="Auswahl aufheben"
+            Visible: =varMgTab = "liste" && !IsEmpty(colMgWahl)
+            Width: =200
+            X: =524
+            Y: =Parent.Height - 60
+      - galMgPdf:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            AccessibleLabel: ="PDF-Berichte"
+            Height: =Parent.Height - 192
+            Items: =Sort(Filter(colMgDurch As d, (varMgTest || !Coalesce(d.TestDatensatz, false)) && (varMgRg = "" || d.RundgangName = varMgRg) && (!IsBlank(d.ProtokollUrl) || !IsBlank(d.EndeZeit)) && (Len(Trim(txtMgSuche.Text)) = 0 || Lower(Trim(txtMgSuche.Text)) in Lower(Coalesce(d.RundgangName, "") & " " & Coalesce(d.PrueferName, ""))) && Switch(varMgPdfAnsicht, "mit", CountRows(Filter(colMg, DurchfuehrungID = d.ID)) > 0, "offen", CountRows(Filter(colMg, DurchfuehrungID = d.ID && Status.Value <> mgErledigt)) > 0, true)), Value(StartZeit), SortOrder.Descending)
+            ShowScrollbar: =true
+            TemplatePadding: =0
+            TemplateSize: =64
+            Visible: =varMgTab = "pdf"
+            Width: =Parent.Width - 48
+            X: =24
+            Y: =176
+          Children:
+            - lblMgPHinter:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =clrText
+                  Fill: =clrKarte
+                  Font: =Font.'Segoe UI'
+                  Height: =Parent.TemplateHeight - 4
+                  Size: =14
+                  Text: =""
+                  Width: =Parent.TemplateWidth
+                  X: =0
+                  Y: =0
+            - lblMgPTitel:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =clrText
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =28
+                  Size: =14
+                  Text: =Text(ThisItem.StartZeit, "dd.mm.yyyy") & "  ·  " & Coalesce(ThisItem.RundgangName, "") & If(Coalesce(ThisItem.TestDatensatz, false), "  ·  Test", "")
+                  Width: =Parent.TemplateWidth - 260
+                  Wrap: =false
+                  X: =16
+                  Y: =4
+            - lblMgPInfo:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =clrTextGrau
+                  Font: =Font.'Segoe UI'
+                  Height: =24
+                  Size: =12
+                  Text: |-
+                    ="Prüfer: " & Coalesce(ThisItem.PrueferName, "") & "  ·  " & CountRows(Filter(colMg, DurchfuehrungID = ThisItem.ID)) & " Mängel" & If(CountRows(Filter(colMg, DurchfuehrungID = ThisItem.ID && Status.Value <> mgErledigt)) > 0, " (davon " & CountRows(Filter(colMg, DurchfuehrungID = ThisItem.ID && Status.Value <> mgErledigt)) & " offen)", "")
+                  Width: =Parent.TemplateWidth - 260
+                  Wrap: =false
+                  X: =16
+                  Y: =32
+            - btnMgPOeffnen:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =clrPrimaer
+                  BorderThickness: =1
+                  Color: =clrPrimaer
+                  DisabledBorderColor: =clrGesperrtHell
+                  DisabledColor: =clrGesperrt
+                  DisabledFill: =clrGesperrtHell
+                  DisplayMode: =If(IsBlank(ThisItem.ProtokollUrl), DisplayMode.Disabled, DisplayMode.Edit)
+                  Fill: =clrKarte
+                  Font: =Font.'Segoe UI'
+                  Height: =40
+                  HoverColor: =clrPrimaer
+                  HoverFill: =clrPrimaerHell
+                  OnSelect: =If(!IsBlank(ThisItem.ProtokollUrl), Launch(ThisItem.ProtokollUrl))
+                  PressedColor: =clrPrimaer
+                  PressedFill: =clrPrimaerHell
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =13
+                  Text: =If(IsBlank(ThisItem.ProtokollUrl), "noch nicht archiviert", "PDF öffnen ›")
+                  Width: =220
+                  X: =Parent.TemplateWidth - 236
+                  Y: =10
+      - lblMgPLeer:
+          Control: Label@2.5.1
+          Properties:
+            Color: =clrTextGrau
+            Font: =Font.'Segoe UI'
+            Height: =40
+            Size: =14
+            Text: =If(varIsLoading, "", "Keine Berichte in diesem Zeitraum.")
+            Visible: =varMgTab = "pdf" && IsEmpty(galMgPdf.AllItems)
+            Width: =Parent.Width - 48
+            X: =24
+            Y: =186
+      - conMgLaden:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderThickness: =0
+            Fill: =RGBA(255, 255, 255, 0.7)
+            Height: =Parent.Height
+            Visible: =varIsLoading
+            Width: =Parent.Width
+          Children:
+            - btnMgLadenSperre:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =Color.White
+                  DisabledBorderColor: =clrGesperrtHell
+                  DisabledColor: =clrGesperrt
+                  DisabledFill: =RGBA(0, 0, 0, 0)
+                  DisplayMode: =DisplayMode.Edit
+                  Fill: =RGBA(0, 0, 0, 0)
+                  Font: =Font.'Segoe UI'
+                  Height: =Parent.Height
+                  HoverColor: =Color.White
+                  HoverFill: =RGBA(0, 0, 0, 0)
+                  OnSelect: =false
+                  PressedColor: =Color.White
+                  PressedFill: =RGBA(0, 0, 0, 0)
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  Size: =14
+                  Text: =""
+                  Width: =Parent.Width
+                  X: =0
+                  Y: =0
+            - lblMgLadenText:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =clrPrimaer
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =60
+                  Size: =18
+                  Text: =If(varLadeText = "", "Bitte warten …", varLadeText)
+                  Width: =Parent.Width
+                  X: =0
+                  Y: =(Parent.Height - 60) / 2

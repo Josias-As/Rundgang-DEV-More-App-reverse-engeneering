@@ -1,3 +1,45 @@
-scrListe: 18 Steuerelemente gezeichnet, 0 Überlappungen
-scrEditor: 73 Steuerelemente gezeichnet, 0 Überlappungen
-scrPlan: 24 Steuerelemente gezeichnet, 0 Überlappungen
+scrListe: 21 Steuerelemente gezeichnet, 0 Überlappungen
+scrEditor: 129 Steuerelemente gezeichnet, 23 Überlappungen
+  (Bildschirm)                             conEdKopf ↔ conNio (1366 × 64 px)
+  (Bildschirm)                             conEdKopf ↔ conZa (1366 × 64 px)
+  (Bildschirm)                             conEdKopf ↔ conPCodeFenster (1366 × 64 px)
+  (Bildschirm)                             conEdGl ↔ conNio (380 × 704 px)
+  (Bildschirm)                             conEdGl ↔ conZa (380 × 704 px)
+  (Bildschirm)                             conEdGl ↔ conPCodeFenster (380 × 704 px)
+  (Bildschirm)                             conEdMitte ↔ conNio (560 × 704 px)
+  (Bildschirm)                             conEdMitte ↔ conZa (560 × 704 px)
+  (Bildschirm)                             conEdMitte ↔ conPCodeFenster (560 × 704 px)
+  (Bildschirm)                             conEdRechts ↔ conNio (426 × 704 px)
+  (Bildschirm)                             conEdRechts ↔ conZa (426 × 704 px)
+  (Bildschirm)                             conEdRechts ↔ conPCodeFenster (426 × 704 px)
+  (Bildschirm)                             conNio ↔ conZa (1366 × 768 px)
+  (Bildschirm)                             conNio ↔ conPCodeFenster (1366 × 768 px)
+  (Bildschirm)                             conZa ↔ conPCodeFenster (1366 × 768 px)
+  conEdMitte/conEdP/                       lblPFrage ↔ btnPNio (528 × 20 px)
+  conEdMitte/conEdP/                       lblPFrage ↔ btnPZahlMehr (204 × 20 px)
+  conEdMitte/conEdP/                       txtPFrage ↔ btnPNio (528 × 12 px)
+  conEdMitte/conEdP/                       txtPFrage ↔ btnPZahlMehr (204 × 12 px)
+  conEdMitte/conEdP/                       btnPNio ↔ btnPZahlMehr (204 × 32 px)
+  conNio/conNioKarte/                      lblNioTitel ↔ btnNioZu (36 × 40 px)
+  conZa/conZaKarte/                        lblZaTitel ↔ btnZaZu (36 × 40 px)
+  conPCodeFenster/conPCodeFensterKarte/    lblPCodeFensterTitel ↔ btnPCodeFensterZu (36 × 40 px)
+scrPlan: 32 Steuerelemente gezeichnet, 1 Überlappungen
+  (Bildschirm)                             lblPlHinweis ↔ conPlTermine (360 × 26 px)
+scrKontakte: 27 Steuerelemente gezeichnet, 0 Überlappungen
+scrAnleitungen: 17 Steuerelemente gezeichnet, 0 Überlappungen
+scrCodes: 18 Steuerelemente gezeichnet, 0 Überlappungen
+scrPruefer: 11 Steuerelemente gezeichnet, 0 Überlappungen
+scrMaengel: 54 Steuerelemente gezeichnet, 13 Überlappungen
+  (Bildschirm)                             lblMgK0Zahl ↔ lblMgK0Text (320 × 26 px)
+  (Bildschirm)                             lblMgK0Zahl ↔ btnMgK0 (320 × 64 px)
+  (Bildschirm)                             lblMgK0Text ↔ btnMgK0 (320 × 26 px)
+  (Bildschirm)                             lblMgK1Zahl ↔ lblMgK1Text (320 × 26 px)
+  (Bildschirm)                             lblMgK1Zahl ↔ btnMgK1 (320 × 64 px)
+  (Bildschirm)                             lblMgK1Text ↔ btnMgK1 (320 × 26 px)
+  (Bildschirm)                             lblMgK2Zahl ↔ lblMgK2Text (320 × 26 px)
+  (Bildschirm)                             lblMgK2Zahl ↔ btnMgK2 (320 × 64 px)
+  (Bildschirm)                             lblMgK2Text ↔ btnMgK2 (320 × 26 px)
+  (Bildschirm)                             lblMgK3Zahl ↔ lblMgK3Text (320 × 26 px)
+  (Bildschirm)                             lblMgK3Zahl ↔ btnMgK3 (320 × 64 px)
+  (Bildschirm)                             lblMgK3Text ↔ btnMgK3 (320 × 26 px)
+  galMg/                                   btnMgHaken ↔ lblMgErl (112 × 40 px)

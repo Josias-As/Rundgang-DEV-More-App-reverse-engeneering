@@ -50,6 +50,10 @@ def sichtbar(c):
         return False
     if v in SICHTBAR_ZUSTAND:
         return SICHTBAR_ZUSTAND[v]
+    if 'varMgTab = "pdf"' in v or 'varMgZeitraum = "eigen"' in v or "varMgID = 0" in v:
+        return False
+    if 'varMgTab = "liste"' in v and "IsEmpty" not in v:
+        return True
     if "ZAHL" in v and "Eingabetyp" in v and "AUSWAHL" not in v:
         return True
     if "Eingabetyp" in v:

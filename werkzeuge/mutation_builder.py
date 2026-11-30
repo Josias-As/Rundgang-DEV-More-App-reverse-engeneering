@@ -37,6 +37,9 @@ MUTATIONEN = [
     ("Connector als Office365Users (A16)", "galPfSuche", "Items", lambda f: f.replace("'Office365-Benutzer'", "Office365Users"), "A16"),
     ("Suchfeld an varSchreibbar (A18)", "txtPfSuche", "DisplayMode", lambda f: "If(varSchreibbar, DisplayMode.Edit, DisplayMode.View)", "A18"),
     ("Prüferliste ohne ShowColumns (A20)", "scrPruefer", "OnVisible", lambda f: f.replace("ShowColumns(RG_Pruefer, ID, Title, Email, Aktiv)", "RG_Pruefer"), "A20"),
+    ("Mangel erledigt ohne E-Mail (P29)", "btnMgWahlAlle", "OnSelect", lambda f: f.replace(", ErledigtVonEmail: Lower(User().Email)", ""), "Erledigt ohne"),
+    ("Mangel ohne frisches Lesen (P29)", "btnMgDSpeichern", "OnSelect", lambda f: f.replace("Refresh(RG_Maengel);", ""), "frisch gelesen"),
+    ("Mängel-Eingabe an varSchreibbar (P29)", "txtMgDMassnahme", "DisplayMode", lambda f: "If(varSchreibbar, DisplayMode.Edit, DisplayMode.View)", "varSchreibbar"),
     ("Abschnitt fehlt in der Kopie", "tmrArbeit", "OnTimerEnd", lambda f: f.replace(', Abschnitt: Coalesce(q.Abschnitt, "")', "", 1), "Abschnitt"),
 ]
 
@@ -55,7 +58,8 @@ def main():
             f3, z3 = builder.pruefe_label_auto()
             f4, z4 = builder.pruefe_rechtecke_edp()
             f5, z5 = builder.pruefe_pruefer()
-            f, z = f + f3 + f4 + f5, z + z3 + z4 + z5
+            f6, z6 = builder.pruefe_maengel()
+            f, z = f + f3 + f4 + f5 + f6, z + z3 + z4 + z5 + z6
         except Exception as e:
             f, z = 1, ["Ausnahme: %s" % e]
         c.props[prop] = alt

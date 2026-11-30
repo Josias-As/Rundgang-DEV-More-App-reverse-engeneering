@@ -7,8 +7,8 @@ Screens:
         Set(varLadeText, "");
         Set(varFrage, "");
         Set(varNeuOffen, false);
-        Concurrent(Refresh(RG_Rundgaenge), Refresh(RG_Plan));
-        Concurrent(ClearCollect(colRg, RG_Rundgaenge), ClearCollect(colPlanAlle, RG_Plan));
+        Concurrent(Refresh(RG_Rundgaenge), Refresh(RG_Plan), Refresh(RG_Maengel));
+        Concurrent(ClearCollect(colRg, RG_Rundgaenge), ClearCollect(colPlanAlle, RG_Plan), ClearCollect(colMgZahl, ShowColumns(Filter(RG_Maengel, Status.Value = mgOffen || Status.Value = mgInArbeit), ID, TestDatensatz)));
         Set(varIsLoading, false)
     Children:
       - conLiKopf:
@@ -44,6 +44,36 @@ Screens:
                   Width: =400
                   X: =Parent.Width - 424
                   Y: =0
+            - btnLiMaengel:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =Color.White
+                  DisabledBorderColor: =clrGesperrtHell
+                  DisabledColor: =clrGesperrt
+                  DisabledFill: =clrGesperrtHell
+                  DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+                  Fill: =RGBA(255, 255, 255, 0.12)
+                  Font: =Font.'Segoe UI'
+                  Height: =40
+                  HoverColor: =Color.White
+                  HoverFill: =RGBA(255, 255, 255, 0.24)
+                  OnSelect: |-
+                    =If(!varIsLoading && Now() >= varSperreBis,
+                        Set(varFrage, "");
+                        Navigate(scrMaengel, ScreenTransition.None)
+                    )
+                  PressedColor: =Color.White
+                  PressedFill: =RGBA(255, 255, 255, 0.32)
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =14
+                  Text: ="⚠ Mängel (" & CountRows(Filter(colMgZahl, !Coalesce(TestDatensatz, false))) & " offen)  ›"
+                  Width: =260
+                  X: =Parent.Width - 704
+                  Y: =12
       - btnLiNeu:
           Control: Classic/Button@2.2.0
           Properties:

@@ -1,15 +1,19 @@
-Rundgang-Builder: 7 Bildschirme, 395 Steuerelemente, 5515 Properties, 55 Variablen, 17 Funktionen
-Patch-Felder geprüft: 332
-YAML scrListe: 613 Properties zeichengleich zurückgelesen
+Rundgang-Builder: 8 Bildschirme, 467 Steuerelemente, 6619 Properties, 64 Variablen, 18 Funktionen
+Patch-Felder geprüft: 358
+YAML scrListe: 636 Properties zeichengleich zurückgelesen
 YAML scrEditor: 3274 Properties zeichengleich zurückgelesen
 YAML scrPlan: 475 Properties zeichengleich zurückgelesen
 YAML scrKontakte: 396 Properties zeichengleich zurückgelesen
 YAML scrAnleitungen: 279 Properties zeichengleich zurückgelesen
 YAML scrCodes: 280 Properties zeichengleich zurückgelesen
 YAML scrPruefer: 196 Properties zeichengleich zurückgelesen
+YAML scrMaengel: 1081 Properties zeichengleich zurückgelesen
 
 Prüferauswahl (Paket 28):
   Prüfer-Bildschirm: Connector 'Office365-Benutzer', Suchfeld, Laden, IfError geprüft
+
+Mängel (Paket 29):
+  Mängel-Bildschirm: 4 Schreibstellen geprüft
 
 Rechtecke in conEdP je Eingabetyp (Bildschirm 768 px hoch):
   IONIO     32 Steuerelemente, unterster Rand 576 von 648 px
@@ -80,6 +84,21 @@ Textbreiten (Segoe UI, Schätzung je Zeichenart, Punkt -> Pixel x 1,333):
   btnPNio                 291 px (+10 %) /  296 px, 1 Zeile(n), erlaubt 1  ok  '⚠ Bei n.i.O.: Rückfrage + kritisch  ›'
   btnPNio                 252 px (+10 %) /  296 px, 1 Zeile(n), erlaubt 1  ok  'Bei n.i.O.: nichts Besonderes  ›'
   btnPZahlMehr            169 px (+10 %) /  184 px, 1 Zeile(n), erlaubt 1  ok  'Verlauf/Vergleich  ›'
+  btnLiMaengel            237 px (+10 %) /  240 px, 1 Zeile(n), erlaubt 1  ok  '⚠ Mängel (123 offen)  ›'
+  btnMgHaken               93 px (+10 %) /  104 px, 1 Zeile(n), erlaubt 1  ok  '✓ Erledigt'
+  btnMgHaken               80 px (+10 %) /  104 px, 1 Zeile(n), erlaubt 1  ok  'Wirklich?'
+  btnMgWahlAlle           213 px (+10 %) /  280 px, 1 Zeile(n), erlaubt 1  ok  'Wirklich 123 erledigen?'
+  btnMgWahlAlle           235 px (+10 %) /  280 px, 1 Zeile(n), erlaubt 1  ok  '✓ Ausgewählte erledigen'
+  btnMgDPdf               145 px (+10 %) /  176 px, 1 Zeile(n), erlaubt 1  ok  'Protokoll (PDF) ›'
+  btnMgFoto                75 px (+10 %) /  102 px, 1 Zeile(n), erlaubt 1  ok  '📷 öffnen'
+  btnMgPOeffnen           171 px (+10 %) /  200 px, 1 Zeile(n), erlaubt 1  ok  'noch nicht archiviert'
+  btnMgTest               108 px (+10 %) /  132 px, 1 Zeile(n), erlaubt 1  ok  '✓ Testläufe'
+  ddMgAnsicht             132 px (+10 %) /  150 px, 1 Zeile(n), erlaubt 1  ok  'Von mir erledigt'
+  ddMgZeitraum            145 px (+10 %) /  150 px, 1 Zeile(n), erlaubt 1  ok  'Eigener Zeitraum'
+  ddMgRg                  247 px (+10 %) /  250 px, 1 Zeile(n), erlaubt 1  ok  'Infrastrukturrundgang TGI MMS'
+  lblMgK1Text             174 px (+10 %) /  294 px, 1 Zeile(n), erlaubt 1  ok  'überfällig (Frist vorbei)'
+  lblMgK2Text             244 px (+10 %) /  294 px, 1 Zeile(n), erlaubt 1  ok  'erledigt in den letzten 30 Tagen'
+  galMgTab                123 px (+10 %) /  154 px, 1 Zeile(n), erlaubt 1  ok  'PDF-Berichte'
   ddPKategorie            271 px (+10 %) /  280 px, 1 Zeile(n), erlaubt 1  ok  'Kältemaschine 1 (Außenbereich)'
   ddPKategorie            275 px (+10 %) /  280 px, 1 Zeile(n), erlaubt 1  ok  'Sanitär Herren · Produktionshalle'
   lblPrTitel              276 px (+10 %) /  394 px, 1 Zeile(n), erlaubt 1  ok  'Prüfung: 12 Fehler, 3 Hinweise'
@@ -103,6 +122,7 @@ Textbreiten (Segoe UI, Schätzung je Zeichenart, Punkt -> Pixel x 1,333):
   Labels mit festem Text automatisch geprüft (Innenabstand 10 px): 0 Fehler
 
 Abfragen auf SharePoint (Delegation nachlesen):
+  scrListe.OnVisible             Filter(RG_Maengel, Status.Value = mgOffen || Status.Value = mgInArbeit), ID, TestDatensatz)))
   btnLiVorlagen.OnSelect         LookUp(RG_Rundgaenge, Status = "Vorlage"))
   btnLiAktion.OnSelect           LookUp(RG_Durchfuehrungen, Title = "R" & ThisItem.ID & "-" & Text(Today(), "yyyy-mm-dd"))}, Set(varHeuteLaeuft, !IsBlank(d) && d.Status 
   btnLiAktion.OnSelect           LookUp(RG_Rundgaenge, ID = ThisItem.ID), {Status: "Archiviert", Aktiv: false})), Set(varPatchFehler, true)),
@@ -383,5 +403,21 @@ Abfragen auf SharePoint (Delegation nachlesen):
   btnZcAktiv.OnSelect            LookUp(RG_Zugangscodes, ID = varZcID))
   btnPfAktiv.OnSelect            LookUp(RG_Pruefer, ID = ThisItem.ID), {Aktiv: !Coalesce(ThisItem.Aktiv, false)}), Set(varPatchFehler, true))
   btnPfNeu.OnSelect              LookUp(RG_Pruefer, ID = alt.ID), {Aktiv: true})), Set(varPatchFehler, true))
+  scrMaengel.OnVisible           Filter(RG_Maengel, FestgestelltAm >= varMgVon && FestgestelltAm < varMgBis), FestgestelltAm, SortOrder.Descending)),
+  scrMaengel.OnVisible           Filter(RG_Durchfuehrungen, StartZeit >= varMgVon && StartZeit < varMgBis), StartZeit, SortOrder.Descending)),
+  btnMgNeuLaden.OnSelect         Filter(RG_Maengel, FestgestelltAm >= varMgVon && FestgestelltAm < varMgBis), FestgestelltAm, SortOrder.Descending)),
+  btnMgNeuLaden.OnSelect         Filter(RG_Durchfuehrungen, StartZeit >= varMgVon && StartZeit < varMgBis), StartZeit, SortOrder.Descending)),
+  btnMgHaken.OnSelect            LookUp(RG_Maengel, ID = ThisItem.ID), z: mgErledigt},
+  btnMgHaken.OnSelect            LookUp(RG_Maengel, ID = ThisItem.ID).Status.Value <> z, Set(varPatchFehler, true))
+  btnMgHaken.OnSelect            LookUp(RG_Maengel, ID = ThisItem.ID))
+  btnMgDPdf.OnSelect             LookUp(RG_Durchfuehrungen, ID = LookUp(colMg, ID = varMgID).DurchfuehrungID)},
+  btnMgDStatus.OnSelect          LookUp(RG_Maengel, ID = varMgID), z: ThisItem.W},
+  btnMgDStatus.OnSelect          LookUp(RG_Maengel, ID = varMgID).Status.Value <> z, Set(varPatchFehler, true))
+  btnMgDStatus.OnSelect          LookUp(RG_Maengel, ID = varMgID))
+  btnMgDSpeichern.OnSelect       LookUp(RG_Maengel, ID = varMgID)},
+  btnMgDSpeichern.OnSelect       LookUp(RG_Maengel, ID = varMgID))
+  btnMgWahlAlle.OnSelect         LookUp(RG_Maengel, ID = w.ID)},
+  btnMgWahlAlle.OnSelect         LookUp(RG_Maengel, ID = w.ID).Status.Value <> mgErledigt && IsBlank(LookUp(colMgFehler, ID = w.ID).ID), Collect(colMgFehler, {ID
+  btnMgWahlAlle.OnSelect         Filter(RG_Maengel, FestgestelltAm >= varMgVon && FestgestelltAm < varMgBis), FestgestelltAm, SortOrder.Descending))
 
 Fehler gesamt: 0
