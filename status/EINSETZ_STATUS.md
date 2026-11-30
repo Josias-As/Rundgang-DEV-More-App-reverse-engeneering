@@ -1,0 +1,49 @@
+# Einsetz-Status (vom Einsetz-Chat gepflegt)
+
+Eine Zeile Kopf je Paket, darunter was gemacht und geprüft wurde. Neueste oben. Nach **jedem** Einbauschritt ergänzt der Einsetz-Chat hier einen Eintrag und pusht ihn.
+
+Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getestet · ⏳ offen
+
+---
+
+## Übersicht
+
+| Paket | App | Stand | Geprüft durch | Offen |
+|---|---|---|---|---|
+| 28 Prüferauswahl | DEV + Builder | ✅ eingebaut 30.11. | Export-Abgleich DEV (16/16 Formeln) und Builder (scrPruefer, btnKoPruefer, Daten, R1, R2); Tests DEV 1–7 und Builder 1–6 von Josias ok | Abschluss mit Unterschrift im Testlauf (UnterschriftName = gewählter Prüfer) |
+| 30 Vorschau weg | Builder | 🟡 eingebaut 30.11. | – (Export steht aus) | Export-Abgleich, Test T1–T4 |
+| 29 Mängel im Builder | Builder | 🟡 eingebaut 30.11. | – (Export steht aus) | Export-Abgleich, Test T1–T15 (Erledigen nur an Test-Mangel) |
+
+---
+
+## 30.11.2026 · Paket 29 Mängel im Builder (🟡)
+
+- SharePoint: drei neue Spalten in `RG_Maengel` angelegt (`ErledigtVon`, `ErledigtVonEmail`, `ErledigtKommentar`) per Konsolen-Skript, Ausgabe geprüft. Vorab-Test V1: `Status` hat `Offen`/`InArbeit`/`Erledigt`, Standard `Offen`. `RG_Maengel` hatte 1 Eintrag.
+- Builder: Datenquelle `RG_Maengel` hinzugefügt, `App.Formulas`, `App.OnStart` (OnStart ausgeführt), Bildschirm `scrMaengel` (Datei `pakete/builder/scrMaengel.yaml`, 1579 Zeilen, identisch mit Paketblock), `scrListe.OnVisible`, Knopf `btnLiMaengel` in `conLiKopf`.
+- Noch nicht per Export verglichen. Datenzeilenlimit (V2) nicht notiert.
+
+## 30.11.2026 · Paket 30 Vorschau weg (🟡)
+
+- Builder `scrEditor › conEdRechts`: `lblVsTitel`, `conVsKarte` (mit Kindern), `lblVsListe` gelöscht; `galPr.Height` = `Parent.Height - 52`, `galPr.Y` = 44, `lblPrLeer.Y` = 44, `lblPrTitel.Y` = 8. Vorher-Werte (392 / 384 / 384 / 350) vor dem Einbau mit dem Export vom 30.11. verglichen: gleich.
+- Noch nicht per Export verglichen.
+
+## 30.11.2026 · Datenänderung Abschnitt „WZB“ → „AV“ (✅)
+
+- Auf Wunsch von Franziska Krollpfeiffer (Bezeichnung stammt aus MoreApp). `RG_Pruefpunkte.Abschnitt` bei ID 521, 812 (Rundgang 5) und 567 (Rundgang 6) von „WZB“ auf „AV“, Status 204, nachgelesen. Alte Testzeilen 90/172 (Rundgang 3, inaktiv) unverändert. Plan-Dateien und Anlege-Skript angepasst (Commit 1275112). Details in `arbeit/2026-11-13_Rundgang_Plan/ANGELEGT.md`.
+- Hinweis: `rundgaenge_pruefen.js` meldet wegen der Umbenennung Abweichungen bei diesen 3 Zeilen, bis es nachgezogen ist.
+
+## 30.11.2026 · Paket 28 Prüferauswahl (✅)
+
+**Rundgang DEV**
+- Reparatur R3: `conKaBild`/`btnKaBild` gelöscht.
+- Datenquellen `RG_Pruefer` und `Office365Users` (in DEV heißt der Connector so, auch bei deutscher Oberfläche; Builder: `'Office365-Benutzer'`).
+- `conPwWahl` (YAML), `App.OnStart`, `scrStart.OnVisible`, `btnRgAktion`, `btnKaSpeichern`, `btnKaKritOk`, `btnRuAbschluss`, `lblRuUText`, `lblRuUName`.
+- Abweichung vom Paket auf Wunsch von Josias: `lblStartNutzer` ersetzt durch den runden Knopf `btnStartNutzer` („👤 Name ▾“) in `conStartKopf`.
+- Export-Abgleich: 16 von 16 Formeln identisch (Abweichungen nur: Connector-Name, Studio schreibt `Titel:` statt `Title:`). `User()` nur noch in `varIstAdmin` und `Geraetekonto`.
+
+**Builder**
+- R1 (`btnPZahlMehr` alt gelöscht, `_1` umbenannt), R2 (`lblPKat.Y` 186), Datenquellen `RG_Pruefer` und `Office365-Benutzer`, Bildschirm `scrPruefer`, Knopf `btnKoPruefer`.
+- Export-Abgleich: `scrPruefer` 213 von 232 Werten gleich, Rest sind Studio-Standardwerte; einzige echte Abweichung `galPfSuche.Y` 193 statt 204 (ohne Folgen).
+
+**Vorfall beim Einbau (wichtig für später)**
+- Chrome sendete `Accept-Language: en-US`; dadurch liefen Power Apps, Power Automate und SharePoint auf Englisch. Formeln, die in dieser Zeit eingegeben wurden (`App.OnStart`, `scrStart.OnVisible`, `lblStartNutzer.Text`), waren kaputt (160 → 83 → 102 Fehler, Folge-Typfehler) und mussten bei deutscher Oberfläche neu eingesetzt werden; Datenquelle `RG_Durchfuehrungen` danach aktualisieren. Behoben durch Chrome-Neustart mit Deutsch an erster Stelle. **Vor dem Einsetzen immer prüfen: Formelleiste zeigt `;`.**
