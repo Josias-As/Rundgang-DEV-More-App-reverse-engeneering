@@ -6,7 +6,7 @@ Stand 30.11.2026. Erzeugt mit `werkzeuge/builder.py` und `werkzeuge/doc_paket30.
 
 - Josias (30.11.): Die Vorschau „so sieht es der Prüfer“ war nur zur Info. Sie fällt weg, ebenso die Liste „Diese Seite/Dieser Bereich enthält …“.
 - Die **Prüfliste** („Prüfung: … Fehler“) rückt in der rechten Spalte ganz nach oben und nutzt die volle Höhe. Sie bleibt nötig: Fehler sperren „Aktivieren …“, Antippen springt zum Punkt.
-- Umfang: 13 Steuerelemente löschen, 4 Werte (nur Lage). Generator 0 Fehler, Mutation 22/22. **Nicht in Studio getestet.**
+- Umfang: 13 Steuerelemente löschen, 4 Werte (nur Lage). Generator 0 Fehler, Mutation 22/22. Unabhängig geprüft (`arbeit/2026-11-30_Paket30/pruefung_unabhaengig.md`, keine Verweise auf die gelöschten Steuerelemente) → **freigegeben. Nicht in Studio getestet.**
 
 ## Teil B – Builder
 
@@ -97,7 +97,7 @@ Parent.Height - 52
 
 ## Rückweg
 
-Vorher-Werte aus dem Anhang einsetzen; die gelöschten Steuerelemente aus `pakete/builder/scrEditor.yaml` einer älteren Fassung (Git) wieder einfügen.
+Vorher-Werte aus dem Anhang einsetzen. Die gelöschten Steuerelemente stehen als YAML im Export vom 30.11. bzw. in `pakete/builder/teile/scrEditor_*_conEdRechts.yaml` der Fassung vor Paket 30 (Repo-Verlauf); `conEdRechts` markieren und einfügen.
 
 ## Anhang – Vorher-Fassungen
 

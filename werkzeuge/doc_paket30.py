@@ -31,13 +31,13 @@ def main():
          "## Kurzfassung", "",
          "- Josias (30.11.): Die Vorschau „so sieht es der Prüfer“ war nur zur Info. Sie fällt weg, ebenso die Liste „Diese Seite/Dieser Bereich enthält …“.",
          "- Die **Prüfliste** („Prüfung: … Fehler“) rückt in der rechten Spalte ganz nach oben und nutzt die volle Höhe. Sie bleibt nötig: Fehler sperren „Aktivieren …“, Antippen springt zum Punkt.",
-         "- Umfang: %d Steuerelemente löschen, %d Werte (nur Lage). Generator 0 Fehler, Mutation 22/22. **Nicht in Studio getestet.**" % (len(weg), len(keys_b)), ""] + zb + [
+         "- Umfang: %d Steuerelemente löschen, %d Werte (nur Lage). Generator 0 Fehler, Mutation 22/22. Unabhängig geprüft (`arbeit/2026-11-30_Paket30/pruefung_unabhaengig.md`, keine Verweise auf die gelöschten Steuerelemente) → **freigegeben. Nicht in Studio getestet.**" % (len(weg), len(keys_b)), ""] + zb + [
          "## Test", "", "| # | Schritt | erwartet |", "|---|---|---|",
          "| T1 | Editor öffnen, Prüfpunkt antippen | rechts oben „Prüfung: …“, darunter die Liste bzw. „Alles in Ordnung ✓“, keine Vorschau-Karte |",
          "| T2 | Kategorie/Bereich antippen | rechts dieselbe Prüfliste (keine Inhaltsliste mehr) |",
          "| T3 | Fehler erzeugen (z. B. Frage leeren) und in der Liste antippen | springt zum Prüfpunkt; „Aktivieren …“ grau |",
          "| T4 | App-Prüfung | keine neuen Fehler |", "",
-         "## Rückweg", "", "Vorher-Werte aus dem Anhang einsetzen; die gelöschten Steuerelemente aus `pakete/builder/scrEditor.yaml` einer älteren Fassung (Git) wieder einfügen.", "",
+         "## Rückweg", "", "Vorher-Werte aus dem Anhang einsetzen. Die gelöschten Steuerelemente stehen als YAML im Export vom 30.11. bzw. in `pakete/builder/teile/scrEditor_*_conEdRechts.yaml` der Fassung vor Paket 30 (Repo-Verlauf); `conEdRechts` markieren und einfügen.", "",
          "## Anhang – Vorher-Fassungen", ""] + anh_b
     open(os.path.join(doc_app89.AUS, "builder", "PAKET_30_VORSCHAU_WEG.md"), "w", encoding="utf-8").write("\n".join(z) + "\n")
     print("geschrieben: pakete/builder/PAKET_30_VORSCHAU_WEG.md (weg %s; Werte %s)" % (weg, keys_b))
