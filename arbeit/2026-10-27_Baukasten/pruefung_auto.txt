@@ -1796,6 +1796,191 @@
   btnRuFertig.Text                 ok
   btnRuFertig.DisplayMode          ok
   btnRuFertig.OnSelect             ok
+== Paket 32: 10 Properties, neue Steuerelemente: btnStartTag, conTag, btnTagSperre, conTagKarte, lblTagTitel, lblTagListe, lblTagHinweis, penTagUnterschrift, lblTagName, btnTagLoeschen, btnTagAbbrechen, btnTagOk, tmrRuTag, tmrPrTag
+  App.OnStart                      ok
+  btnStartTagLaden.OnSelect        ok
+  btnStartTagLaden.OnSelect        ok
+  galStartRundgaenge.Height        ok
+  scrRundgang.OnVisible            ok
+  btnRuAbschluss.Visible           ok
+  btnRuFertig.Width                ok
+  btnRuAbschluss.OnSelect          ok
+  btnRuUOk.OnSelect                ok
+  scrProtokoll.OnVisible           ok
+  btnStartTag.BorderThickness      ok
+  btnStartTag.Color                ok
+  btnStartTag.Fill                 ok
+  btnStartTag.HoverFill            ok
+  btnStartTag.PressedFill          ok
+  btnStartTag.HoverColor           ok
+  btnStartTag.PressedColor         ok
+  btnStartTag.Font                 ok
+  btnStartTag.RadiusBottomLeft     ok
+  btnStartTag.RadiusBottomRight    ok
+  btnStartTag.RadiusTopLeft        ok
+  btnStartTag.RadiusTopRight       ok
+  btnStartTag.DisabledFill         ok
+  btnStartTag.DisabledColor        ok
+  btnStartTag.DisabledBorderColor  ok
+  btnStartTag.BorderColor          ok
+  btnStartTag.FontWeight           ok
+  btnStartTag.Size                 ok
+  btnStartTag.Height               ok
+  btnStartTag.Width                ok
+  btnStartTag.X                    ok
+  btnStartTag.Y                    ok
+  btnStartTag.Text                 ok
+  btnStartTag.Visible              ok
+  btnStartTag.DisplayMode          ok
+  btnStartTag.OnSelect             ok
+  conTag.Fill                      ok
+  conTag.Height                    ok
+  conTag.Visible                   ok
+  conTag.Width                     ok
+  btnTagSperre.BorderThickness     ok
+  btnTagSperre.Fill                ok
+  btnTagSperre.Height              ok
+  btnTagSperre.HoverFill           ok
+  btnTagSperre.PressedFill         ok
+  btnTagSperre.Text                ok
+  btnTagSperre.Width               ok
+  conTagKarte.Fill                 ok
+  conTagKarte.Height               ok
+  conTagKarte.RadiusBottomLeft     ok
+  conTagKarte.RadiusBottomRight    ok
+  conTagKarte.RadiusTopLeft        ok
+  conTagKarte.RadiusTopRight       ok
+  conTagKarte.Width                ok
+  conTagKarte.X                    ok
+  conTagKarte.Y                    ok
+  lblTagTitel.Font                 ok
+  lblTagTitel.Color                ok
+  lblTagTitel.Size                 ok
+  lblTagTitel.FontWeight           ok
+  lblTagTitel.Height               ok
+  lblTagTitel.Text                 ok
+  lblTagTitel.Width                ok
+  lblTagTitel.X                    ok
+  lblTagTitel.Y                    ok
+  lblTagListe.Font                 ok
+  lblTagListe.Color                ok
+  lblTagListe.Size                 ok
+  lblTagListe.Height               ok
+  lblTagListe.VerticalAlign        ok
+  lblTagListe.Overflow             ok
+  lblTagListe.Width                ok
+  lblTagListe.X                    ok
+  lblTagListe.Y                    ok
+  lblTagListe.Text                 ok
+  lblTagHinweis.Font               ok
+  lblTagHinweis.Color              ok
+  lblTagHinweis.Size               ok
+  lblTagHinweis.Height             ok
+  lblTagHinweis.VerticalAlign      ok
+  lblTagHinweis.Width              ok
+  lblTagHinweis.X                  ok
+  lblTagHinweis.Y                  ok
+  lblTagHinweis.Text               ok
+  penTagUnterschrift.BorderColor   ok
+  penTagUnterschrift.BorderThickness ok
+  penTagUnterschrift.Color         ok
+  penTagUnterschrift.Fill          ok
+  penTagUnterschrift.Height        ok
+  penTagUnterschrift.OnSelect      ok
+  penTagUnterschrift.Width         ok
+  penTagUnterschrift.X             ok
+  penTagUnterschrift.Y             ok
+  lblTagName.Font                  ok
+  lblTagName.Color                 ok
+  lblTagName.Size                  ok
+  lblTagName.Height                ok
+  lblTagName.Text                  ok
+  lblTagName.Width                 ok
+  lblTagName.X                     ok
+  lblTagName.Y                     ok
+  btnTagLoeschen.BorderColor       ok
+  btnTagLoeschen.BorderThickness   ok
+  btnTagLoeschen.Color             ok
+  btnTagLoeschen.Fill              ok
+  btnTagLoeschen.HoverFill         ok
+  btnTagLoeschen.PressedFill       ok
+  btnTagLoeschen.HoverColor        ok
+  btnTagLoeschen.PressedColor      ok
+  btnTagLoeschen.Font              ok
+  btnTagLoeschen.RadiusBottomLeft  ok
+  btnTagLoeschen.RadiusBottomRight ok
+  btnTagLoeschen.RadiusTopLeft     ok
+  btnTagLoeschen.RadiusTopRight    ok
+  btnTagLoeschen.DisabledFill      ok
+  btnTagLoeschen.DisabledColor     ok
+  btnTagLoeschen.DisabledBorderColor ok
+  btnTagLoeschen.Height            ok
+  btnTagLoeschen.Size              ok
+  btnTagLoeschen.Text              ok
+  btnTagLoeschen.Width             ok
+  btnTagLoeschen.X                 ok
+  btnTagLoeschen.Y                 ok
+  btnTagLoeschen.OnSelect          ok
+  btnTagAbbrechen.BorderColor      ok
+  btnTagAbbrechen.BorderThickness  ok
+  btnTagAbbrechen.Color            ok
+  btnTagAbbrechen.Fill             ok
+  btnTagAbbrechen.HoverFill        ok
+  btnTagAbbrechen.PressedFill      ok
+  btnTagAbbrechen.HoverColor       ok
+  btnTagAbbrechen.PressedColor     ok
+  btnTagAbbrechen.Font             ok
+  btnTagAbbrechen.RadiusBottomLeft ok
+  btnTagAbbrechen.RadiusBottomRight ok
+  btnTagAbbrechen.RadiusTopLeft    ok
+  btnTagAbbrechen.RadiusTopRight   ok
+  btnTagAbbrechen.DisabledFill     ok
+  btnTagAbbrechen.DisabledColor    ok
+  btnTagAbbrechen.DisabledBorderColor ok
+  btnTagAbbrechen.Height           ok
+  btnTagAbbrechen.Size             ok
+  btnTagAbbrechen.Text             ok
+  btnTagAbbrechen.Width            ok
+  btnTagAbbrechen.X                ok
+  btnTagAbbrechen.Y                ok
+  btnTagAbbrechen.OnSelect         ok
+  btnTagOk.BorderThickness         ok
+  btnTagOk.Color                   ok
+  btnTagOk.Fill                    ok
+  btnTagOk.HoverFill               ok
+  btnTagOk.PressedFill             ok
+  btnTagOk.HoverColor              ok
+  btnTagOk.PressedColor            ok
+  btnTagOk.Font                    ok
+  btnTagOk.RadiusBottomLeft        ok
+  btnTagOk.RadiusBottomRight       ok
+  btnTagOk.RadiusTopLeft           ok
+  btnTagOk.RadiusTopRight          ok
+  btnTagOk.DisabledFill            ok
+  btnTagOk.DisabledColor           ok
+  btnTagOk.DisabledBorderColor     ok
+  btnTagOk.Height                  ok
+  btnTagOk.Size                    ok
+  btnTagOk.FontWeight              ok
+  btnTagOk.Text                    ok
+  btnTagOk.Width                   ok
+  btnTagOk.X                       ok
+  btnTagOk.Y                       ok
+  btnTagOk.DisplayMode             ok
+  btnTagOk.OnSelect                ok
+  tmrRuTag.Duration                ok
+  tmrRuTag.Height                  ok
+  tmrRuTag.OnTimerEnd              ok
+  tmrRuTag.Start                   ok
+  tmrRuTag.Visible                 ok
+  tmrRuTag.Width                   ok
+  tmrPrTag.Duration                ok
+  tmrPrTag.Height                  ok
+  tmrPrTag.OnTimerEnd              ok
+  tmrPrTag.Repeat                  ok
+  tmrPrTag.Start                   ok
+  tmrPrTag.Visible                 ok
+  tmrPrTag.Width                   ok
   Paket 1: colAntworten hat in allen drei Zweigen dieselben 19 Felder
   Paket 2: colAntworten hat in allen drei Zweigen dieselben 19 Felder
   Paket 3: colAntworten hat in allen drei Zweigen dieselben 20 Felder
@@ -1823,6 +2008,7 @@
   Paket 26: colAntworten hat in allen drei Zweigen dieselben 48 Felder
   Paket 28: colAntworten hat in allen drei Zweigen dieselben 48 Felder
   Paket 31: colAntworten hat in allen drei Zweigen dieselben 48 Felder
+  Paket 32: colAntworten hat in allen drei Zweigen dieselben 48 Felder
 Aufrufe fnFehlt im Endstand: btnKaSpeichern.OnSelect, conKaKarte.BorderColor, conKaKarte.BorderThickness, lblKaFehlend.Text, lblKaFehlendAnzahl.Text
 Textbreiten (Segoe UI, Schätzung je Zeichenart, Punkt -> Pixel x 1,333):
   btnRuUOk                      309 px (+10 %) / 330 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Unterschreiben und abschließen'
@@ -1834,6 +2020,11 @@ Textbreiten (Segoe UI, Schätzung je Zeichenart, Punkt -> Pixel x 1,333):
   btnRuAbschluss                320 px (+10 %) / 249 px, 2 Zeile(n) nötig, erlaubt 2  ok  'Einzeln abschließen (noch 12 offen)'
   btnRuAbschluss                231 px (+10 %) / 249 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Wirklich? Nochmal tippen'
   btnRgAuslassen                133 px (+10 %) / 156 px, 1 Zeile(n) nötig, erlaubt 1  ok  '↩ Doch machen'
+  btnStartTag                   489 px (+10 %) / 700 px, 1 Zeile(n) nötig, erlaubt 1  ok  '✓ Tag abgeschlossen · Bericht öffnen ›'
+  btnStartTag                   459 px (+10 %) / 700 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Tag abschließen ✓ (12 Rundgänge) ›'
+  btnTagOk                      352 px (+10 %) / 340 px, 2 Zeile(n) nötig, erlaubt 2  ok  'Unterschreiben und Tag abschließen'
+  lblTagHinweis                1322 px (+10 %) / 664 px, 2 Zeile(n) nötig, erlaubt 2  ok  'Mit der Unterschrift werden alle Rundgänge abgeschlossen, die Mängel angelegt und ein Gesamtbericht erstellt. Das dauert etwas – bitte die App offen lassen.'
+  lblTagListe                   679 px (+10 %) / 664 px, 2 Zeile(n) nötig, erlaubt 2  ok  '✓ Infrastrukturrundgang TGI MMS – 12 Kategorien (schon abgeschlossen)'
   lblStartListeTitel            406 px (+10 %) / 536 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Rundgänge am 30.11.2026 – 12 von 12 fertig'
   lblRgStatus                   348 px (+10 %) / 484 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Fertig ✓ · Unterschrift am Tagesende'
   lblRgStatus                   305 px (+10 %) / 484 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Ausgelassen: Raum verschlossen'

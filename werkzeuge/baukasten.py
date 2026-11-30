@@ -1972,6 +1972,189 @@ def paket31(st):
     return p
 
 
+# ---------------------------------------------------------------- Paket 32 (Tagesrundgang Teil B: Tag abschließen, eine Unterschrift, Gesamt-PDF)
+TAG_TITEL = '"T-" & varTagText & If(varTagTest, "-TEST", "")'
+TAG_FERTIG_ALLE = ('!IsEmpty(galStartRundgaenge.AllItems) && IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "offen" || Zustand = "inarbeit")) && '
+                   '!IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "fertig" || Zustand = "abgeschlossen"))')
+TAG_ZU = 'LookUp(colTagHeute, Status = stAbgeschlossen && TagText = varTagText)'
+TAG_NEU = '!IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "fertig"))'
+TAG_GESAMT_HTML = (
+    '"<div style=\'font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#1B1B1F\'>" &\n'
+    '"<div style=\'border-bottom:3px solid #171496;color:#171496;padding:14px 16px\'>" &\n'
+    '    "<div style=\'font-size:22px;font-weight:600\'>Rundgangbericht " & fnTagAnzeige(DateValue(varTagText)) & "</div>" &\n'
+    '    "<div>Prüfer: " & fnHtml(varPruefer.Name) & " · " & CountRows(colTagHtml) & " Rundgänge · <b>" & Sum(colTagHtml, NIO) & " n.i.O.</b></div>" &\n'
+    '"</div>" &\n'
+    '"<ul>" & Concat(colTagHtml, "<li>" & fnHtml(Name) & ": " & NIO & " n.i.O.</li>") & "</ul>" &\n'
+    'With({aus: LookUp(RG_Tage, ID = varTagID).Ausgelassen}, If(Trim(Coalesce(aus, "")) = "", "", "<p><b>Ausgelassen:</b><br>" & Substitute(fnHtml(aus), Char(10), "<br>") & "</p>")) &\n'
+    'If(varUnterschriftBild = "", "", "<div style=\'margin-top:18px\'><img src=\'" & varUnterschriftBild & "\' style=\'height:90px\'></div>") &\n'
+    '"<div style=\'border-top:1px solid #1B1B1F;width:300px;padding-top:4px;font-size:12px\'>" & fnHtml(varPruefer.Name) & " · " & Text(Now(), "dd.mm.yyyy hh:mm") & "</div>" &\n'
+    '"<p style=\'color:#5F6370;font-size:12px\'>Erstellt mit der Rundgang-App" & If(varTagTest, " · TESTDATEN", "") & "</p></div>" &\n'
+    'Concat(colTagHtml, "<div style=\'page-break-before:always\'></div>" & Substitute(Html, "background:#171496;color:#ffffff", "border-bottom:3px solid #171496;color:#171496"))')
+TAG_OK_SELECT = (
+    "If(varTagDa && !varIsLoading && Now() >= varSperreBis && !" + PR_LEER28 + " && " + TAG_FERTIG_ALLE + ",\n"
+    "    Set(varSperreBis, DateAdd(Now(), 2, TimeUnit.Seconds));\n"
+    "    Set(varIsLoading, true);\n"
+    "    Set(varPatchFehler, false);\n"
+    "    ClearCollect(colTagQueue, ForAll(Filter(galStartRundgaenge.AllItems, Zustand = \"fertig\" || Zustand = \"abgeschlossen\") As g, {ID: g.Durch.ID, Test: Coalesce(g.Durch.TestDatensatz, false)}));\n"
+    "    Clear(colTagHtml);\n"
+    "    Set(varTagTest, IsEmpty(Filter(colTagQueue, !Test)));\n"
+    "    Set(varUnterschriftBild, With({j: JSON(penTagUnterschrift.Image, JSONFormat.IncludeBinaryData)}, Mid(j, 2, Len(j) - 2)));\n"
+    "    With({datei: \"Unterschrift-Tag-\" & varTagText & \"-\" & Text(Now(), \"hhmmss\") & \".png\", ordner: fnArchivOrdner(varTagText, varTagTest)},\n"
+    "        Set(varUnterschriftUrl, If(IsError(aRG_Foto_hochladen.Run({contentBytes: penTagUnterschrift.Image, name: datei}, datei, ordner, 0, 0, varTagTest)), \"\", fnSpUrl(\"RG_Fotos\", ordner & \"/\" & datei)))\n"
+    "    );\n"
+    "    Refresh(RG_Tage);\n"
+    "    With({t: LookUp(RG_Tage, Title = " + TAG_TITEL + "), aus: Concat(Filter(galStartRundgaenge.AllItems, Zustand = \"ausgelassen\") As a, a.Title & \": \" & Coalesce(a.Durch.AusgelassenGrund, \"\"), Char(10))},\n"
+    "        If(IsBlank(t.ID),\n"
+    "            If(IsError(Patch(RG_Tage, Defaults(RG_Tage), {Title: " + TAG_TITEL + ", TagText: varTagText, PrueferName: varPruefer.Name, PrueferEmail: varPruefer.Email, Status: stInArbeit, UnterschriftName: varPruefer.Name, UnterschriftZeit: Now(), Ausgelassen: aus, TestDatensatz: varTagTest})), Set(varPatchFehler, true)),\n"
+    "            If(IsError(Patch(RG_Tage, t, {PrueferName: varPruefer.Name, PrueferEmail: varPruefer.Email, Status: stInArbeit, UnterschriftName: varPruefer.Name, UnterschriftZeit: Now(), Ausgelassen: aus})), Set(varPatchFehler, true))\n"
+    "        )\n"
+    "    );\n"
+    "    Refresh(RG_Tage);\n"
+    "    Set(varTagID, Coalesce(LookUp(RG_Tage, Title = " + TAG_TITEL + ").ID, 0));\n"
+    "    Set(varIsLoading, false);\n"
+    "    If(varPatchFehler || varTagID = 0 || IsEmpty(colTagQueue),\n"
+    "        Notify(\"Der Tagesabschluss konnte nicht beginnen. Bitte erneut versuchen.\", NotificationType.Error),\n"
+    "        Set(varTagOffen, false);\n"
+    "        Set(varTagSig, true);\n"
+    "        Set(varTagLauf, true);\n"
+    "        Set(varTagErwartet, 0);\n"
+    "        Set(varDurchID, First(colTagQueue).ID);\n"
+    "        Notify(\"Tag wird abgeschlossen: \" & CountRows(colTagQueue) & \" Rundgänge, bitte warten …\", NotificationType.Information);\n"
+    "        Navigate(scrRundgang, ScreenTransition.None)\n"
+    "    )\n"
+    ")")
+TMR_RU_TAG = (
+    "Set(varTagStart, false);\n"
+    "If(varTagLauf,\n"
+    "    If(varDurch.Status = stAbgeschlossen,\n"
+    "        Set(varTagErwartet, varDurchID);\n"
+    "        Navigate(scrProtokoll, ScreenTransition.None),\n"
+    "        (varDurch.Status = stInArbeit && Coalesce(varDurch.Fertig, false)) || varDurch.Status = stAbschluss,\n"
+    "        Set(varTagErwartet, varDurchID);\n"
+    "        Set(varTagLauf, false);\n"
+    "        Set(varAbschlussFrage, true);\n"
+    "        Set(varSperreBis, Now());\n"
+    "        Select(btnRuAbschluss),\n"
+    "        Set(varTagLauf, false);\n"
+    "        Set(varTagSig, false);\n"
+    "        Notify(\"Tagesabschluss angehalten bei „\" & varDurch.RundgangName & \"“: Rundgang ist nicht fertig.\", NotificationType.Warning)\n"
+    "    )\n"
+    ")")
+TMR_PR_TAG = (
+    "If(varTagLauf && !varIsLoading && !varArchivStart && DateDiff(varProtokollZeit, Now(), TimeUnit.Seconds) >= 3,\n"
+    "    If(IsBlank(varDurch.ProtokollUrl),\n"
+    "        Set(varTagLauf, false);\n"
+    "        Set(varTagErwartet, 0);\n"
+    "        Notify(\"Tagesabschluss angehalten: Das Protokoll „\" & varDurch.RundgangName & \"“ wurde nicht archiviert. Bitte „Archivieren“ tippen und danach auf der Startseite erneut „Tag abschließen“.\", NotificationType.Error),\n"
+    "        Collect(colTagHtml, {ID: varDurchID, Name: varDurch.RundgangName, NIO: Coalesce(varDurch.AnzahlNIO, 0), Html: htmProtokoll.HtmlText});\n"
+    "        RemoveIf(colTagQueue, ID = varDurchID);\n"
+    "        Set(varTagErwartet, 0);\n"
+    "        If(!IsEmpty(colTagQueue),\n"
+    "            Set(varDurchID, First(colTagQueue).ID);\n"
+    "            Navigate(scrRundgang, ScreenTransition.None),\n"
+    "            Set(varTagLauf, false);\n"
+    "            Set(varIsLoading, true);\n"
+    "            Set(varPatchFehler, false);\n"
+    "            With({datei: \"Tagesbericht \" & varTagText & If(varTagTest, \" TEST\", \"\") & \" \" & Text(Now(), \"hhmmss\") & \".pdf\", ordner: fnArchivOrdner(varTagText, varTagTest)},\n"
+    "                If(IsError(RG_Protokoll_archivieren.Run(" + TAG_GESAMT_HTML.replace("\n", "\n                    ") + ", datei, ordner, 0, varTagTest)),\n"
+    "                    Set(varPatchFehler, true),\n"
+    "                    Refresh(RG_Tage);\n"
+    "                    If(IsError(Patch(RG_Tage, LookUp(RG_Tage, ID = varTagID), {Status: stAbgeschlossen, GesamtUrl: fnSpUrl(\"RG_Protokolle\", ordner & \"/\" & datei), AnzahlMaengel: Sum(colTagHtml, NIO)})), Set(varPatchFehler, true))\n"
+    "                )\n"
+    "            );\n"
+    "            Set(varTagSig, false);\n"
+    "            Set(varIsLoading, false);\n"
+    "            If(varPatchFehler,\n"
+    "                Notify(\"Alle Rundgänge sind abgeschlossen, aber der Gesamtbericht konnte nicht erstellt werden. Bitte auf der Startseite erneut „Tag abschließen“.\", NotificationType.Error),\n"
+    "                Notify(\"Tag abgeschlossen · \" & CountRows(colTagHtml) & \" Rundgänge · \" & Sum(colTagHtml, NIO) & \" Mängel. Gesamtbericht erstellt.\", NotificationType.Success)\n"
+    "            );\n"
+    "            Navigate(scrStart, ScreenTransition.None)\n"
+    "        )\n"
+    "    )\n"
+    ")")
+
+
+def paket32(st):
+    p = {"nr": 32, "props": [], "neu": []}
+    st.sp.append(("RG_Tage", "(neue Liste: Title, TagText, PrueferName, PrueferEmail, Status, UnterschriftName, UnterschriftZeit, GesamtUrl, AnzahlMaengel, Ausgelassen, GesendetAm, TestDatensatz)", "Liste"))
+    for sp_ in ("TagText", "PrueferName", "PrueferEmail", "Status", "UnterschriftName", "UnterschriftZeit", "GesamtUrl", "AnzahlMaengel", "Ausgelassen", "GesendetAm", "TestDatensatz"):
+        st.sp.append(("RG_Tage", sp_, "Spalte"))
+    st.neue_quellen.add("RG_Tage")
+    aendern(st, p, "32.2", "App.OnStart", lambda t: rep(t, "Set(varAuslassTest, false);\n",
+            "Set(varAuslassTest, false);\nSet(varTagOffen, false);\nSet(varTagDa, false);\nSet(varTagLauf, false);\nSet(varTagStart, false);\n"
+            "Set(varTagSig, false);\nSet(varTagErwartet, 0);\nSet(varTagID, 0);\nSet(varTagTest, false);\n"))
+    aendern(st, p, "32.2", "btnStartTagLaden.OnSelect", lambda t: rep(t,
+            "    ClearCollect(colOffenAlt, ShowColumns(Filter(RG_Durchfuehrungen, Status = stInArbeit || Status = stAbschluss), ID, Title, RundgangID, RundgangName, TagText, TestDatensatz))\n);",
+            "    ClearCollect(colOffenAlt, ShowColumns(Filter(RG_Durchfuehrungen, Status = stInArbeit || Status = stAbschluss), ID, Title, RundgangID, RundgangName, TagText, TestDatensatz)),\n"
+            "    ClearCollect(colTagHeute, Filter(RG_Tage, TagText = varTagText))\n);"))
+    aendern(st, p, "32.2", "btnStartTagLaden.OnSelect", lambda t: rep(t, "Concurrent(Refresh(RG_Durchfuehrungen), Refresh(RG_KategorieErgebnisse));",
+            "Concurrent(Refresh(RG_Durchfuehrungen), Refresh(RG_KategorieErgebnisse), Refresh(RG_Tage));"))
+    ganz(st, p, "32.3", "galStartRundgaenge.Height", "Parent.Height - 256 - If(conStartOffen.Visible, 96, 0) - If(btnStartTag.Visible, 84, 0)")
+    neues_control(st, p, "btnStartTag", "scrStart", "Classic/Button@2.2.0", _knopf(
+        "primaer", Fill='If(!IsBlank(' + TAG_ZU + ') && !' + TAG_NEU + ', clrKarte, clrErfolg)',
+        Color='If(!IsBlank(' + TAG_ZU + ') && !' + TAG_NEU + ', clrErfolg, Color.White)',
+        HoverFill="ColorFade(clrErfolg, -20%)", PressedFill="ColorFade(clrErfolg, -35%)", BorderColor="clrErfolg", BorderThickness="2",
+        FontWeight="FontWeight.Semibold", Size="18", Height="64", Width="Parent.Width - 48", X="24", Y="Parent.Height - If(conStartOffen.Visible, 96, 0) - 76",
+        Text='If(!IsBlank(' + TAG_ZU + ') && !' + TAG_NEU + ', "✓ Tag abgeschlossen · Bericht öffnen ›", ' + TAG_FERTIG_ALLE + ', "Tag abschließen ✓ (" & CountRows(Filter(galStartRundgaenge.AllItems, Zustand = "fertig" || Zustand = "abgeschlossen")) & " Rundgänge) ›", '
+             '"Tag abschließen – noch " & CountRows(Filter(galStartRundgaenge.AllItems, Zustand = "offen" || Zustand = "inarbeit")) & " offen")',
+        Visible='!IsEmpty(galStartRundgaenge.AllItems) && (' + TAG_NEU + ' || !IsBlank(' + TAG_ZU + ')) && ' + TAG_OK,
+        DisplayMode='If(varIsLoading || (!(' + TAG_FERTIG_ALLE + ') && IsBlank(' + TAG_ZU + ')), DisplayMode.Disabled, DisplayMode.Edit)',
+        OnSelect='If(!IsBlank(' + TAG_ZU + ') && !' + TAG_NEU + ',\n    If(IsBlank(' + TAG_ZU + '.GesamtUrl), Notify("Kein Gesamtbericht gespeichert.", NotificationType.Warning), Launch(' + TAG_ZU + '.GesamtUrl)),\n'
+                 '    ' + TAG_FERTIG_ALLE + ' && !varIsLoading,\n    Set(varTagDa, false);\n    Reset(penTagUnterschrift);\n    Set(varTagOffen, true)\n)'))
+    # Fenster „Tag abschließen“
+    neues_control(st, p, "conTag", "scrStart", "GroupContainer@1.5.0", {
+        "Fill": "RGBA(0, 0, 0, 0.45)", "Height": "Parent.Height", "Visible": "varTagOffen", "Width": "Parent.Width"})
+    neues_control(st, p, "btnTagSperre", "conTag", "Classic/Button@2.2.0", {
+        "BorderThickness": "0", "Fill": "RGBA(0, 0, 0, 0)", "Height": "Parent.Height", "HoverFill": "RGBA(0, 0, 0, 0)",
+        "PressedFill": "RGBA(0, 0, 0, 0)", "Text": '""', "Width": "Parent.Width"})
+    neues_control(st, p, "conTagKarte", "conTag", "GroupContainer@1.5.0", {
+        "Fill": "clrKarte", "Height": "760", "RadiusBottomLeft": "16", "RadiusBottomRight": "16", "RadiusTopLeft": "16", "RadiusTopRight": "16",
+        "Width": "Parent.Width - 64", "X": "32", "Y": "(Parent.Height - Self.Height) / 2"})
+    neues_control(st, p, "lblTagTitel", "conTagKarte", "Label@2.5.1", _label(
+        Color="clrPrimaer", FontWeight="FontWeight.Semibold", Height="40", Size="20",
+        Text='If(varTag = varHeute, "Tag abschließen", "Tag abschließen: " & Text(varTag, "dd.mm.yyyy"))', Width="Parent.Width - 40", X="20", Y="14"))
+    neues_control(st, p, "lblTagListe", "conTagKarte", "Label@2.5.1", _label(
+        Height="250", Size="14", VerticalAlign="VerticalAlign.Top", Overflow="Overflow.Scroll", Width="Parent.Width - 40", X="20", Y="60",
+        Text='If(varTagOffen, Concat(Filter(galStartRundgaenge.AllItems, Zustand = "fertig" || Zustand = "abgeschlossen" || Zustand = "ausgelassen") As g, '
+             'If(g.Zustand = "ausgelassen", "⊘ " & g.Title & " – ausgelassen: " & Coalesce(g.Durch.AusgelassenGrund, ""), '
+             '"✓ " & g.Title & " – " & CountRows(Filter(colErgTag, DurchfuehrungID = g.Durch.ID)) & " Kategorien" & If(g.Zustand = "abgeschlossen", " (schon abgeschlossen)", "")), Char(10)), "")'))
+    neues_control(st, p, "lblTagHinweis", "conTagKarte", "Label@2.5.1", _label(
+        Color="clrTextGrau", Height="48", Size="13", VerticalAlign="VerticalAlign.Top", Width="Parent.Width - 40", X="20", Y="316",
+        Text='"Mit der Unterschrift werden alle Rundgänge abgeschlossen, die Mängel angelegt und ein Gesamtbericht erstellt. Das dauert etwas – bitte die App offen lassen."'))
+    neues_control(st, p, "penTagUnterschrift", "conTagKarte", "PenInput@2.3.0", {
+        "BorderColor": "clrRahmen", "BorderThickness": "1", "Color": "clrText", "Fill": "Color.White", "Height": "240",
+        "OnSelect": "Set(varTagDa, true)", "Width": "Parent.Width - 40", "X": "20", "Y": "370"})
+    neues_control(st, p, "lblTagName", "conTagKarte", "Label@2.5.1", _label(
+        Height="28", Size="14", Text='varPruefer.Name & "  ·  " & Text(Today(), "dd.mm.yyyy")', Width="Parent.Width - 40", X="20", Y="616"))
+    neues_control(st, p, "btnTagLoeschen", "conTagKarte", "Classic/Button@2.2.0", _knopf(
+        "sekundaer", Height="56", Size="15", Text='"Löschen"', Width="130", X="20", Y="Parent.Height - 76",
+        OnSelect="Reset(penTagUnterschrift);\nSet(varTagDa, false)"))
+    neues_control(st, p, "btnTagAbbrechen", "conTagKarte", "Classic/Button@2.2.0", _knopf(
+        "sekundaer", Height="56", Size="15", Text='"Abbrechen"', Width="150", X="162", Y="Parent.Height - 76", OnSelect="Set(varTagOffen, false)"))
+    neues_control(st, p, "btnTagOk", "conTagKarte", "Classic/Button@2.2.0", _knopf(
+        "primaer", Fill="clrErfolg", HoverFill="ColorFade(clrErfolg, -20%)", PressedFill="ColorFade(clrErfolg, -35%)",
+        Height="56", Size="15", FontWeight="FontWeight.Semibold", Text='"Unterschreiben und Tag abschließen"', Width="Parent.Width - 344", X="324", Y="Parent.Height - 76",
+        DisplayMode="If(varTagDa && !varIsLoading, DisplayMode.Edit, DisplayMode.Disabled)", OnSelect=TAG_OK_SELECT))
+    # Rundgang-Übersicht: Zeitgeber für den Tagesablauf; „Einzeln abschließen“ ausgeblendet (bleibt für den Ablauf)
+    aendern(st, p, "32.4", "scrRundgang.OnVisible", lambda t: t + ";\nSet(varTagStart, varTagLauf)")
+    neues_control(st, p, "tmrRuTag", "scrRundgang", "Timer@2.1.0", {
+        "Duration": "700", "Height": "10", "OnTimerEnd": TMR_RU_TAG, "Start": "varTagStart", "Visible": "false", "Width": "10"})
+    standard_ersetzen(st, p, "32.4", "btnRuAbschluss.Visible", "true", "false")
+    ganz(st, p, "32.4", "btnRuFertig.Width", "Parent.Width - 48")
+
+    def abschluss(t):
+        t = rep(t, "Set(varUnterschriftUrl, If(IsError(aRG_Foto_hochladen.Run({contentBytes: penRuUnterschrift.Image, name: datei}, datei, ordner, varDurchID, 0, varDurch.TestDatensatz)), \"\", fnSpUrl(\"RG_Fotos\", ordner & \"/\" & datei)))",
+                "If(!varTagSig, Set(varUnterschriftUrl, If(IsError(aRG_Foto_hochladen.Run({contentBytes: penRuUnterschrift.Image, name: datei}, datei, ordner, varDurchID, 0, varDurch.TestDatensatz)), \"\", fnSpUrl(\"RG_Fotos\", ordner & \"/\" & datei))))")
+        return t
+    aendern(st, p, "32.4", "btnRuAbschluss.OnSelect", abschluss)
+    aendern(st, p, "32.4", "btnRuUOk.OnSelect", lambda t: rep(t, "If(varUnterschriftDa && !varIsLoading,\n", "If(varUnterschriftDa && !varIsLoading,\n    Set(varTagSig, false);\n"))
+    # Protokoll: weiter im Tagesablauf
+    aendern(st, p, "32.5", "scrProtokoll.OnVisible", lambda t: t + ";\nSet(varTagLauf, varTagErwartet > 0 && varTagErwartet = varDurchID)")
+    neues_control(st, p, "tmrPrTag", "conPrKopf", "Timer@2.1.0", {
+        "Duration": "1500", "Height": "10", "OnTimerEnd": TMR_PR_TAG, "Repeat": "true", "Start": "varTagLauf", "Visible": "false", "Width": "10"})
+    return p
+
+
 def pruefe_p28(props):
     """Prüfer-Stellen ohne User(), Admin weiter am Konto, kein Zurücksetzen nach dem Abschluss, A20 (Name UND Email), Connector-Name (A16)."""
     pr = []
@@ -2000,7 +2183,7 @@ def pruefe_p28(props):
     return pr
 
 
-PAKETE = [paket1, paket2, paket3, paket4, paket5, paket6, paket7, paket8, paket9, paket10, paket19, paket20, paket21, paket22, paket12, paket16, paket14, paket17, paket13, paket23, paket18, paket11, paket25, paket24, paket26, paket28, paket31]
+PAKETE = [paket1, paket2, paket3, paket4, paket5, paket6, paket7, paket8, paket9, paket10, paket19, paket20, paket21, paket22, paket12, paket16, paket14, paket17, paket13, paket23, paket18, paket11, paket25, paket24, paket26, paket28, paket31, paket32]
 
 
 # ---------------------------------------------------------------- Prüfungen
@@ -2014,7 +2197,7 @@ Font FontWeight Align Parent Self ThisItem ThisRecord true false Boolean StartOf
 Ungroup Date Number DateTime As in Compact Error Warning Success Information None Edit View Disabled White Semibold
 Days Seconds Minutes Monday Fill Fit Large Thumbnail LayoutDirection LayoutOverflow Vertical Scroll DropShadow Light
 Ascending Descending SortOrder Transparent Black Normal Bold Center Right Left Data LoadingSpinner Medium Small Full
-VerticalAlign Top Bottom Char Abs Round FirstN Months ShortDate DateTimeFormat Launch Overflow Scroll TextMode MultiLine""".split())
+VerticalAlign Top Bottom Char Abs Round FirstN Months ShortDate DateTimeFormat Launch Overflow Scroll TextMode MultiLine RemoveIf""".split())
 
 
 def addcolumns_namen(s):
@@ -2300,7 +2483,11 @@ TEXTE = [
     ("lblPwSuchT", "Andere Person suchen (z. B. Vertretung)", 15, 768 - 48, 1, 0),
     ("btnRuFertig", "Rundgang fertig (noch 12 offen)", 17, (768 - 60) * 0.62, 1, 20), ("btnRuFertig", "✓ Fertig · zurück zur Tagesliste", 17, (768 - 60) * 0.62, 1, 20),
     ("btnRuAbschluss", "Einzeln abschließen (noch 12 offen)", 14, (768 - 60) * 0.38, 2, 20), ("btnRuAbschluss", "Wirklich? Nochmal tippen", 14, (768 - 60) * 0.38, 1, 20),
-    ("btnRgAuslassen", "↩ Doch machen", 12, 176, 1, 20), ("lblStartListeTitel", "Rundgänge am 30.11.2026 – 12 von 12 fertig", 14, 768 - 232, 1, 0),
+    ("btnRgAuslassen", "↩ Doch machen", 12, 176, 1, 20),
+    ("btnStartTag", "✓ Tag abgeschlossen · Bericht öffnen ›", 18, 768 - 48, 1, 20), ("btnStartTag", "Tag abschließen ✓ (12 Rundgänge) ›", 18, 768 - 48, 1, 20),
+    ("btnTagOk", "Unterschreiben und Tag abschließen", 15, 768 - 64 - 344, 2, 20),
+    ("lblTagHinweis", "Mit der Unterschrift werden alle Rundgänge abgeschlossen, die Mängel angelegt und ein Gesamtbericht erstellt. Das dauert etwas – bitte die App offen lassen.", 13, 768 - 64 - 40, 2, 0),
+    ("lblTagListe", "✓ Infrastrukturrundgang TGI MMS – 12 Kategorien (schon abgeschlossen)", 14, 768 - 64 - 40, 2, 0), ("lblStartListeTitel", "Rundgänge am 30.11.2026 – 12 von 12 fertig", 14, 768 - 232, 1, 0),
     ("lblRgStatus", "Fertig ✓ · Unterschrift am Tagesende", 14, 768 - 48 - 236, 1, 0), ("lblRgStatus", "Ausgelassen: Raum verschlossen", 14, 768 - 48 - 236, 1, 0),
     ("lblPwHinweis", "Bitte deinen Namen antippen. Er gilt, bis du oben rechts „wechseln“ tippst oder die App neu startest.", 14, 768 - 48, 2, 0),
     ("btnPwName", "Maximilian Mustermann-Schneider   ✓", 18, 768 - 48, 1, 40),
