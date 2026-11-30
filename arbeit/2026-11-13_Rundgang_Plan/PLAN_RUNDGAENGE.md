@@ -126,7 +126,7 @@ Spalten wie im Builder. **Nr** = Nummer aus der Bildanalyse (Bilder/Quelle dort)
 | Nr | Abschnitt | Frage (so in die App) | Typ | Pflicht | Einheit | ab | bis | außerhalb | Hinweis | Extras | Änderung ggü. MoreApp |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 46 |  | Sichtprüfung Tor 1 (Funktion, Piktogramm) | i.O./n.i.O. | Ja |  |  |  |  |  |  |  |
-| 47 | WZB | Sichtprüfung Aktivkohlefilter / Gefahrstoffschränke | i.O./n.i.O. | Ja |  |  |  |  |  |  |  |
+| 47 | AV | Sichtprüfung Aktivkohlefilter / Gefahrstoffschränke | i.O./n.i.O. | Ja |  |  |  |  |  |  |  |
 | 48 | Regalanlagen | Sichtprüfung Regalanlagen | i.O./n.i.O. | Ja |  |  |  |  |  |  |  |
 | 49 | Haftungskabine | Temperatur Klimaanlage (Sollzustand 21,0 °C - 25,0 °C) | Zahl | Ja | °C | 21,0 | 25,0 | Mangel |  |  |  |
 | 50 | Analysebüro | Sichtprüfung Stickstoffflasche | i.O./n.i.O. | Ja |  |  |  |  |  |  |  |
@@ -201,7 +201,7 @@ Spalten wie im Builder. **Nr** = Nummer aus der Bildanalyse (Bilder/Quelle dort)
 | 13 | Außenbereich | Kontrolle Aschenbecher/ Beleuchtung (Wareneingang) | i.O./n.i.O. | Ja |  |  |  |  |  |  |  |
 | 14 | Außenbereich | Kontrolle der Wartungsaufkleber an allen Abfallcontainern immer bei Austausch: Presscontainer nach UVV freigeprüft, Container/Mulden nach BGR186 freigeprüft | i.O./n.i.O. | Ja |  |  |  |  |  |  |  |
 | 15 | Außenbereich | Kontrolle der Sicherung gegen Einschalten der Selbstpresscontainer (Schlüssel (w.v.) abgezogen, Not-Aus-Schalter gedrückt) | i.O./n.i.O. | Ja |  |  |  |  |  |  |  |
-| 16 | WZB | Kontrolle Ordnung und Sauberkeit | i.O./n.i.O. | Ja |  |  |  |  |  |  |  |
+| 16 | AV | Kontrolle Ordnung und Sauberkeit | i.O./n.i.O. | Ja |  |  |  |  |  |  |  |
 | 17 | Analysebüro | Kontrolle Ordnung und Sauberkeit | i.O./n.i.O. | Ja |  |  |  |  |  |  |  |
 | 18 | Allgemein | Sichtprüfung Regal-Liftsystem | i.O./n.i.O. | Ja |  |  |  |  |  |  |  |
 | 19 | Allgemein | Sichtprüfung Hochregale | i.O./n.i.O. | Ja |  |  |  |  |  |  |  |
