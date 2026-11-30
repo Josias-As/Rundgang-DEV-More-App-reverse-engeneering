@@ -247,6 +247,16 @@
    "RG_Durchfuehrungen",
    "Geraetekonto",
    "Text"
+  ],
+  [
+   "RG_Durchfuehrungen",
+   "Fertig",
+   "Ja/Nein (Standard Nein)"
+  ],
+  [
+   "RG_Durchfuehrungen",
+   "AusgelassenGrund",
+   "Text"
   ]
  ],
  "pakete": [
@@ -1626,6 +1636,114 @@
     "galPwSuche",
     "btnPwTreffer",
     "btnPwZu"
+   ]
+  },
+  {
+   "nr": 31,
+   "props": [
+    {
+     "key": "App.Formulas",
+     "schritt": "31.2",
+     "vorher": "clrPrimaer = ColorValue(\"#171496\");\nclrPrimaerHell = ColorValue(\"#E8E8F7\");\nclrHintergrund = ColorValue(\"#F4F5F9\");\nclrKarte = Color.White;\nclrRahmen = ColorValue(\"#DADCE5\");\nclrText = ColorValue(\"#1B1B1F\");\nclrTextGrau = ColorValue(\"#5F6370\");\nclrErfolg = ColorValue(\"#0F7B3F\");\nclrErfolgHell = ColorValue(\"#E3F4EA\");\nclrFehler = ColorValue(\"#B3261E\");\nclrFehlerHell = ColorValue(\"#FCE8E6\");\nclrGesperrt = ColorValue(\"#9AA0A6\");\nclrGesperrtHell = ColorValue(\"#EEF0F3\");\nclrWarnung = ColorValue(\"#9A5B00\");\nstInArbeit = \"InArbeit\";\nstAbschluss = \"Abschluss\";\nstAbgeschlossen = \"Abgeschlossen\";\ncfgNachholTage = Max(\n    0,\n    Coalesce(\n        Value(\n            LookUp(\n                RG_Konfiguration,\n                Title = \"NachholTage\"\n            ).Wert\n        ),\n        0\n    )\n);\ncfgTestmodus = Coalesce(\n    LookUp(\n        RG_Konfiguration,\n        Title = \"Testmodus\"\n    ).Wert,\n    \"Ja\"\n) <> \"Nein\";\ncfgTestadresse = Coalesce(\n    LookUp(\n        RG_Konfiguration,\n        Title = \"Testadresse\"\n    ).Wert,\n    \"\"\n);\ncfgEmpfaenger = Coalesce(\n    LookUp(\n        RG_Konfiguration,\n        Title = \"Empfaenger\"\n    ).Wert,\n    \"\"\n);\nfnTagAnzeige(d: Date): Text = Text(\n    d,\n    \"dddd, dd.mm.yyyy\",\n    \"de-DE\"\n) & \" · KW \" & ISOWeekNum(d);\nfnTagLabel(d: Date, heute: Date): Text = Switch(\n    DateDiff(\n        d,\n        heute,\n        TimeUnit.Days\n    ),\n    0,\n    \"Heute – \",\n    1,\n    \"Gestern – \",\n    \"\"\n) & fnTagAnzeige(d);\nfnPlanPasst(start: DateTime, bis: DateTime, wt: Number, zyklus: Number, d: Date): Boolean = With(\n    {\n        t: DateDiff(\n            DateAdd(start, 1 - Weekday(start, StartOfWeek.Monday), TimeUnit.Days),\n            d,\n            TimeUnit.Days\n        ),\n        t0: DateDiff(\n            start,\n            d,\n            TimeUnit.Days\n        )\n    },\n    !IsBlank(start) && Weekday(\n        d,\n        StartOfWeek.Monday\n    ) = wt && t0 >= 0 && (IsBlank(bis) || DateDiff(\n        d,\n        bis,\n        TimeUnit.Days\n    ) >= 0) && Mod(\n        RoundDown(\n            t / 7,\n            0\n        ),\n        Max(\n            1,\n            zyklus\n        )\n    ) = 0\n);\nfnZahlBewertung(z: Number, mi: Number, ma: Number, gmodus: Text): Text = If(\n    fnAusserhalb(z, mi, ma),\n    Switch(If(gmodus = \"Sperren\" && !fnSperreGilt(mi, ma), \"Mangel\", gmodus), \"Warnen\", \"IO\", \"Sperren\", \"\", \"NIO\"),\n    \"IO\"\n);\nfnGrenzmodus(g: Text): Text = If(g = \"Warnen\" || g = \"Sperren\", g, \"Mangel\");\nfnSperreGilt(mi: Number, ma: Number): Boolean = IsBlank(mi) || IsBlank(ma) || mi <= ma;\nfnHtml(t: Text): Text = Substitute(Substitute(Substitute(Substitute(Substitute(t, \"&\", \"&amp;\"), \"<\", \"&lt;\"), \">\", \"&gt;\"), \"\"\"\", \"&quot;\"), \"'\", \"&#39;\");\ncfgAdmins = Coalesce(LookUp(RG_Konfiguration, Title = \"Admins\").Wert, \"\");\nfnLinkAnzahl(t: Text): Number = CountRows(Filter(Split(Coalesce(t, \"\"), \" | \") As s, Trim(s.Value) <> \"\"));\nfnFotoModus(f: Text, alt: Boolean): Text = If(f = \"Aus\" || f = \"Optional\" || f = \"Pflicht\", f, f = \"Bei Mangel Pflicht\", \"BeiMangel\", alt, \"Optional\", \"Aus\");\nfnFotoNeuErlaubt(bew: Text, foto: Text): Boolean = bew = \"NIO\" || foto = \"Optional\" || foto = \"Pflicht\";\nfnBeantwortet(bew: Text, wt: Text, wz: Number): Boolean = bew <> \"\" || Trim(wt) <> \"\" || !IsBlank(wz);\nfnAusserhalb(z: Number, mi: Number, ma: Number): Boolean = !IsBlank(z) && ((!IsBlank(mi) && z < mi) || (!IsBlank(ma) && z > ma));\nfnKommentarNoetig(typ: Text, bew: Text, wt: Text, wz: Number, kpfl: Boolean, gmodus: Text, mi: Number, ma: Number): Boolean = bew = \"NIO\" || (typ = \"ZAHL\" && wt = \"nicht messbar\") || (kpfl && fnBeantwortet(bew, wt, wz)) || (typ = \"ZAHL\" && gmodus = \"Warnen\" && fnAusserhalb(wz, mi, ma));\nfnFehltGrund(typ: Text, pflicht: Boolean, bew: Text, wt: Text, wz: Number, kom: Text, foto: Text, fanz: Number, kpfl: Boolean, gmodus: Text, mi: Number, ma: Number, kritoffen: Boolean): Text = If(\n    pflicht && ((typ = \"IONIO\" && bew = \"\") || (typ = \"AUSWAHL\" && wt = \"\") || (typ = \"ZAHL\" && IsBlank(wz) && wt = \"\") || (typ = \"TEXT\" && Trim(wt) = \"\") || (typ = \"MEHRFACH\" && Trim(wt) = \"\") || ((typ = \"DATUM\" || typ = \"DATUMZEIT\") && wt = \"\")), \"Wert\",\n    typ = \"DATUMZEIT\" && wt <> \"\" && (Len(wt) < 16 || \"-\" in wt), \"Uhrzeit\",\n    typ = \"ZAHL\" && gmodus = \"Sperren\" && fnSperreGilt(mi, ma) && fnAusserhalb(wz, mi, ma), \"Bereich\",\n    fnKommentarNoetig(typ, bew, wt, wz, kpfl, gmodus, mi, ma) && Trim(kom) = \"\", \"Kommentar\",\n    ((foto = \"Pflicht\" && (pflicht || bew <> \"\" || Trim(wt) <> \"\" || !IsBlank(wz))) || (foto = \"BeiMangel\" && bew = \"NIO\")) && fanz < 1, \"Foto\",\n    kritoffen && bew = \"NIO\", \"Kritisch\",\n    \"\"\n);\nfnBedNorm(w: Text): Text = Lower(Substitute(Substitute(Trim(Coalesce(w, \"\")), \".\", \"\"), \" \", \"\"));\nfnBedGueltig(w: Text, typ: Text, auswahl: Text): Boolean = With({n: fnBedNorm(w)}, n = \"*\" || ((typ = \"IONIO\" || typ = \"ZAHL\") && (n = \"io\" || n = \"nio\")) || ((typ = \"AUSWAHL\" || typ = \"MEHRFACH\") && CountRows(Filter(Split(auswahl, \";\") As s, fnBedNorm(s.Value) = n)) > 0));\nfnBedPasst(w: Text, bew: Text, wt: Text, wz: Number): Boolean = With({n: fnBedNorm(w)}, If(n = \"*\", fnBeantwortet(bew, wt, wz), n = fnBedNorm(bew) || n = fnBedNorm(wt) || CountRows(Filter(Split(wt, \";\") As s, fnBedNorm(s.Value) = n)) > 0));\nfnSichtbar(bid: Number, w: Text, gef: Boolean, bBid: Number, bInaktiv: Boolean, bTyp: Text, bAuswahl: Text, bBew: Text, bWt: Text, bWz: Number): Boolean = bid = 0 || Trim(w) = \"\" || !gef || bInaktiv || bBid <> 0 || !fnBedGueltig(w, bTyp, bAuswahl) || fnBedPasst(w, bBew, bWt, bWz);\nfnDatumText(d: Date, h: Text, m: Text, mitZeit: Boolean): Text = If(IsBlank(d), \"\", Text(d, \"dd.mm.yyyy\") & If(mitZeit && (h <> \"\" || m <> \"\"), \" \" & If(h = \"\", \"--\", h) & \":\" & If(m = \"\", \"--\", m), \"\"));\nfnAbweichung(z: Number, l: Number, mx: Number, proz: Boolean, steig: Boolean): Boolean = !IsBlank(z) && !IsBlank(l) && ((steig && z < l) || (!IsBlank(mx) && Round(Abs(z - l), 6) > Round(If(proz, Abs(l) * mx / 100, mx), 6)));\nfnVergleich(z: Number, w: Number, tol: Number): Boolean = !IsBlank(z) && !IsBlank(w) && Round(Abs(z - w), 6) > Round(Coalesce(tol, 0), 6);\nfnFehlt(typ: Text, pflicht: Boolean, bew: Text, wt: Text, wz: Number, kom: Text, foto: Text, fanz: Number, kpfl: Boolean, gmodus: Text, mi: Number, ma: Number, kritoffen: Boolean): Boolean = fnFehltGrund(typ, pflicht, bew, wt, wz, kom, foto, fanz, kpfl, gmodus, mi, ma, kritoffen) <> \"\";\nfnDateiname(t: Text): Text = Trim(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(t, \"\\\", \"-\"), \"/\", \"-\"), \":\", \"-\"), \"*\", \"\"), \"?\", \"\"), \"\"\"\", \"\"), \"<\", \"\"), \">\", \"\"), \"|\", \"-\"), \"#\", \"\"), \"%\", \"\"), \"'\", \"\"));\nfnArchivOrdner(tag: Text, test: Boolean): Text = If(test, \"TEST/\", \"\") & Left(tag, 4) & \"/\" & Mid(tag, 6, 2);fnSpUrl(bib: Text, pfad: Text): Text = \"https://technoformgroup.sharepoint.com/sites/IMSKonzept/\" & bib & \"/\" & Substitute(pfad, \" \", \"%20\");",
+     "nachher": "clrPrimaer = ColorValue(\"#171496\");\nclrPrimaerHell = ColorValue(\"#E8E8F7\");\nclrHintergrund = ColorValue(\"#F4F5F9\");\nclrKarte = Color.White;\nclrRahmen = ColorValue(\"#DADCE5\");\nclrText = ColorValue(\"#1B1B1F\");\nclrTextGrau = ColorValue(\"#5F6370\");\nclrErfolg = ColorValue(\"#0F7B3F\");\nclrErfolgHell = ColorValue(\"#E3F4EA\");\nclrFehler = ColorValue(\"#B3261E\");\nclrFehlerHell = ColorValue(\"#FCE8E6\");\nclrGesperrt = ColorValue(\"#9AA0A6\");\nclrGesperrtHell = ColorValue(\"#EEF0F3\");\nclrWarnung = ColorValue(\"#9A5B00\");\nstInArbeit = \"InArbeit\";\nstAbschluss = \"Abschluss\";\nstAbgeschlossen = \"Abgeschlossen\";\nstAusgelassen = \"Ausgelassen\";\ncfgNachholTage = Max(\n    0,\n    Coalesce(\n        Value(\n            LookUp(\n                RG_Konfiguration,\n                Title = \"NachholTage\"\n            ).Wert\n        ),\n        0\n    )\n);\ncfgTestmodus = Coalesce(\n    LookUp(\n        RG_Konfiguration,\n        Title = \"Testmodus\"\n    ).Wert,\n    \"Ja\"\n) <> \"Nein\";\ncfgTestadresse = Coalesce(\n    LookUp(\n        RG_Konfiguration,\n        Title = \"Testadresse\"\n    ).Wert,\n    \"\"\n);\ncfgEmpfaenger = Coalesce(\n    LookUp(\n        RG_Konfiguration,\n        Title = \"Empfaenger\"\n    ).Wert,\n    \"\"\n);\nfnTagAnzeige(d: Date): Text = Text(\n    d,\n    \"dddd, dd.mm.yyyy\",\n    \"de-DE\"\n) & \" · KW \" & ISOWeekNum(d);\nfnTagLabel(d: Date, heute: Date): Text = Switch(\n    DateDiff(\n        d,\n        heute,\n        TimeUnit.Days\n    ),\n    0,\n    \"Heute – \",\n    1,\n    \"Gestern – \",\n    \"\"\n) & fnTagAnzeige(d);\nfnPlanPasst(start: DateTime, bis: DateTime, wt: Number, zyklus: Number, d: Date): Boolean = With(\n    {\n        t: DateDiff(\n            DateAdd(start, 1 - Weekday(start, StartOfWeek.Monday), TimeUnit.Days),\n            d,\n            TimeUnit.Days\n        ),\n        t0: DateDiff(\n            start,\n            d,\n            TimeUnit.Days\n        )\n    },\n    !IsBlank(start) && Weekday(\n        d,\n        StartOfWeek.Monday\n    ) = wt && t0 >= 0 && (IsBlank(bis) || DateDiff(\n        d,\n        bis,\n        TimeUnit.Days\n    ) >= 0) && Mod(\n        RoundDown(\n            t / 7,\n            0\n        ),\n        Max(\n            1,\n            zyklus\n        )\n    ) = 0\n);\nfnZahlBewertung(z: Number, mi: Number, ma: Number, gmodus: Text): Text = If(\n    fnAusserhalb(z, mi, ma),\n    Switch(If(gmodus = \"Sperren\" && !fnSperreGilt(mi, ma), \"Mangel\", gmodus), \"Warnen\", \"IO\", \"Sperren\", \"\", \"NIO\"),\n    \"IO\"\n);\nfnGrenzmodus(g: Text): Text = If(g = \"Warnen\" || g = \"Sperren\", g, \"Mangel\");\nfnSperreGilt(mi: Number, ma: Number): Boolean = IsBlank(mi) || IsBlank(ma) || mi <= ma;\nfnHtml(t: Text): Text = Substitute(Substitute(Substitute(Substitute(Substitute(t, \"&\", \"&amp;\"), \"<\", \"&lt;\"), \">\", \"&gt;\"), \"\"\"\", \"&quot;\"), \"'\", \"&#39;\");\ncfgAdmins = Coalesce(LookUp(RG_Konfiguration, Title = \"Admins\").Wert, \"\");\nfnLinkAnzahl(t: Text): Number = CountRows(Filter(Split(Coalesce(t, \"\"), \" | \") As s, Trim(s.Value) <> \"\"));\nfnFotoModus(f: Text, alt: Boolean): Text = If(f = \"Aus\" || f = \"Optional\" || f = \"Pflicht\", f, f = \"Bei Mangel Pflicht\", \"BeiMangel\", alt, \"Optional\", \"Aus\");\nfnFotoNeuErlaubt(bew: Text, foto: Text): Boolean = bew = \"NIO\" || foto = \"Optional\" || foto = \"Pflicht\";\nfnBeantwortet(bew: Text, wt: Text, wz: Number): Boolean = bew <> \"\" || Trim(wt) <> \"\" || !IsBlank(wz);\nfnAusserhalb(z: Number, mi: Number, ma: Number): Boolean = !IsBlank(z) && ((!IsBlank(mi) && z < mi) || (!IsBlank(ma) && z > ma));\nfnKommentarNoetig(typ: Text, bew: Text, wt: Text, wz: Number, kpfl: Boolean, gmodus: Text, mi: Number, ma: Number): Boolean = bew = \"NIO\" || (typ = \"ZAHL\" && wt = \"nicht messbar\") || (kpfl && fnBeantwortet(bew, wt, wz)) || (typ = \"ZAHL\" && gmodus = \"Warnen\" && fnAusserhalb(wz, mi, ma));\nfnFehltGrund(typ: Text, pflicht: Boolean, bew: Text, wt: Text, wz: Number, kom: Text, foto: Text, fanz: Number, kpfl: Boolean, gmodus: Text, mi: Number, ma: Number, kritoffen: Boolean): Text = If(\n    pflicht && ((typ = \"IONIO\" && bew = \"\") || (typ = \"AUSWAHL\" && wt = \"\") || (typ = \"ZAHL\" && IsBlank(wz) && wt = \"\") || (typ = \"TEXT\" && Trim(wt) = \"\") || (typ = \"MEHRFACH\" && Trim(wt) = \"\") || ((typ = \"DATUM\" || typ = \"DATUMZEIT\") && wt = \"\")), \"Wert\",\n    typ = \"DATUMZEIT\" && wt <> \"\" && (Len(wt) < 16 || \"-\" in wt), \"Uhrzeit\",\n    typ = \"ZAHL\" && gmodus = \"Sperren\" && fnSperreGilt(mi, ma) && fnAusserhalb(wz, mi, ma), \"Bereich\",\n    fnKommentarNoetig(typ, bew, wt, wz, kpfl, gmodus, mi, ma) && Trim(kom) = \"\", \"Kommentar\",\n    ((foto = \"Pflicht\" && (pflicht || bew <> \"\" || Trim(wt) <> \"\" || !IsBlank(wz))) || (foto = \"BeiMangel\" && bew = \"NIO\")) && fanz < 1, \"Foto\",\n    kritoffen && bew = \"NIO\", \"Kritisch\",\n    \"\"\n);\nfnBedNorm(w: Text): Text = Lower(Substitute(Substitute(Trim(Coalesce(w, \"\")), \".\", \"\"), \" \", \"\"));\nfnBedGueltig(w: Text, typ: Text, auswahl: Text): Boolean = With({n: fnBedNorm(w)}, n = \"*\" || ((typ = \"IONIO\" || typ = \"ZAHL\") && (n = \"io\" || n = \"nio\")) || ((typ = \"AUSWAHL\" || typ = \"MEHRFACH\") && CountRows(Filter(Split(auswahl, \";\") As s, fnBedNorm(s.Value) = n)) > 0));\nfnBedPasst(w: Text, bew: Text, wt: Text, wz: Number): Boolean = With({n: fnBedNorm(w)}, If(n = \"*\", fnBeantwortet(bew, wt, wz), n = fnBedNorm(bew) || n = fnBedNorm(wt) || CountRows(Filter(Split(wt, \";\") As s, fnBedNorm(s.Value) = n)) > 0));\nfnSichtbar(bid: Number, w: Text, gef: Boolean, bBid: Number, bInaktiv: Boolean, bTyp: Text, bAuswahl: Text, bBew: Text, bWt: Text, bWz: Number): Boolean = bid = 0 || Trim(w) = \"\" || !gef || bInaktiv || bBid <> 0 || !fnBedGueltig(w, bTyp, bAuswahl) || fnBedPasst(w, bBew, bWt, bWz);\nfnDatumText(d: Date, h: Text, m: Text, mitZeit: Boolean): Text = If(IsBlank(d), \"\", Text(d, \"dd.mm.yyyy\") & If(mitZeit && (h <> \"\" || m <> \"\"), \" \" & If(h = \"\", \"--\", h) & \":\" & If(m = \"\", \"--\", m), \"\"));\nfnAbweichung(z: Number, l: Number, mx: Number, proz: Boolean, steig: Boolean): Boolean = !IsBlank(z) && !IsBlank(l) && ((steig && z < l) || (!IsBlank(mx) && Round(Abs(z - l), 6) > Round(If(proz, Abs(l) * mx / 100, mx), 6)));\nfnVergleich(z: Number, w: Number, tol: Number): Boolean = !IsBlank(z) && !IsBlank(w) && Round(Abs(z - w), 6) > Round(Coalesce(tol, 0), 6);\nfnFehlt(typ: Text, pflicht: Boolean, bew: Text, wt: Text, wz: Number, kom: Text, foto: Text, fanz: Number, kpfl: Boolean, gmodus: Text, mi: Number, ma: Number, kritoffen: Boolean): Boolean = fnFehltGrund(typ, pflicht, bew, wt, wz, kom, foto, fanz, kpfl, gmodus, mi, ma, kritoffen) <> \"\";\nfnDateiname(t: Text): Text = Trim(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(t, \"\\\", \"-\"), \"/\", \"-\"), \":\", \"-\"), \"*\", \"\"), \"?\", \"\"), \"\"\"\", \"\"), \"<\", \"\"), \">\", \"\"), \"|\", \"-\"), \"#\", \"\"), \"%\", \"\"), \"'\", \"\"));\nfnArchivOrdner(tag: Text, test: Boolean): Text = If(test, \"TEST/\", \"\") & Left(tag, 4) & \"/\" & Mid(tag, 6, 2);fnSpUrl(bib: Text, pfad: Text): Text = \"https://technoformgroup.sharepoint.com/sites/IMSKonzept/\" & bib & \"/\" & Substitute(pfad, \" \", \"%20\");"
+    },
+    {
+     "key": "App.OnStart",
+     "schritt": "31.2",
+     "vorher": "Set(varHeute, Today());\nSet(varTag, Today());\nSet(varTagText, Text(Today(), \"yyyy-mm-dd\"));\nSet(varIsLoading, false);\nSet(varSperreBis, Now());\nSet(varPatchFehler, false);\nSet(varRgID, 0);\nSet(varSchluessel, \"\");\nSet(varDurchID, 0);\nSet(varDurch, Defaults(RG_Durchfuehrungen));\nSet(varKatID, 0);\nSet(varKatPos, 0);\nSet(varKatName, \"\");\nSet(varBereichName, \"\");\nSet(varSchluesselK, \"\");\nSet(varErgebnis, Defaults(RG_KategorieErgebnisse));\nSet(varNachlese, Defaults(RG_KategorieErgebnisse));\nSet(varGespeichertBeimOeffnen, Defaults(RG_KategorieErgebnisse).GespeichertAm);\nSet(varAntwortJSON, \"\");\nSet(varNurLesen, false);\nSet(varAbschlussFrage, false);\nSet(varZurueckFrage, false);\nSet(varGeaendert, false);\nSet(varAlleIOFrage, false);\nSet(varProtokollZeit, Now());\nSet(varIstAdmin, CountRows(Filter(Split(Lower(cfgAdmins), \";\") As a, Trim(a.Value) = Lower(User().Email))) > 0);\nSet(varZuruecksetzenFrage, false);\nSet(varWeiter, false);\nSet(varZeigeFehlend, false);\nSet(varFotoPP, 0);\nSet(varArchivStart, false);\nSet(varPruefer, {Name: \"\", Email: \"\"});\nSet(varPrWahl, true);\nSet(varUnterschriftOffen, false);\nSet(varUnterschriftDa, false);\nSet(varUnterschriftBild, \"\");\nSet(varUnterschriftUrl, \"\")",
+     "nachher": "Set(varHeute, Today());\nSet(varTag, Today());\nSet(varTagText, Text(Today(), \"yyyy-mm-dd\"));\nSet(varIsLoading, false);\nSet(varSperreBis, Now());\nSet(varPatchFehler, false);\nSet(varRgID, 0);\nSet(varSchluessel, \"\");\nSet(varDurchID, 0);\nSet(varDurch, Defaults(RG_Durchfuehrungen));\nSet(varKatID, 0);\nSet(varKatPos, 0);\nSet(varKatName, \"\");\nSet(varBereichName, \"\");\nSet(varSchluesselK, \"\");\nSet(varErgebnis, Defaults(RG_KategorieErgebnisse));\nSet(varNachlese, Defaults(RG_KategorieErgebnisse));\nSet(varGespeichertBeimOeffnen, Defaults(RG_KategorieErgebnisse).GespeichertAm);\nSet(varAntwortJSON, \"\");\nSet(varNurLesen, false);\nSet(varAbschlussFrage, false);\nSet(varZurueckFrage, false);\nSet(varGeaendert, false);\nSet(varAlleIOFrage, false);\nSet(varProtokollZeit, Now());\nSet(varIstAdmin, CountRows(Filter(Split(Lower(cfgAdmins), \";\") As a, Trim(a.Value) = Lower(User().Email))) > 0);\nSet(varZuruecksetzenFrage, false);\nSet(varWeiter, false);\nSet(varZeigeFehlend, false);\nSet(varFotoPP, 0);\nSet(varArchivStart, false);\nSet(varPruefer, {Name: \"\", Email: \"\"});\nSet(varPrWahl, true);\nSet(varAuslassOffen, false);\nSet(varAuslassID, 0);\nSet(varAuslassName, \"\");\nSet(varAuslassTest, false);\nSet(varUnterschriftOffen, false);\nSet(varUnterschriftDa, false);\nSet(varUnterschriftBild, \"\");\nSet(varUnterschriftUrl, \"\")"
+    },
+    {
+     "key": "galStartRundgaenge.Items",
+     "schritt": "31.3",
+     "vorher": "Sort(\n    AddColumns(\n        AddColumns(\n            Filter(colRundgaenge As r, CountRows(Filter(colPlan As p, p.RundgangID = r.ID && fnPlanPasst(p.StartMontag, p.GueltigBis, p.Wochentag, p.ZyklusWochen, varTag))) > 0 || !IsBlank(LookUp(colDurchTag As d2, d2.RundgangID = r.ID))),\n            Durch, LookUp(colDurchTag As d, d.RundgangID = ID)\n        ),\n        Erledigt, If(IsBlank(Durch), 0, CountRows(Filter(colErgTag As e, e.DurchfuehrungID = Durch.ID))),\n        Gesamt, If(IsBlank(Durch), 0, Durch.AnzahlKategorien),\n        Zustand, If(IsBlank(Durch), \"offen\", Durch.Status = stAbgeschlossen, \"abgeschlossen\", \"inarbeit\")\n    ),\n    RgReihenfolge\n)",
+     "nachher": "Sort(\n    AddColumns(\n        AddColumns(\n            Filter(colRundgaenge As r, CountRows(Filter(colPlan As p, p.RundgangID = r.ID && fnPlanPasst(p.StartMontag, p.GueltigBis, p.Wochentag, p.ZyklusWochen, varTag))) > 0 || !IsBlank(LookUp(colDurchTag As d2, d2.RundgangID = r.ID))),\n            Durch, LookUp(colDurchTag As d, d.RundgangID = ID)\n        ),\n        Erledigt, If(IsBlank(Durch), 0, CountRows(Filter(colErgTag As e, e.DurchfuehrungID = Durch.ID))),\n        Gesamt, If(IsBlank(Durch), 0, Durch.AnzahlKategorien),\n        Zustand, If(IsBlank(Durch), \"offen\", Durch.Status = stAbgeschlossen, \"abgeschlossen\", Durch.Status = stAusgelassen, \"ausgelassen\", Coalesce(Durch.Fertig, false), \"fertig\", \"inarbeit\")\n    ),\n    RgReihenfolge\n)"
+    },
+    {
+     "key": "lblStartListeTitel.Text",
+     "schritt": "31.3",
+     "vorher": "\"Geplante Rundgänge\"",
+     "nachher": "If(varTag = varHeute, \"Rundgänge heute\", \"Rundgänge am \" & Text(varTag, \"dd.mm.yyyy\")) & If(IsEmpty(galStartRundgaenge.AllItems), \"\", \" – \" & CountRows(Filter(galStartRundgaenge.AllItems, Zustand = \"fertig\" || Zustand = \"abgeschlossen\" || Zustand = \"ausgelassen\")) & \" von \" & CountRows(galStartRundgaenge.AllItems) & \" fertig\")"
+    },
+    {
+     "key": "lblRgStatus.Text",
+     "schritt": "31.3",
+     "vorher": "Switch(ThisItem.Zustand,\n    \"offen\", \"Noch nicht begonnen\",\n    \"inarbeit\", \"In Arbeit · \" & ThisItem.Erledigt & \" von \" & ThisItem.Gesamt & \" Kategorien\",\n    \"Abgeschlossen · \" & Coalesce(ThisItem.Durch.AnzahlNIO, 0) & \" n.i.O.\")",
+     "nachher": "Switch(ThisItem.Zustand,\n    \"offen\", \"Noch nicht begonnen\",\n    \"inarbeit\", \"In Arbeit · \" & ThisItem.Erledigt & \" von \" & ThisItem.Gesamt & \" Kategorien\",\n    \"fertig\", \"Fertig ✓ · Unterschrift am Tagesende\",\n    \"ausgelassen\", \"Ausgelassen: \" & Coalesce(ThisItem.Durch.AusgelassenGrund, \"\"),\n    \"Abgeschlossen · \" & Coalesce(ThisItem.Durch.AnzahlNIO, 0) & \" n.i.O.\")"
+    },
+    {
+     "key": "lblRgStatus.Color",
+     "schritt": "31.3",
+     "vorher": "If(ThisItem.Zustand = \"abgeschlossen\", clrErfolg, clrTextGrau)",
+     "nachher": "Switch(ThisItem.Zustand, \"abgeschlossen\", clrErfolg, \"fertig\", clrErfolg, \"ausgelassen\", clrWarnung, clrTextGrau)"
+    },
+    {
+     "key": "btnRgAktion.Text",
+     "schritt": "31.3",
+     "vorher": "Switch(ThisItem.Zustand, \"offen\", \"Starten\", \"inarbeit\", \"Fortsetzen\", \"Ansehen\")",
+     "nachher": "Switch(ThisItem.Zustand, \"offen\", \"Starten\", \"inarbeit\", \"Fortsetzen\", \"fertig\", \"Ansehen / ändern\", \"Ansehen\")"
+    },
+    {
+     "key": "btnRgAktion.Fill",
+     "schritt": "31.3",
+     "vorher": "If(ThisItem.Zustand = \"abgeschlossen\", clrKarte, clrPrimaer)",
+     "nachher": "If(ThisItem.Zustand = \"abgeschlossen\" || ThisItem.Zustand = \"fertig\", clrKarte, clrPrimaer)"
+    },
+    {
+     "key": "btnRgAktion.Color",
+     "schritt": "31.3",
+     "vorher": "If(ThisItem.Zustand = \"abgeschlossen\", clrPrimaer, Color.White)",
+     "nachher": "If(ThisItem.Zustand = \"abgeschlossen\" || ThisItem.Zustand = \"fertig\", clrPrimaer, Color.White)"
+    },
+    {
+     "key": "btnRgAktion.Visible",
+     "schritt": "31.3",
+     "vorher": "true",
+     "nachher": "ThisItem.Zustand <> \"ausgelassen\"",
+     "standard": true
+    },
+    {
+     "key": "btnRuAbschluss.X",
+     "schritt": "31.4",
+     "vorher": "24",
+     "nachher": "36 + (Parent.Width - 60) * 0.62"
+    },
+    {
+     "key": "btnRuAbschluss.Width",
+     "schritt": "31.4",
+     "vorher": "Parent.Width - 48",
+     "nachher": "(Parent.Width - 60) * 0.38"
+    },
+    {
+     "key": "btnRuAbschluss.Size",
+     "schritt": "31.4",
+     "vorher": "18",
+     "nachher": "14"
+    },
+    {
+     "key": "btnRuAbschluss.Text",
+     "schritt": "31.4",
+     "vorher": "If(varAbschlussFrage, \"Wirklich abschließen? Zum Bestätigen erneut tippen\",\n    CountRows(colErledigt) < CountRows(colKatListe), \"Rundgang abschließen (noch \" & (CountRows(colKatListe) - CountRows(colErledigt)) & \" offen)\",\n    \"Rundgang abschließen\")",
+     "nachher": "If(varAbschlussFrage, \"Wirklich? Nochmal tippen\",\n    CountRows(colErledigt) < CountRows(colKatListe), \"Einzeln abschließen (noch \" & (CountRows(colKatListe) - CountRows(colErledigt)) & \" offen)\",\n    \"Einzeln abschließen\")"
+    },
+    {
+     "key": "btnRuAbschluss.Fill",
+     "schritt": "31.4",
+     "vorher": "If(varAbschlussFrage, clrFehler, clrErfolg)",
+     "nachher": "If(varAbschlussFrage, clrFehler, clrPrimaer)"
+    }
+   ],
+   "neu": [
+    "btnRgAuslassen",
+    "conAuslassen",
+    "btnAuslassenSperre",
+    "conAuslassenKarte",
+    "lblAuslassenTitel",
+    "lblAuslassenText",
+    "txtAuslassGrund",
+    "btnAuslassenNein",
+    "btnAuslassenJa",
+    "btnRuFertig"
    ]
   }
  ],
@@ -3500,6 +3618,217 @@
     "Y": "Parent.Height - 80",
     "DisplayMode": "If((Coalesce(varPruefer.Email, \"\") = \"\" || Coalesce(varPruefer.Name, \"\") = \"\") || varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
     "OnSelect": "If(!((Coalesce(varPruefer.Email, \"\") = \"\" || Coalesce(varPruefer.Name, \"\") = \"\")), Set(varPrWahl, false))"
+   }
+  },
+  "btnRgAuslassen": {
+   "eltern": "conRgKarte",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderColor": "clrPrimaer",
+    "BorderThickness": "0",
+    "Color": "clrPrimaer",
+    "Fill": "RGBA(0, 0, 0, 0)",
+    "HoverFill": "clrPrimaerHell",
+    "PressedFill": "clrPrimaerHell",
+    "HoverColor": "clrPrimaer",
+    "PressedColor": "clrPrimaer",
+    "Font": "Font.'Segoe UI'",
+    "RadiusBottomLeft": "8",
+    "RadiusBottomRight": "8",
+    "RadiusTopLeft": "8",
+    "RadiusTopRight": "8",
+    "DisabledFill": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "Height": "26",
+    "Size": "12",
+    "Width": "176",
+    "X": "Parent.Width - 196",
+    "Y": "Parent.Height - 30",
+    "Text": "If(ThisItem.Zustand = \"ausgelassen\", \"↩ Doch machen\", \"Auslassen …\")",
+    "Visible": "(ThisItem.Zustand = \"offen\" || ThisItem.Zustand = \"inarbeit\" || ThisItem.Zustand = \"ausgelassen\") && (DateDiff(varTag, varHeute, TimeUnit.Days) >= 0 && DateDiff(varTag, varHeute, TimeUnit.Days) <= cfgNachholTage)",
+    "DisplayMode": "If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
+    "OnSelect": "If(ThisItem.Zustand = \"ausgelassen\",\n    If(!varIsLoading && Now() >= varSperreBis,\n        Set(varSperreBis, DateAdd(Now(), 2, TimeUnit.Seconds));\n        Set(varIsLoading, true);\n        Set(varPatchFehler, false);\n        Refresh(RG_Durchfuehrungen);\n        With({d: LookUp(RG_Durchfuehrungen, ID = ThisItem.Durch.ID)},\n            If(IsBlank(d.ID) || d.Status <> stAusgelassen,\n                Set(varPatchFehler, true),\n                Coalesce(d.AnzahlKategorien, 0) > 0,\n                If(IsError(Patch(RG_Durchfuehrungen, d, {Status: stInArbeit, AusgelassenGrund: \"\"})), Set(varPatchFehler, true)),\n                If(IsError(Remove(RG_Durchfuehrungen, d)), Set(varPatchFehler, true))\n            )\n        );\n        Set(varIsLoading, false);\n        If(varPatchFehler, Notify(\"Konnte nicht zurückgenommen werden. Bitte neu laden und erneut versuchen.\", NotificationType.Error));\n        Select(btnStartTagLaden)\n    ),\n    Set(varAuslassID, ThisItem.ID);\n    Set(varAuslassName, ThisItem.Title);\n    Set(varAuslassTest, Coalesce(ThisItem.Testrundgang, false));\n    Reset(txtAuslassGrund);\n    Set(varAuslassOffen, true)\n)"
+   }
+  },
+  "conAuslassen": {
+   "eltern": "scrStart",
+   "typ": "GroupContainer@1.5.0",
+   "props": {
+    "Fill": "RGBA(0, 0, 0, 0.45)",
+    "Height": "Parent.Height",
+    "Visible": "varAuslassOffen",
+    "Width": "Parent.Width"
+   }
+  },
+  "btnAuslassenSperre": {
+   "eltern": "conAuslassen",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderThickness": "0",
+    "Fill": "RGBA(0, 0, 0, 0)",
+    "Height": "Parent.Height",
+    "HoverFill": "RGBA(0, 0, 0, 0)",
+    "PressedFill": "RGBA(0, 0, 0, 0)",
+    "Text": "\"\"",
+    "Width": "Parent.Width"
+   }
+  },
+  "conAuslassenKarte": {
+   "eltern": "conAuslassen",
+   "typ": "GroupContainer@1.5.0",
+   "props": {
+    "Fill": "clrKarte",
+    "Height": "380",
+    "RadiusBottomLeft": "16",
+    "RadiusBottomRight": "16",
+    "RadiusTopLeft": "16",
+    "RadiusTopRight": "16",
+    "Width": "Parent.Width - 96",
+    "X": "48",
+    "Y": "(Parent.Height - Self.Height) / 2"
+   }
+  },
+  "lblAuslassenTitel": {
+   "eltern": "conAuslassenKarte",
+   "typ": "Label@2.5.1",
+   "props": {
+    "Font": "Font.'Segoe UI'",
+    "Color": "clrPrimaer",
+    "Size": "19",
+    "FontWeight": "FontWeight.Semibold",
+    "Height": "40",
+    "Text": "\"Rundgang auslassen\"",
+    "Width": "Parent.Width - 40",
+    "X": "20",
+    "Y": "14"
+   }
+  },
+  "lblAuslassenText": {
+   "eltern": "conAuslassenKarte",
+   "typ": "Label@2.5.1",
+   "props": {
+    "Font": "Font.'Segoe UI'",
+    "Color": "clrTextGrau",
+    "Size": "14",
+    "Height": "56",
+    "VerticalAlign": "VerticalAlign.Top",
+    "Text": "\"„\" & varAuslassName & \"“ wird heute nicht gemacht. Bitte kurz begründen – der Grund steht später im Tagesbericht.\"",
+    "Width": "Parent.Width - 40",
+    "X": "20",
+    "Y": "58"
+   }
+  },
+  "txtAuslassGrund": {
+   "eltern": "conAuslassenKarte",
+   "typ": "Classic/TextInput@2.3.2",
+   "props": {
+    "AccessibleLabel": "\"Grund\"",
+    "BorderColor": "clrRahmen",
+    "Color": "clrText",
+    "Default": "\"\"",
+    "Font": "Font.'Segoe UI'",
+    "FocusedBorderColor": "clrPrimaer",
+    "Height": "120",
+    "HintText": "\"z. B. Raum verschlossen, Anlage außer Betrieb\"",
+    "HoverBorderColor": "clrPrimaer",
+    "Mode": "TextMode.MultiLine",
+    "RadiusBottomLeft": "8",
+    "RadiusBottomRight": "8",
+    "RadiusTopLeft": "8",
+    "RadiusTopRight": "8",
+    "Size": "15",
+    "Width": "Parent.Width - 40",
+    "X": "20",
+    "Y": "120"
+   }
+  },
+  "btnAuslassenNein": {
+   "eltern": "conAuslassenKarte",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderColor": "clrPrimaer",
+    "BorderThickness": "1",
+    "Color": "clrPrimaer",
+    "Fill": "clrKarte",
+    "HoverFill": "clrPrimaerHell",
+    "PressedFill": "clrPrimaerHell",
+    "HoverColor": "clrPrimaer",
+    "PressedColor": "clrPrimaer",
+    "Font": "Font.'Segoe UI'",
+    "RadiusBottomLeft": "8",
+    "RadiusBottomRight": "8",
+    "RadiusTopLeft": "8",
+    "RadiusTopRight": "8",
+    "DisabledFill": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "Height": "56",
+    "Size": "15",
+    "Text": "\"Abbrechen\"",
+    "Width": "180",
+    "X": "20",
+    "Y": "Parent.Height - 80",
+    "OnSelect": "Set(varAuslassOffen, false)"
+   }
+  },
+  "btnAuslassenJa": {
+   "eltern": "conAuslassenKarte",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderThickness": "0",
+    "Color": "Color.White",
+    "Fill": "clrPrimaer",
+    "HoverFill": "ColorFade(clrPrimaer, -20%)",
+    "PressedFill": "ColorFade(clrPrimaer, -35%)",
+    "HoverColor": "Color.White",
+    "PressedColor": "Color.White",
+    "Font": "Font.'Segoe UI'",
+    "RadiusBottomLeft": "8",
+    "RadiusBottomRight": "8",
+    "RadiusTopLeft": "8",
+    "RadiusTopRight": "8",
+    "DisabledFill": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "Height": "56",
+    "Size": "15",
+    "Text": "\"Auslassen\"",
+    "Width": "220",
+    "X": "Parent.Width - 240",
+    "Y": "Parent.Height - 80",
+    "DisplayMode": "If(varIsLoading || Len(Trim(txtAuslassGrund.Text)) = 0, DisplayMode.Disabled, DisplayMode.Edit)",
+    "OnSelect": "If(!varIsLoading && Now() >= varSperreBis && Len(Trim(txtAuslassGrund.Text)) > 0,\n    Set(varSperreBis, DateAdd(Now(), 2, TimeUnit.Seconds));\n    Set(varIsLoading, true);\n    Set(varPatchFehler, false);\n    Refresh(RG_Durchfuehrungen);\n    With({d: LookUp(RG_Durchfuehrungen, Title = \"R\" & varAuslassID & \"-\" & varTagText), g: Left(Trim(txtAuslassGrund.Text), 255)},\n        If(IsBlank(d.ID),\n            If(IsError(Patch(RG_Durchfuehrungen, Defaults(RG_Durchfuehrungen), {Title: \"R\" & varAuslassID & \"-\" & varTagText, RundgangID: varAuslassID, RundgangName: varAuslassName, TagText: varTagText, KW: ISOWeekNum(varTag), Wochentag: Weekday(varTag, StartOfWeek.Monday), Status: stAusgelassen, AusgelassenGrund: g, AnzahlKategorien: 0, KategorieListe: \"[]\", PrueferEmail: varPruefer.Email, PrueferName: varPruefer.Name, Geraetekonto: User().Email, StartZeit: Now(), TestDatensatz: varAuslassTest})), Set(varPatchFehler, true)),\n            d.Status = stInArbeit,\n            If(IsError(Patch(RG_Durchfuehrungen, d, {Status: stAusgelassen, AusgelassenGrund: g})), Set(varPatchFehler, true)),\n            Set(varPatchFehler, true)\n        )\n    );\n    Refresh(RG_Durchfuehrungen);\n    If(LookUp(RG_Durchfuehrungen, Title = \"R\" & varAuslassID & \"-\" & varTagText).Status <> stAusgelassen, Set(varPatchFehler, true));\n    Set(varIsLoading, false);\n    If(varPatchFehler,\n        Notify(\"Konnte nicht ausgelassen werden (schon abgeschlossen oder Verbindung). Bitte neu laden und erneut versuchen.\", NotificationType.Error),\n        Set(varAuslassOffen, false);\n        Notify(varAuslassName & \" wird heute ausgelassen.\", NotificationType.Success)\n    );\n    Select(btnStartTagLaden)\n)"
+   }
+  },
+  "btnRuFertig": {
+   "eltern": "conRuFuss",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderThickness": "0",
+    "Color": "Color.White",
+    "Fill": "clrErfolg",
+    "HoverFill": "ColorFade(clrErfolg, -20%)",
+    "PressedFill": "ColorFade(clrErfolg, -35%)",
+    "HoverColor": "Color.White",
+    "PressedColor": "Color.White",
+    "Font": "Font.'Segoe UI'",
+    "RadiusBottomLeft": "8",
+    "RadiusBottomRight": "8",
+    "RadiusTopLeft": "8",
+    "RadiusTopRight": "8",
+    "DisabledFill": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "Height": "64",
+    "Size": "17",
+    "FontWeight": "FontWeight.Semibold",
+    "Width": "(Parent.Width - 60) * 0.62",
+    "X": "24",
+    "Y": "20",
+    "Text": "If(Coalesce(varDurch.Fertig, false), \"✓ Fertig · zurück zur Tagesliste\", CountRows(colErledigt) < CountRows(colKatListe), \"Rundgang fertig (noch \" & (CountRows(colKatListe) - CountRows(colErledigt)) & \" offen)\", \"Rundgang fertig ✓ · zur Tagesliste\")",
+    "DisplayMode": "If(varIsLoading || CountRows(colKatListe) = 0 || CountRows(colErledigt) < CountRows(colKatListe), DisplayMode.Disabled, DisplayMode.Edit)",
+    "OnSelect": "If(!varIsLoading && Now() >= varSperreBis && CountRows(colKatListe) > 0 && CountRows(colErledigt) >= CountRows(colKatListe),\n    Set(varSperreBis, DateAdd(Now(), 2, TimeUnit.Seconds));\n    If(Coalesce(varDurch.Fertig, false),\n        Navigate(scrStart, ScreenTransition.None),\n        Set(varIsLoading, true);\n        Set(varPatchFehler, false);\n        Refresh(RG_Durchfuehrungen);\n        With({d: LookUp(RG_Durchfuehrungen, ID = varDurchID)},\n            If(IsBlank(d.ID) || d.Status <> stInArbeit,\n                Set(varPatchFehler, true),\n                If(IsError(Patch(RG_Durchfuehrungen, d, {Fertig: true})), Set(varPatchFehler, true))\n            )\n        );\n        Refresh(RG_Durchfuehrungen);\n        Set(varDurch, LookUp(RG_Durchfuehrungen, ID = varDurchID));\n        Set(varIsLoading, false);\n        If(Coalesce(varDurch.Fertig, false),\n            Notify(\"Rundgang fertig. Weiter mit dem nächsten – unterschrieben wird am Ende des Tages.\", NotificationType.Success);\n            Navigate(scrStart, ScreenTransition.None),\n            Notify(\"Konnte nicht als fertig markiert werden. Bitte erneut versuchen.\" & If(varPatchFehler, \" (Verbindung prüfen.)\", \"\"), NotificationType.Error)\n        )\n    )\n)"
    }
   }
  }

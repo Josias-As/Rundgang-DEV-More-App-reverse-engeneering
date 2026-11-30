@@ -1628,6 +1628,173 @@
   btnPwZu.Y                        ok
   btnPwZu.DisplayMode              ok
   btnPwZu.OnSelect                 ok
+== Paket 31: 15 Properties, neue Steuerelemente: btnRgAuslassen, conAuslassen, btnAuslassenSperre, conAuslassenKarte, lblAuslassenTitel, lblAuslassenText, txtAuslassGrund, btnAuslassenNein, btnAuslassenJa, btnRuFertig
+  App.Formulas                     ok
+  App.OnStart                      ok
+  galStartRundgaenge.Items         ok
+  lblStartListeTitel.Text          ok
+  lblRgStatus.Text                 ok
+  lblRgStatus.Color                ok
+  btnRgAktion.Text                 ok
+  btnRgAktion.Fill                 ok
+  btnRgAktion.Color                ok
+  btnRgAktion.Visible              ok
+  btnRuAbschluss.X                 ok
+  btnRuAbschluss.Width             ok
+  btnRuAbschluss.Size              ok
+  btnRuAbschluss.Text              ok
+  btnRuAbschluss.Fill              ok
+  btnRgAuslassen.BorderColor       ok
+  btnRgAuslassen.BorderThickness   ok
+  btnRgAuslassen.Color             ok
+  btnRgAuslassen.Fill              ok
+  btnRgAuslassen.HoverFill         ok
+  btnRgAuslassen.PressedFill       ok
+  btnRgAuslassen.HoverColor        ok
+  btnRgAuslassen.PressedColor      ok
+  btnRgAuslassen.Font              ok
+  btnRgAuslassen.RadiusBottomLeft  ok
+  btnRgAuslassen.RadiusBottomRight ok
+  btnRgAuslassen.RadiusTopLeft     ok
+  btnRgAuslassen.RadiusTopRight    ok
+  btnRgAuslassen.DisabledFill      ok
+  btnRgAuslassen.DisabledColor     ok
+  btnRgAuslassen.DisabledBorderColor ok
+  btnRgAuslassen.Height            ok
+  btnRgAuslassen.Size              ok
+  btnRgAuslassen.Width             ok
+  btnRgAuslassen.X                 ok
+  btnRgAuslassen.Y                 ok
+  btnRgAuslassen.Text              ok
+  btnRgAuslassen.Visible           ok
+  btnRgAuslassen.DisplayMode       ok
+  btnRgAuslassen.OnSelect          ok
+  conAuslassen.Fill                ok
+  conAuslassen.Height              ok
+  conAuslassen.Visible             ok
+  conAuslassen.Width               ok
+  btnAuslassenSperre.BorderThickness ok
+  btnAuslassenSperre.Fill          ok
+  btnAuslassenSperre.Height        ok
+  btnAuslassenSperre.HoverFill     ok
+  btnAuslassenSperre.PressedFill   ok
+  btnAuslassenSperre.Text          ok
+  btnAuslassenSperre.Width         ok
+  conAuslassenKarte.Fill           ok
+  conAuslassenKarte.Height         ok
+  conAuslassenKarte.RadiusBottomLeft ok
+  conAuslassenKarte.RadiusBottomRight ok
+  conAuslassenKarte.RadiusTopLeft  ok
+  conAuslassenKarte.RadiusTopRight ok
+  conAuslassenKarte.Width          ok
+  conAuslassenKarte.X              ok
+  conAuslassenKarte.Y              ok
+  lblAuslassenTitel.Font           ok
+  lblAuslassenTitel.Color          ok
+  lblAuslassenTitel.Size           ok
+  lblAuslassenTitel.FontWeight     ok
+  lblAuslassenTitel.Height         ok
+  lblAuslassenTitel.Text           ok
+  lblAuslassenTitel.Width          ok
+  lblAuslassenTitel.X              ok
+  lblAuslassenTitel.Y              ok
+  lblAuslassenText.Font            ok
+  lblAuslassenText.Color           ok
+  lblAuslassenText.Size            ok
+  lblAuslassenText.Height          ok
+  lblAuslassenText.VerticalAlign   ok
+  lblAuslassenText.Text            ok
+  lblAuslassenText.Width           ok
+  lblAuslassenText.X               ok
+  lblAuslassenText.Y               ok
+  txtAuslassGrund.AccessibleLabel  ok
+  txtAuslassGrund.BorderColor      ok
+  txtAuslassGrund.Color            ok
+  txtAuslassGrund.Default          ok
+  txtAuslassGrund.Font             ok
+  txtAuslassGrund.FocusedBorderColor ok
+  txtAuslassGrund.Height           ok
+  txtAuslassGrund.HintText         ok
+  txtAuslassGrund.HoverBorderColor ok
+  txtAuslassGrund.Mode             ok
+  txtAuslassGrund.RadiusBottomLeft ok
+  txtAuslassGrund.RadiusBottomRight ok
+  txtAuslassGrund.RadiusTopLeft    ok
+  txtAuslassGrund.RadiusTopRight   ok
+  txtAuslassGrund.Size             ok
+  txtAuslassGrund.Width            ok
+  txtAuslassGrund.X                ok
+  txtAuslassGrund.Y                ok
+  btnAuslassenNein.BorderColor     ok
+  btnAuslassenNein.BorderThickness ok
+  btnAuslassenNein.Color           ok
+  btnAuslassenNein.Fill            ok
+  btnAuslassenNein.HoverFill       ok
+  btnAuslassenNein.PressedFill     ok
+  btnAuslassenNein.HoverColor      ok
+  btnAuslassenNein.PressedColor    ok
+  btnAuslassenNein.Font            ok
+  btnAuslassenNein.RadiusBottomLeft ok
+  btnAuslassenNein.RadiusBottomRight ok
+  btnAuslassenNein.RadiusTopLeft   ok
+  btnAuslassenNein.RadiusTopRight  ok
+  btnAuslassenNein.DisabledFill    ok
+  btnAuslassenNein.DisabledColor   ok
+  btnAuslassenNein.DisabledBorderColor ok
+  btnAuslassenNein.Height          ok
+  btnAuslassenNein.Size            ok
+  btnAuslassenNein.Text            ok
+  btnAuslassenNein.Width           ok
+  btnAuslassenNein.X               ok
+  btnAuslassenNein.Y               ok
+  btnAuslassenNein.OnSelect        ok
+  btnAuslassenJa.BorderThickness   ok
+  btnAuslassenJa.Color             ok
+  btnAuslassenJa.Fill              ok
+  btnAuslassenJa.HoverFill         ok
+  btnAuslassenJa.PressedFill       ok
+  btnAuslassenJa.HoverColor        ok
+  btnAuslassenJa.PressedColor      ok
+  btnAuslassenJa.Font              ok
+  btnAuslassenJa.RadiusBottomLeft  ok
+  btnAuslassenJa.RadiusBottomRight ok
+  btnAuslassenJa.RadiusTopLeft     ok
+  btnAuslassenJa.RadiusTopRight    ok
+  btnAuslassenJa.DisabledFill      ok
+  btnAuslassenJa.DisabledColor     ok
+  btnAuslassenJa.DisabledBorderColor ok
+  btnAuslassenJa.Height            ok
+  btnAuslassenJa.Size              ok
+  btnAuslassenJa.Text              ok
+  btnAuslassenJa.Width             ok
+  btnAuslassenJa.X                 ok
+  btnAuslassenJa.Y                 ok
+  btnAuslassenJa.DisplayMode       ok
+  btnAuslassenJa.OnSelect          ok
+  btnRuFertig.BorderThickness      ok
+  btnRuFertig.Color                ok
+  btnRuFertig.Fill                 ok
+  btnRuFertig.HoverFill            ok
+  btnRuFertig.PressedFill          ok
+  btnRuFertig.HoverColor           ok
+  btnRuFertig.PressedColor         ok
+  btnRuFertig.Font                 ok
+  btnRuFertig.RadiusBottomLeft     ok
+  btnRuFertig.RadiusBottomRight    ok
+  btnRuFertig.RadiusTopLeft        ok
+  btnRuFertig.RadiusTopRight       ok
+  btnRuFertig.DisabledFill         ok
+  btnRuFertig.DisabledColor        ok
+  btnRuFertig.DisabledBorderColor  ok
+  btnRuFertig.Height               ok
+  btnRuFertig.Size                 ok
+  btnRuFertig.FontWeight           ok
+  btnRuFertig.Width                ok
+  btnRuFertig.X                    ok
+  btnRuFertig.Y                    ok
+  btnRuFertig.Text                 ok
+  btnRuFertig.DisplayMode          ok
+  btnRuFertig.OnSelect             ok
   Paket 1: colAntworten hat in allen drei Zweigen dieselben 19 Felder
   Paket 2: colAntworten hat in allen drei Zweigen dieselben 19 Felder
   Paket 3: colAntworten hat in allen drei Zweigen dieselben 20 Felder
@@ -1654,12 +1821,21 @@
   Paket 24: colAntworten hat in allen drei Zweigen dieselben 48 Felder
   Paket 26: colAntworten hat in allen drei Zweigen dieselben 48 Felder
   Paket 28: colAntworten hat in allen drei Zweigen dieselben 48 Felder
+  Paket 31: colAntworten hat in allen drei Zweigen dieselben 48 Felder
 Aufrufe fnFehlt im Endstand: btnKaSpeichern.OnSelect, conKaKarte.BorderColor, conKaKarte.BorderThickness, lblKaFehlend.Text, lblKaFehlendAnzahl.Text
 Textbreiten (Segoe UI, Schätzung je Zeichenart, Punkt -> Pixel x 1,333):
   btnRuUOk                      309 px (+10 %) / 330 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Unterschreiben und abschließen'
   lblRuUText                   1157 px (+10 %) / 664 px, 2 Zeile(n) nötig, erlaubt 2  ok  'Mit der Unterschrift schließt Maximilian Mustermann-Schneider den Rundgang ab. Danach sind keine Änderungen mehr möglich.'
   lblStartNutzer                587 px (+10 %) / 360 px, 2 Zeile(n) nötig, erlaubt 2  ok  'Maximilian Mustermann  ·  wechseln ›  ·  TESTMODUS'
   lblPwSuchT                    389 px (+10 %) / 720 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Andere Person suchen (z. B. Vertretung)'
+  btnRuFertig                   343 px (+10 %) / 418 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Rundgang fertig (noch 12 offen)'
+  btnRuFertig                   361 px (+10 %) / 418 px, 1 Zeile(n) nötig, erlaubt 1  ok  '✓ Fertig · zurück zur Tagesliste'
+  btnRuAbschluss                320 px (+10 %) / 249 px, 2 Zeile(n) nötig, erlaubt 2  ok  'Einzeln abschließen (noch 12 offen)'
+  btnRuAbschluss                231 px (+10 %) / 249 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Wirklich? Nochmal tippen'
+  btnRgAuslassen                133 px (+10 %) / 156 px, 1 Zeile(n) nötig, erlaubt 1  ok  '↩ Doch machen'
+  lblStartListeTitel            406 px (+10 %) / 536 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Rundgänge am 30.11.2026 – 12 von 12 fertig'
+  lblRgStatus                   348 px (+10 %) / 484 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Fertig ✓ · Unterschrift am Tagesende'
+  lblRgStatus                   305 px (+10 %) / 484 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Ausgelassen: Raum verschlossen'
   lblPwHinweis                  899 px (+10 %) / 720 px, 2 Zeile(n) nötig, erlaubt 2  ok  'Bitte deinen Namen antippen. Er gilt, bis du oben rechts „wechseln“ tippst oder die App neu startest.'
   btnPwName                     462 px (+10 %) / 680 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Maximilian Mustermann-Schneider   ✓'
   lblKaCodeTitel                615 px (+10 %) / 632 px, 1 Zeile(n) nötig, erlaubt 1  ok  '🔑 Bedienteil Kältemaschine 1 (Infrastrukturraum)'

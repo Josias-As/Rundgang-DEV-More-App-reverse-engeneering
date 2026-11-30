@@ -1825,6 +1825,152 @@ def paket28(st):
     return p
 
 
+# ---------------------------------------------------------------- Paket 31 (Tagesrundgang Teil A: fertig, auslassen, Tagesfortschritt)
+TAG_OK = "(DateDiff(varTag, varHeute, TimeUnit.Days) >= 0 && DateDiff(varTag, varHeute, TimeUnit.Days) <= cfgNachholTage)"
+AUSLASS_SPEICHERN = (
+    "If(!varIsLoading && Now() >= varSperreBis && Len(Trim(txtAuslassGrund.Text)) > 0,\n"
+    "    Set(varSperreBis, DateAdd(Now(), 2, TimeUnit.Seconds));\n"
+    "    Set(varIsLoading, true);\n"
+    "    Set(varPatchFehler, false);\n"
+    "    Refresh(RG_Durchfuehrungen);\n"
+    "    With({d: LookUp(RG_Durchfuehrungen, Title = \"R\" & varAuslassID & \"-\" & varTagText), g: Left(Trim(txtAuslassGrund.Text), 255)},\n"
+    "        If(IsBlank(d.ID),\n"
+    "            If(IsError(Patch(RG_Durchfuehrungen, Defaults(RG_Durchfuehrungen), {Title: \"R\" & varAuslassID & \"-\" & varTagText, RundgangID: varAuslassID, RundgangName: varAuslassName, TagText: varTagText, KW: ISOWeekNum(varTag), Wochentag: Weekday(varTag, StartOfWeek.Monday), Status: stAusgelassen, AusgelassenGrund: g, AnzahlKategorien: 0, KategorieListe: \"[]\", PrueferEmail: varPruefer.Email, PrueferName: varPruefer.Name, Geraetekonto: User().Email, StartZeit: Now(), TestDatensatz: varAuslassTest})), Set(varPatchFehler, true)),\n"
+    "            d.Status = stInArbeit,\n"
+    "            If(IsError(Patch(RG_Durchfuehrungen, d, {Status: stAusgelassen, AusgelassenGrund: g})), Set(varPatchFehler, true)),\n"
+    "            Set(varPatchFehler, true)\n"
+    "        )\n"
+    "    );\n"
+    "    Refresh(RG_Durchfuehrungen);\n"
+    "    If(LookUp(RG_Durchfuehrungen, Title = \"R\" & varAuslassID & \"-\" & varTagText).Status <> stAusgelassen, Set(varPatchFehler, true));\n"
+    "    Set(varIsLoading, false);\n"
+    "    If(varPatchFehler,\n"
+    "        Notify(\"Konnte nicht ausgelassen werden (schon abgeschlossen oder Verbindung). Bitte neu laden und erneut versuchen.\", NotificationType.Error),\n"
+    "        Set(varAuslassOffen, false);\n"
+    "        Notify(varAuslassName & \" wird heute ausgelassen.\", NotificationType.Success)\n"
+    "    );\n"
+    "    Select(btnStartTagLaden)\n"
+    ")")
+DOCH_MACHEN = (
+    "If(!varIsLoading && Now() >= varSperreBis,\n"
+    "    Set(varSperreBis, DateAdd(Now(), 2, TimeUnit.Seconds));\n"
+    "    Set(varIsLoading, true);\n"
+    "    Set(varPatchFehler, false);\n"
+    "    Refresh(RG_Durchfuehrungen);\n"
+    "    With({d: LookUp(RG_Durchfuehrungen, ID = ThisItem.Durch.ID)},\n"
+    "        If(IsBlank(d.ID) || d.Status <> stAusgelassen,\n"
+    "            Set(varPatchFehler, true),\n"
+    "            Coalesce(d.AnzahlKategorien, 0) > 0,\n"
+    "            If(IsError(Patch(RG_Durchfuehrungen, d, {Status: stInArbeit, AusgelassenGrund: \"\"})), Set(varPatchFehler, true)),\n"
+    "            If(IsError(Remove(RG_Durchfuehrungen, d)), Set(varPatchFehler, true))\n"
+    "        )\n"
+    "    );\n"
+    "    Set(varIsLoading, false);\n"
+    "    If(varPatchFehler, Notify(\"Konnte nicht zurückgenommen werden. Bitte neu laden und erneut versuchen.\", NotificationType.Error));\n"
+    "    Select(btnStartTagLaden)\n"
+    ")")
+RU_FERTIG = (
+    "If(!varIsLoading && Now() >= varSperreBis && CountRows(colKatListe) > 0 && CountRows(colErledigt) >= CountRows(colKatListe),\n"
+    "    Set(varSperreBis, DateAdd(Now(), 2, TimeUnit.Seconds));\n"
+    "    If(Coalesce(varDurch.Fertig, false),\n"
+    "        Navigate(scrStart, ScreenTransition.None),\n"
+    "        Set(varIsLoading, true);\n"
+    "        Set(varPatchFehler, false);\n"
+    "        Refresh(RG_Durchfuehrungen);\n"
+    "        With({d: LookUp(RG_Durchfuehrungen, ID = varDurchID)},\n"
+    "            If(IsBlank(d.ID) || d.Status <> stInArbeit,\n"
+    "                Set(varPatchFehler, true),\n"
+    "                If(IsError(Patch(RG_Durchfuehrungen, d, {Fertig: true})), Set(varPatchFehler, true))\n"
+    "            )\n"
+    "        );\n"
+    "        Refresh(RG_Durchfuehrungen);\n"
+    "        Set(varDurch, LookUp(RG_Durchfuehrungen, ID = varDurchID));\n"
+    "        Set(varIsLoading, false);\n"
+    "        If(Coalesce(varDurch.Fertig, false),\n"
+    "            Notify(\"Rundgang fertig. Weiter mit dem nächsten – unterschrieben wird am Ende des Tages.\", NotificationType.Success);\n"
+    "            Navigate(scrStart, ScreenTransition.None),\n"
+    "            Notify(\"Konnte nicht als fertig markiert werden. Bitte erneut versuchen.\" & If(varPatchFehler, \" (Verbindung prüfen.)\", \"\"), NotificationType.Error)\n"
+    "        )\n"
+    "    )\n"
+    ")")
+
+
+def paket31(st):
+    p = {"nr": 31, "props": [], "neu": []}
+    st.sp.append(("RG_Durchfuehrungen", "Fertig", "Ja/Nein (Standard Nein)"))
+    st.sp.append(("RG_Durchfuehrungen", "AusgelassenGrund", "Text"))
+    aendern(st, p, "31.2", "App.Formulas", lambda t: rep(t, 'stAbgeschlossen = "Abgeschlossen";', 'stAbgeschlossen = "Abgeschlossen";\nstAusgelassen = "Ausgelassen";'))
+    aendern(st, p, "31.2", "App.OnStart", lambda t: rep(t, "Set(varPrWahl, true);\n",
+            'Set(varPrWahl, true);\nSet(varAuslassOffen, false);\nSet(varAuslassID, 0);\nSet(varAuslassName, "");\nSet(varAuslassTest, false);\n'))
+    aendern(st, p, "31.3", "galStartRundgaenge.Items", lambda t: rep(t,
+            'Zustand, If(IsBlank(Durch), "offen", Durch.Status = stAbgeschlossen, "abgeschlossen", "inarbeit")',
+            'Zustand, If(IsBlank(Durch), "offen", Durch.Status = stAbgeschlossen, "abgeschlossen", Durch.Status = stAusgelassen, "ausgelassen", Coalesce(Durch.Fertig, false), "fertig", "inarbeit")'))
+    ganz(st, p, "31.3", "lblStartListeTitel.Text",
+         'If(varTag = varHeute, "Rundgänge heute", "Rundgänge am " & Text(varTag, "dd.mm.yyyy")) & '
+         'If(IsEmpty(galStartRundgaenge.AllItems), "", " – " & CountRows(Filter(galStartRundgaenge.AllItems, Zustand = "fertig" || Zustand = "abgeschlossen" || Zustand = "ausgelassen")) & " von " & CountRows(galStartRundgaenge.AllItems) & " fertig")')
+    ganz(st, p, "31.3", "lblRgStatus.Text",
+         'Switch(ThisItem.Zustand,\n    "offen", "Noch nicht begonnen",\n'
+         '    "inarbeit", "In Arbeit · " & ThisItem.Erledigt & " von " & ThisItem.Gesamt & " Kategorien",\n'
+         '    "fertig", "Fertig ✓ · Unterschrift am Tagesende",\n'
+         '    "ausgelassen", "Ausgelassen: " & Coalesce(ThisItem.Durch.AusgelassenGrund, ""),\n'
+         '    "Abgeschlossen · " & Coalesce(ThisItem.Durch.AnzahlNIO, 0) & " n.i.O.")')
+    ganz(st, p, "31.3", "lblRgStatus.Color",
+         'Switch(ThisItem.Zustand, "abgeschlossen", clrErfolg, "fertig", clrErfolg, "ausgelassen", clrWarnung, clrTextGrau)')
+    ganz(st, p, "31.3", "btnRgAktion.Text", 'Switch(ThisItem.Zustand, "offen", "Starten", "inarbeit", "Fortsetzen", "fertig", "Ansehen / ändern", "Ansehen")')
+    ganz(st, p, "31.3", "btnRgAktion.Fill", 'If(ThisItem.Zustand = "abgeschlossen" || ThisItem.Zustand = "fertig", clrKarte, clrPrimaer)')
+    ganz(st, p, "31.3", "btnRgAktion.Color", 'If(ThisItem.Zustand = "abgeschlossen" || ThisItem.Zustand = "fertig", clrPrimaer, Color.White)')
+    standard_ersetzen(st, p, "31.3", "btnRgAktion.Visible", "true", 'ThisItem.Zustand <> "ausgelassen"')
+    neues_control(st, p, "btnRgAuslassen", "conRgKarte", "Classic/Button@2.2.0", _knopf(
+        "sekundaer", BorderThickness="0", Fill="RGBA(0, 0, 0, 0)", HoverFill="clrPrimaerHell", PressedFill="clrPrimaerHell",
+        Height="26", Size="12", Width="176", X="Parent.Width - 196", Y="Parent.Height - 30",
+        Text='If(ThisItem.Zustand = "ausgelassen", "↩ Doch machen", "Auslassen …")',
+        Visible='(ThisItem.Zustand = "offen" || ThisItem.Zustand = "inarbeit" || ThisItem.Zustand = "ausgelassen") && ' + TAG_OK,
+        DisplayMode="If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
+        OnSelect='If(ThisItem.Zustand = "ausgelassen",\n    ' + DOCH_MACHEN.replace("\n", "\n    ") + ',\n'
+                 '    Set(varAuslassID, ThisItem.ID);\n    Set(varAuslassName, ThisItem.Title);\n    Set(varAuslassTest, Coalesce(ThisItem.Testrundgang, false));\n'
+                 '    Reset(txtAuslassGrund);\n    Set(varAuslassOffen, true)\n)'))
+    # Fenster „Auslassen“
+    neues_control(st, p, "conAuslassen", "scrStart", "GroupContainer@1.5.0", {
+        "Fill": "RGBA(0, 0, 0, 0.45)", "Height": "Parent.Height", "Visible": "varAuslassOffen", "Width": "Parent.Width"})
+    neues_control(st, p, "btnAuslassenSperre", "conAuslassen", "Classic/Button@2.2.0", {
+        "BorderThickness": "0", "Fill": "RGBA(0, 0, 0, 0)", "Height": "Parent.Height", "HoverFill": "RGBA(0, 0, 0, 0)",
+        "PressedFill": "RGBA(0, 0, 0, 0)", "Text": '""', "Width": "Parent.Width"})
+    neues_control(st, p, "conAuslassenKarte", "conAuslassen", "GroupContainer@1.5.0", {
+        "Fill": "clrKarte", "Height": "380", "RadiusBottomLeft": "16", "RadiusBottomRight": "16", "RadiusTopLeft": "16", "RadiusTopRight": "16",
+        "Width": "Parent.Width - 96", "X": "48", "Y": "(Parent.Height - Self.Height) / 2"})
+    neues_control(st, p, "lblAuslassenTitel", "conAuslassenKarte", "Label@2.5.1", _label(
+        Color="clrPrimaer", FontWeight="FontWeight.Semibold", Height="40", Size="19", Text='"Rundgang auslassen"', Width="Parent.Width - 40", X="20", Y="14"))
+    neues_control(st, p, "lblAuslassenText", "conAuslassenKarte", "Label@2.5.1", _label(
+        Color="clrTextGrau", Height="56", Size="14", VerticalAlign="VerticalAlign.Top",
+        Text='"„" & varAuslassName & "“ wird heute nicht gemacht. Bitte kurz begründen – der Grund steht später im Tagesbericht."',
+        Width="Parent.Width - 40", X="20", Y="58"))
+    neues_control(st, p, "txtAuslassGrund", "conAuslassenKarte", "Classic/TextInput@2.3.2", {
+        "AccessibleLabel": '"Grund"', "BorderColor": "clrRahmen", "Color": "clrText", "Default": '""', "Font": "Font.'Segoe UI'",
+        "FocusedBorderColor": "clrPrimaer", "Height": "120", "HintText": '"z. B. Raum verschlossen, Anlage außer Betrieb"', "HoverBorderColor": "clrPrimaer",
+        "Mode": "TextMode.MultiLine", "RadiusBottomLeft": "8", "RadiusBottomRight": "8", "RadiusTopLeft": "8", "RadiusTopRight": "8",
+        "Size": "15", "Width": "Parent.Width - 40", "X": "20", "Y": "120"})
+    neues_control(st, p, "btnAuslassenNein", "conAuslassenKarte", "Classic/Button@2.2.0", _knopf(
+        "sekundaer", Height="56", Size="15", Text='"Abbrechen"', Width="180", X="20", Y="Parent.Height - 80", OnSelect="Set(varAuslassOffen, false)"))
+    neues_control(st, p, "btnAuslassenJa", "conAuslassenKarte", "Classic/Button@2.2.0", _knopf(
+        "primaer", Height="56", Size="15", Text='"Auslassen"', Width="220", X="Parent.Width - 240", Y="Parent.Height - 80",
+        DisplayMode="If(varIsLoading || Len(Trim(txtAuslassGrund.Text)) = 0, DisplayMode.Disabled, DisplayMode.Edit)", OnSelect=AUSLASS_SPEICHERN))
+    # Rundgang-Übersicht: „Rundgang fertig“ neben „Einzeln abschließen“
+    neues_control(st, p, "btnRuFertig", "conRuFuss", "Classic/Button@2.2.0", _knopf(
+        "primaer", Fill="clrErfolg", HoverFill="ColorFade(clrErfolg, -20%)", PressedFill="ColorFade(clrErfolg, -35%)",
+        Height="64", Size="17", FontWeight="FontWeight.Semibold", Width="(Parent.Width - 60) * 0.62", X="24", Y="20",
+        Text='If(Coalesce(varDurch.Fertig, false), "✓ Fertig · zurück zur Tagesliste", CountRows(colErledigt) < CountRows(colKatListe), '
+             '"Rundgang fertig (noch " & (CountRows(colKatListe) - CountRows(colErledigt)) & " offen)", "Rundgang fertig ✓ · zur Tagesliste")',
+        DisplayMode="If(varIsLoading || CountRows(colKatListe) = 0 || CountRows(colErledigt) < CountRows(colKatListe), DisplayMode.Disabled, DisplayMode.Edit)",
+        OnSelect=RU_FERTIG))
+    ganz(st, p, "31.4", "btnRuAbschluss.X", "36 + (Parent.Width - 60) * 0.62")
+    ganz(st, p, "31.4", "btnRuAbschluss.Width", "(Parent.Width - 60) * 0.38")
+    ganz(st, p, "31.4", "btnRuAbschluss.Size", "14")
+    ganz(st, p, "31.4", "btnRuAbschluss.Text",
+         'If(varAbschlussFrage, "Wirklich? Nochmal tippen",\n    CountRows(colErledigt) < CountRows(colKatListe), "Einzeln abschließen (noch " & (CountRows(colKatListe) - CountRows(colErledigt)) & " offen)",\n    "Einzeln abschließen")')
+    ganz(st, p, "31.4", "btnRuAbschluss.Fill", "If(varAbschlussFrage, clrFehler, clrPrimaer)")
+    return p
+
+
 def pruefe_p28(props):
     """Prüfer-Stellen ohne User(), Admin weiter am Konto, kein Zurücksetzen nach dem Abschluss, A20 (Name UND Email), Connector-Name (A16)."""
     pr = []
@@ -1853,7 +1999,7 @@ def pruefe_p28(props):
     return pr
 
 
-PAKETE = [paket1, paket2, paket3, paket4, paket5, paket6, paket7, paket8, paket9, paket10, paket19, paket20, paket21, paket22, paket12, paket16, paket14, paket17, paket13, paket23, paket18, paket11, paket25, paket24, paket26, paket28]
+PAKETE = [paket1, paket2, paket3, paket4, paket5, paket6, paket7, paket8, paket9, paket10, paket19, paket20, paket21, paket22, paket12, paket16, paket14, paket17, paket13, paket23, paket18, paket11, paket25, paket24, paket26, paket28, paket31]
 
 
 # ---------------------------------------------------------------- Prüfungen
@@ -1867,7 +2013,7 @@ Font FontWeight Align Parent Self ThisItem ThisRecord true false Boolean StartOf
 Ungroup Date Number DateTime As in Compact Error Warning Success Information None Edit View Disabled White Semibold
 Days Seconds Minutes Monday Fill Fit Large Thumbnail LayoutDirection LayoutOverflow Vertical Scroll DropShadow Light
 Ascending Descending SortOrder Transparent Black Normal Bold Center Right Left Data LoadingSpinner Medium Small Full
-VerticalAlign Top Bottom Char Abs Round FirstN Months ShortDate DateTimeFormat Launch Overflow Scroll""".split())
+VerticalAlign Top Bottom Char Abs Round FirstN Months ShortDate DateTimeFormat Launch Overflow Scroll TextMode MultiLine""".split())
 
 
 def addcolumns_namen(s):
@@ -2151,6 +2297,10 @@ TEXTE = [
     ("lblRuUText", "Mit der Unterschrift schließt Maximilian Mustermann-Schneider den Rundgang ab. Danach sind keine Änderungen mehr möglich.", 14, 768 - 64 - 40, 2, 0),
     ("lblStartNutzer", "Maximilian Mustermann  ·  wechseln ›  ·  TESTMODUS", 16, 768 // 2 - 24, 2, 0),
     ("lblPwSuchT", "Andere Person suchen (z. B. Vertretung)", 15, 768 - 48, 1, 0),
+    ("btnRuFertig", "Rundgang fertig (noch 12 offen)", 17, (768 - 60) * 0.62, 1, 20), ("btnRuFertig", "✓ Fertig · zurück zur Tagesliste", 17, (768 - 60) * 0.62, 1, 20),
+    ("btnRuAbschluss", "Einzeln abschließen (noch 12 offen)", 14, (768 - 60) * 0.38, 2, 20), ("btnRuAbschluss", "Wirklich? Nochmal tippen", 14, (768 - 60) * 0.38, 1, 20),
+    ("btnRgAuslassen", "↩ Doch machen", 12, 176, 1, 20), ("lblStartListeTitel", "Rundgänge am 30.11.2026 – 12 von 12 fertig", 14, 768 - 232, 1, 0),
+    ("lblRgStatus", "Fertig ✓ · Unterschrift am Tagesende", 14, 768 - 48 - 236, 1, 0), ("lblRgStatus", "Ausgelassen: Raum verschlossen", 14, 768 - 48 - 236, 1, 0),
     ("lblPwHinweis", "Bitte deinen Namen antippen. Er gilt, bis du oben rechts „wechseln“ tippst oder die App neu startest.", 14, 768 - 48, 2, 0),
     ("btnPwName", "Maximilian Mustermann-Schneider   ✓", 18, 768 - 48, 1, 40),
     ("lblKaCodeTitel", "🔑 Bedienteil Kältemaschine 1 (Infrastrukturraum)", 19, 768 - 96 - 40, 1, 0),
