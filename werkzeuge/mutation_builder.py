@@ -34,6 +34,9 @@ MUTATIONEN = [
     ("Überlappung in conEdP (Paket 27)", "btnPZahlMehr", "X", lambda f: "300", "überlappt"),
     ("Knöpfe berühren sich (Paket 27, alter Fehler)", "btnPZahlMehr", "X", lambda f: "316", "berührt"),
     ("Prüfpunkt unten abgeschnitten (Paket 27)", "btnPNio", "Y", lambda f: f.replace("+ 248", "+ 256"), "abgeschnitten"),
+    ("Connector als Office365Users (A16)", "galPfSuche", "Items", lambda f: f.replace("'Office365-Benutzer'", "Office365Users"), "A16"),
+    ("Suchfeld an varSchreibbar (A18)", "txtPfSuche", "DisplayMode", lambda f: "If(varSchreibbar, DisplayMode.Edit, DisplayMode.View)", "A18"),
+    ("Prüferliste ohne ShowColumns (A20)", "scrPruefer", "OnVisible", lambda f: f.replace("ShowColumns(RG_Pruefer, ID, Title, Email, Aktiv)", "RG_Pruefer"), "A20"),
     ("Abschnitt fehlt in der Kopie", "tmrArbeit", "OnTimerEnd", lambda f: f.replace(', Abschnitt: Coalesce(q.Abschnitt, "")', "", 1), "Abschnitt"),
 ]
 
@@ -51,7 +54,8 @@ def main():
             f, z, _, _ = builder.pruefen(app_ref)
             f3, z3 = builder.pruefe_label_auto()
             f4, z4 = builder.pruefe_rechtecke_edp()
-            f, z = f + f3 + f4, z + z3 + z4
+            f5, z5 = builder.pruefe_pruefer()
+            f, z = f + f3 + f4 + f5, z + z3 + z4 + z5
         except Exception as e:
             f, z = 1, ["Ausnahme: %s" % e]
         c.props[prop] = alt

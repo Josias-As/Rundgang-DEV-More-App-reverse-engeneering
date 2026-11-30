@@ -1,0 +1,12 @@
+If(!varIsLoading && Now() >= varSperreBis;
+    Set(varSperreBis; DateAdd(Now(); 1; TimeUnit.Seconds));;
+    Set(varPruefer; {Name: Coalesce(ThisItem.DisplayName; ThisItem.Mail); Email: Lower(ThisItem.Mail)});;
+    Refresh(RG_Pruefer);;
+    If(IsBlank(LookUp(RG_Pruefer; Email = Lower(ThisItem.Mail)).ID);
+        IfError(Patch(RG_Pruefer; Defaults(RG_Pruefer); {Title: Coalesce(ThisItem.DisplayName; ThisItem.Mail); Email: Lower(ThisItem.Mail); Aktiv: true}); Notify("In die Prüferliste konnte nicht gespeichert werden – du prüfst trotzdem unter diesem Namen."; NotificationType.Warning));;
+        Refresh(RG_Pruefer);;
+        ClearCollect(colPrueferAlle; ShowColumns(RG_Pruefer; ID; Title; Email; Aktiv))
+    );;
+    Reset(txtPwSuche);;
+    Set(varPrWahl; false)
+)

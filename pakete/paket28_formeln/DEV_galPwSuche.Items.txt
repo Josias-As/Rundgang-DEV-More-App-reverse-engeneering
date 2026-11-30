@@ -1,0 +1,1 @@
+If(varPrWahl || (Coalesce(varPruefer.Email; "") = "" || Coalesce(varPruefer.Name; "") = ""); If(Len(Trim(txtPwSuche.Text)) >= 3; Filter('Office365-Benutzer'.SearchUserV2({searchTerm: Trim(txtPwSuche.Text); top: 15; isSearchTermRequired: true}).value; !IsBlank(Mail) && AccountEnabled)))

@@ -1,0 +1,14 @@
+If(!varIsLoading && Now() >= varSperreBis;
+    Set(varSperreBis; DateAdd(Now(); 1; TimeUnit.Seconds));;
+    With({e: Lower(ThisItem.Mail); n: Coalesce(ThisItem.DisplayName; ThisItem.Mail); alt: LookUp(colPfAlle; Lower(Email) = Lower(ThisItem.Mail))};
+        Set(varPatchFehler; false);;
+        If(IsBlank(alt);
+            If(IsError(Patch(RG_Pruefer; Defaults(RG_Pruefer); {Title: n; Email: e; Aktiv: true})); Set(varPatchFehler; true));
+            !Coalesce(alt.Aktiv; false);
+            If(IsError(Patch(RG_Pruefer; LookUp(RG_Pruefer; ID = alt.ID); {Aktiv: true})); Set(varPatchFehler; true))
+        );;
+        Refresh(RG_Pruefer);;
+        ClearCollect(colPfAlle; ShowColumns(RG_Pruefer; ID; Title; Email; Aktiv));;
+        If(varPatchFehler; Notify("Nicht gespeichert. Bitte erneut versuchen."; NotificationType.Error); Notify(n & " ist in der Prüferliste."; NotificationType.Success))
+    )
+)

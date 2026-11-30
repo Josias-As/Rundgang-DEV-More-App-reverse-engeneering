@@ -1718,7 +1718,138 @@ def paket26(st):
     return p
 
 
-PAKETE = [paket1, paket2, paket3, paket4, paket5, paket6, paket7, paket8, paket9, paket10, paket19, paket20, paket21, paket22, paket12, paket16, paket14, paket17, paket13, paket23, paket18, paket11, paket25, paket24, paket26]
+# ---------------------------------------------------------------- Paket 28 (Prüferauswahl wieder einführen, Gerätekonto, nur beim Start, A16/A18/A20)
+O365 = "'Office365-Benutzer'"
+PR_LEER28 = '(Coalesce(varPruefer.Email, "") = "" || Coalesce(varPruefer.Name, "") = "")'
+PR_WAEHLEN28 = ("If(!varIsLoading && Now() >= varSperreBis,\n"
+                "    Set(varSperreBis, DateAdd(Now(), 1, TimeUnit.Seconds));\n"
+                "    Set(varPruefer, {Name: Coalesce(%s, %s), Email: Lower(%s)});\n%s"
+                "    Reset(txtPwSuche);\n"
+                "    Set(varPrWahl, false)\n)")
+PR_LADEN28 = "ClearCollect(colPrueferAlle, ShowColumns(RG_Pruefer, ID, Title, Email, Aktiv))"
+PR_NEU28 = ("    Refresh(RG_Pruefer);\n"
+            "    If(IsBlank(LookUp(RG_Pruefer, Email = Lower(ThisItem.Mail)).ID),\n"
+            "        IfError(Patch(RG_Pruefer, Defaults(RG_Pruefer), {Title: Coalesce(ThisItem.DisplayName, ThisItem.Mail), Email: Lower(ThisItem.Mail), Aktiv: true}), Notify(\"In die Prüferliste konnte nicht gespeichert werden – du prüfst trotzdem unter diesem Namen.\", NotificationType.Warning));\n"
+            "        Refresh(RG_Pruefer);\n"
+            "        " + PR_LADEN28 + "\n"
+            "    );\n")
+
+
+def paket28(st):
+    p = {"nr": 28, "props": [], "neu": []}
+    st.neue_quellen.add("RG_Pruefer")
+    st.neue_quellen.add(O365)
+    # alte Steuerelemente aus Paket 11 (in Paket 25 gelöscht) aus dem Zustand nehmen
+    weg = _nachfahren(st, "conPwWahl")
+    for n in weg:
+        st.neue_controls.pop(n)
+    for k in [k for k in st.props if k.split(".")[0] in weg]:
+        del st.props[k]
+
+    aendern(st, p, "28.2", "App.OnStart", lambda t: rep(t, "Set(varArchivStart, false);\n",
+            'Set(varArchivStart, false);\nSet(varPruefer, {Name: "", Email: ""});\nSet(varPrWahl, true);\n'))
+    aendern(st, p, "28.2", "scrStart.OnVisible", lambda t: rep(t, "    ClearCollect(colPlan, Filter(RG_Plan, Aktiv = true))\n);",
+            "    ClearCollect(colPlan, Filter(RG_Plan, Aktiv = true)),\n    " + PR_LADEN28 + "\n);"))
+    ganz(st, p, "28.2", "lblStartNutzer.Text",
+         'If(' + PR_LEER28 + ', "Kein Prüfer gewählt", varPruefer.Name & "  ·  wechseln ›") & If(cfgTestmodus, "  ·  TESTMODUS", "")')
+    ganz(st, p, "28.2", "lblStartNutzer.OnSelect", "If(!varIsLoading, Set(varPrWahl, true))")
+
+    def start(t):
+        t = rep(t, "PrueferEmail: User().Email, PrueferName: User().FullName,",
+                "PrueferEmail: varPruefer.Email, PrueferName: varPruefer.Name, Geraetekonto: User().Email,")
+        return "If(" + PR_LEER28 + ",\n    Set(varPrWahl, true),\n" + "\n".join("    " + z if z else z for z in t.split("\n")) + "\n)"
+    aendern(st, p, "28.3", "btnRgAktion.OnSelect", start)
+    aendern(st, p, "28.3", "btnKaSpeichern.OnSelect", lambda t: rep(
+        t, "PrueferEmail: User().Email, PrueferName: User().FullName,", "PrueferEmail: varPruefer.Email, PrueferName: varPruefer.Name,"))
+    aendern(st, p, "28.3", "btnKaKritOk.OnSelect", lambda t: rep(t, "KritischVon: User().FullName", "KritischVon: varPruefer.Name"))
+
+    def abschluss(t):
+        t = rep(t, "    If(!varAbschlussFrage,\n        Set(varUnterschriftDa, false);",
+                "    If(!varAbschlussFrage && " + PR_LEER28 + ",\n        Notify(\"Kein Prüfer gewählt. Bitte auf der Startseite oben rechts den Prüfer wählen.\", NotificationType.Warning),\n"
+                "        !varAbschlussFrage,\n        Set(varUnterschriftDa, false);")
+        t = rep(t, "FestgestelltVon: User().Email,", "FestgestelltVon: varPruefer.Email,")
+        t = rep(t, "UnterschriftName: User().FullName,", "UnterschriftName: varPruefer.Name,")
+        return t
+    aendern(st, p, "28.4", "btnRuAbschluss.OnSelect", abschluss)
+    aendern(st, p, "28.4", "lblRuUText.Text", lambda t: rep(t, "User().FullName", "varPruefer.Name"))
+    aendern(st, p, "28.4", "lblRuUName.Text", lambda t: rep(t, "User().FullName", "varPruefer.Name"))
+
+    # Prüferauswahl (Startseite), wie Paket 11 mit A16/A20
+    neues_control(st, p, "conPwWahl", "scrStart", "GroupContainer@1.5.0", {
+        "Fill": "clrHintergrund", "Height": "Parent.Height", "Visible": "varPrWahl || " + PR_LEER28, "Width": "Parent.Width"})
+    neues_control(st, p, "lblPwTitel", "conPwWahl", "Label@2.5.1", _label(
+        Color="clrPrimaer", FontWeight="FontWeight.Semibold", Height="48", Size="24", Text='"Wer prüft?"', Width="Parent.Width - 48", X="24", Y="32"))
+    neues_control(st, p, "lblPwHinweis", "conPwWahl", "Label@2.5.1", _label(
+        Color="clrTextGrau", Height="48", Size="14", VerticalAlign="VerticalAlign.Top",
+        Text='"Bitte deinen Namen antippen. Er gilt, bis du oben rechts „wechseln“ tippst oder die App neu startest."', Width="Parent.Width - 48", X="24", Y="84"))
+    neues_control(st, p, "galPwListe", "conPwWahl", "Gallery@2.15.0", {
+        "AccessibleLabel": '"Prüfer"', "Height": "420",
+        "Items": "Sort(Filter(colPrueferAlle, Coalesce(Aktiv, false) && Trim(Coalesce(Email, \"\")) <> \"\" && Trim(Coalesce(Title, \"\")) <> \"\"), Lower(Title))",
+        "ShowScrollbar": "true", "TemplatePadding": "0", "TemplateSize": "68", "Width": "Parent.Width", "X": "0", "Y": "140"})
+    neues_control(st, p, "btnPwName", "galPwListe", "Classic/Button@2.2.0", _knopf(
+        "sekundaer", Align="Align.Left", Height="Parent.TemplateHeight - 12", PaddingLeft="20", Size="18",
+        Text='ThisItem.Title & If(Lower(ThisItem.Email) = Lower(Coalesce(varPruefer.Email, "")), "   ✓", "")',
+        Width="Parent.TemplateWidth - 48", X="24", Y="6", OnSelect=PR_WAEHLEN28 % ("ThisItem.Title", "ThisItem.Email", "ThisItem.Email", "")))
+    neues_control(st, p, "lblPwLeer", "conPwWahl", "Label@2.5.1", _label(
+        Color="clrTextGrau", Height="48", Size="14", Text='"Noch niemand in der Prüferliste. Unten nach dem Namen suchen."',
+        Visible="IsEmpty(Filter(colPrueferAlle, Coalesce(Aktiv, false)))", Width="Parent.Width - 48", X="24", Y="150"))
+    neues_control(st, p, "lblPwSuchT", "conPwWahl", "Label@2.5.1", _label(
+        Color="clrText", FontWeight="FontWeight.Semibold", Height="28", Size="15", Text='"Andere Person suchen (z. B. Vertretung)"',
+        Width="Parent.Width - 48", X="24", Y="576"))
+    neues_control(st, p, "txtPwSuche", "conPwWahl", "Classic/TextInput@2.3.2", {
+        "AccessibleLabel": '"Name suchen"', "BorderColor": "clrRahmen", "Color": "clrText", "Default": '""', "DelayOutput": "true",
+        "DisplayMode": "If(varIsLoading, DisplayMode.View, DisplayMode.Edit)",
+        "FocusedBorderColor": "clrPrimaer", "Font": "Font.'Segoe UI'", "Height": "56", "HintText": '"Name eingeben (mind. 3 Buchstaben)"',
+        "HoverBorderColor": "clrPrimaer", "RadiusBottomLeft": "8", "RadiusBottomRight": "8", "RadiusTopLeft": "8", "RadiusTopRight": "8",
+        "Size": "16", "Width": "Parent.Width - 48", "X": "24", "Y": "608"})
+    neues_control(st, p, "galPwSuche", "conPwWahl", "Gallery@2.15.0", {
+        "AccessibleLabel": '"Suchergebnisse"', "Height": "Parent.Height - 676 - 96",
+        "Items": 'If(varPrWahl || ' + PR_LEER28 + ', If(Len(Trim(txtPwSuche.Text)) >= 3, Filter(' + O365 + '.SearchUserV2({searchTerm: Trim(txtPwSuche.Text), top: 15, isSearchTermRequired: true}).value, !IsBlank(Mail) && AccountEnabled)))',
+        "ShowScrollbar": "true", "TemplatePadding": "0", "TemplateSize": "64", "Width": "Parent.Width", "X": "0", "Y": "676"})
+    neues_control(st, p, "btnPwTreffer", "galPwSuche", "Classic/Button@2.2.0", _knopf(
+        "sekundaer", Align="Align.Left", Height="Parent.TemplateHeight - 10", PaddingLeft="20", Size="15",
+        Text='Coalesce(ThisItem.DisplayName, ThisItem.Mail) & If(Coalesce(ThisItem.Department, "") = "", "", "  ·  " & ThisItem.Department)',
+        Width="Parent.TemplateWidth - 48", X="24", Y="5", OnSelect=PR_WAEHLEN28 % ("ThisItem.DisplayName", "ThisItem.Mail", "ThisItem.Mail", PR_NEU28)))
+    neues_control(st, p, "btnPwZu", "conPwWahl", "Classic/Button@2.2.0", _knopf(
+        "sekundaer", Height="56", Size="16", Text='"Schließen"', Visible="!" + PR_LEER28, Width="200", X="Parent.Width - 224", Y="Parent.Height - 80",
+        DisplayMode="If(" + PR_LEER28 + " || varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
+        OnSelect="If(!(" + PR_LEER28 + "), Set(varPrWahl, false))"))
+
+    probleme = pruefe_p28(st.props)
+    if probleme:
+        raise Abbruch("Paket 28: " + "; ".join(probleme))
+    return p
+
+
+def pruefe_p28(props):
+    """Prüfer-Stellen ohne User(), Admin weiter am Konto, kein Zurücksetzen nach dem Abschluss, A20 (Name UND Email), Connector-Name (A16)."""
+    pr = []
+    for k in ("btnKaSpeichern.OnSelect", "btnKaKritOk.OnSelect", "btnRuAbschluss.OnSelect", "lblRuUText.Text", "lblRuUName.Text", "lblStartNutzer.Text"):
+        if "User()" in props[k]:
+            pr.append("Prüfer-Stelle nutzt noch User(): " + k)
+    if props["btnRgAktion.OnSelect"].count("User()") != 1 or "Geraetekonto: User().Email" not in props["btnRgAktion.OnSelect"]:
+        pr.append("btnRgAktion: User() nur noch für Geraetekonto erwartet")
+    if "Lower(User().Email)" not in props["App.OnStart"] or "varIstAdmin" not in props["App.OnStart"]:
+        pr.append("varIstAdmin hängt nicht mehr am Konto (User())")
+    rest = sorted(k for k, v in props.items() if "User()" in v and k not in ("btnRgAktion.OnSelect", "App.OnStart"))
+    if rest:
+        pr.append("User() an unerwarteter Stelle: " + ", ".join(rest))
+    if "Set(varPruefer" in props["btnRuAbschluss.OnSelect"]:
+        pr.append("Prüfer wird nach dem Abschluss zurückgesetzt (Antwort 3: nur beim Start)")
+    for k in ("conPwWahl.Visible", "btnPwZu.Visible", "btnPwZu.DisplayMode", "btnRgAktion.OnSelect", "btnRuAbschluss.OnSelect", "lblStartNutzer.Text", "galPwSuche.Items"):
+        if PR_LEER28 not in props[k]:
+            pr.append("A20: „gewählt“ nicht als Name UND Email: " + k)
+    if "ShowColumns(RG_Pruefer, ID, Title, Email, Aktiv)" not in props["scrStart.OnVisible"] or re.search(r"ClearCollect\(colPrueferAlle,\s*RG_Pruefer\)", "\n".join(props.values())):
+        pr.append("A20: colPrueferAlle ohne ShowColumns")
+    for k, v in props.items():
+        if re.search(r"(?<!')\bOffice365Users\b", v):
+            pr.append("A16: Office365Users statt 'Office365-Benutzer': " + k)
+    if "varSchreibbar" in props.get("txtPwSuche.DisplayMode", ""):
+        pr.append("A18: Suchfeld an varSchreibbar")
+    return pr
+
+
+PAKETE = [paket1, paket2, paket3, paket4, paket5, paket6, paket7, paket8, paket9, paket10, paket19, paket20, paket21, paket22, paket12, paket16, paket14, paket17, paket13, paket23, paket18, paket11, paket25, paket24, paket26, paket28]
 
 
 # ---------------------------------------------------------------- Prüfungen
@@ -2016,6 +2147,8 @@ TEXTE = [
     ("lblRuUText", "Mit der Unterschrift schließt Maximilian Mustermann-Schneider den Rundgang ab. Danach sind keine Änderungen mehr möglich.", 14, 768 - 64 - 40, 2, 0),
     ("lblStartNutzer", "Maximilian Mustermann  ·  wechseln ›  ·  TESTMODUS", 16, 768 // 2 - 24, 2, 0),
     ("lblPwSuchT", "Andere Person suchen (z. B. Vertretung)", 15, 768 - 48, 1, 0),
+    ("lblPwHinweis", "Bitte deinen Namen antippen. Er gilt, bis du oben rechts „wechseln“ tippst oder die App neu startest.", 14, 768 - 48, 2, 0),
+    ("btnPwName", "Maximilian Mustermann-Schneider   ✓", 18, 768 - 48, 1, 40),
     ("lblKaCodeTitel", "🔑 Bedienteil Kältemaschine 1 (Infrastrukturraum)", 19, 768 - 96 - 40, 1, 0),
     ("lblKaCodeHinweis", "Code nur für das Bedienteil. Nicht weitergeben. Bei Störung: Haustechnik anrufen (Durchwahl 123).", 14, 768 - 96 - 40, 3, 0),
     ("btnStartOffenWeiter", "Weiter ›", 14, 120, 1, 20),

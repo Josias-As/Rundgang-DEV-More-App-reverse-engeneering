@@ -1242,6 +1242,7 @@
   txtPwSuche.Color                 ok
   txtPwSuche.Default               ok
   txtPwSuche.DelayOutput           ok
+  txtPwSuche.DisplayMode           ok
   txtPwSuche.FocusedBorderColor    ok
   txtPwSuche.Font                  ok
   txtPwSuche.Height                ok
@@ -1312,6 +1313,7 @@
   btnPwZu.Width                    ok
   btnPwZu.X                        ok
   btnPwZu.Y                        ok
+  btnPwZu.DisplayMode              ok
   btnPwZu.OnSelect                 ok
   conRuUnterschrift.Fill           ok
   conRuUnterschrift.Height         ok
@@ -1463,6 +1465,169 @@
   btnRgAktion.OnSelect             ok
   btnKaSpeichern.OnSelect          ok
   App.Formulas                     ok
+== Paket 28: 10 Properties, neue Steuerelemente: conPwWahl, lblPwTitel, lblPwHinweis, galPwListe, btnPwName, lblPwLeer, lblPwSuchT, txtPwSuche, galPwSuche, btnPwTreffer, btnPwZu
+  App.OnStart                      ok
+  scrStart.OnVisible               ok
+  lblStartNutzer.Text              ok
+  lblStartNutzer.OnSelect          ok
+  btnRgAktion.OnSelect             ok
+  btnKaSpeichern.OnSelect          ok
+  btnKaKritOk.OnSelect             ok
+  btnRuAbschluss.OnSelect          ok
+  lblRuUText.Text                  ok
+  lblRuUName.Text                  ok
+  conPwWahl.Fill                   ok
+  conPwWahl.Height                 ok
+  conPwWahl.Visible                ok
+  conPwWahl.Width                  ok
+  lblPwTitel.Font                  ok
+  lblPwTitel.Color                 ok
+  lblPwTitel.Size                  ok
+  lblPwTitel.FontWeight            ok
+  lblPwTitel.Height                ok
+  lblPwTitel.Text                  ok
+  lblPwTitel.Width                 ok
+  lblPwTitel.X                     ok
+  lblPwTitel.Y                     ok
+  lblPwHinweis.Font                ok
+  lblPwHinweis.Color               ok
+  lblPwHinweis.Size                ok
+  lblPwHinweis.Height              ok
+  lblPwHinweis.VerticalAlign       ok
+  lblPwHinweis.Text                ok
+  lblPwHinweis.Width               ok
+  lblPwHinweis.X                   ok
+  lblPwHinweis.Y                   ok
+  galPwListe.AccessibleLabel       ok
+  galPwListe.Height                ok
+  galPwListe.Items                 ok
+  galPwListe.ShowScrollbar         ok
+  galPwListe.TemplatePadding       ok
+  galPwListe.TemplateSize          ok
+  galPwListe.Width                 ok
+  galPwListe.X                     ok
+  galPwListe.Y                     ok
+  btnPwName.BorderColor            ok
+  btnPwName.BorderThickness        ok
+  btnPwName.Color                  ok
+  btnPwName.Fill                   ok
+  btnPwName.HoverFill              ok
+  btnPwName.PressedFill            ok
+  btnPwName.HoverColor             ok
+  btnPwName.PressedColor           ok
+  btnPwName.Font                   ok
+  btnPwName.RadiusBottomLeft       ok
+  btnPwName.RadiusBottomRight      ok
+  btnPwName.RadiusTopLeft          ok
+  btnPwName.RadiusTopRight         ok
+  btnPwName.DisabledFill           ok
+  btnPwName.DisabledColor          ok
+  btnPwName.DisabledBorderColor    ok
+  btnPwName.Align                  ok
+  btnPwName.Height                 ok
+  btnPwName.PaddingLeft            ok
+  btnPwName.Size                   ok
+  btnPwName.Text                   ok
+  btnPwName.Width                  ok
+  btnPwName.X                      ok
+  btnPwName.Y                      ok
+  btnPwName.OnSelect               ok
+  lblPwLeer.Font                   ok
+  lblPwLeer.Color                  ok
+  lblPwLeer.Size                   ok
+  lblPwLeer.Height                 ok
+  lblPwLeer.Text                   ok
+  lblPwLeer.Visible                ok
+  lblPwLeer.Width                  ok
+  lblPwLeer.X                      ok
+  lblPwLeer.Y                      ok
+  lblPwSuchT.Font                  ok
+  lblPwSuchT.Color                 ok
+  lblPwSuchT.Size                  ok
+  lblPwSuchT.FontWeight            ok
+  lblPwSuchT.Height                ok
+  lblPwSuchT.Text                  ok
+  lblPwSuchT.Width                 ok
+  lblPwSuchT.X                     ok
+  lblPwSuchT.Y                     ok
+  txtPwSuche.AccessibleLabel       ok
+  txtPwSuche.BorderColor           ok
+  txtPwSuche.Color                 ok
+  txtPwSuche.Default               ok
+  txtPwSuche.DelayOutput           ok
+  txtPwSuche.DisplayMode           ok
+  txtPwSuche.FocusedBorderColor    ok
+  txtPwSuche.Font                  ok
+  txtPwSuche.Height                ok
+  txtPwSuche.HintText              ok
+  txtPwSuche.HoverBorderColor      ok
+  txtPwSuche.RadiusBottomLeft      ok
+  txtPwSuche.RadiusBottomRight     ok
+  txtPwSuche.RadiusTopLeft         ok
+  txtPwSuche.RadiusTopRight        ok
+  txtPwSuche.Size                  ok
+  txtPwSuche.Width                 ok
+  txtPwSuche.X                     ok
+  txtPwSuche.Y                     ok
+  galPwSuche.AccessibleLabel       ok
+  galPwSuche.Height                ok
+  galPwSuche.Items                 ok
+  galPwSuche.ShowScrollbar         ok
+  galPwSuche.TemplatePadding       ok
+  galPwSuche.TemplateSize          ok
+  galPwSuche.Width                 ok
+  galPwSuche.X                     ok
+  galPwSuche.Y                     ok
+  btnPwTreffer.BorderColor         ok
+  btnPwTreffer.BorderThickness     ok
+  btnPwTreffer.Color               ok
+  btnPwTreffer.Fill                ok
+  btnPwTreffer.HoverFill           ok
+  btnPwTreffer.PressedFill         ok
+  btnPwTreffer.HoverColor          ok
+  btnPwTreffer.PressedColor        ok
+  btnPwTreffer.Font                ok
+  btnPwTreffer.RadiusBottomLeft    ok
+  btnPwTreffer.RadiusBottomRight   ok
+  btnPwTreffer.RadiusTopLeft       ok
+  btnPwTreffer.RadiusTopRight      ok
+  btnPwTreffer.DisabledFill        ok
+  btnPwTreffer.DisabledColor       ok
+  btnPwTreffer.DisabledBorderColor ok
+  btnPwTreffer.Align               ok
+  btnPwTreffer.Height              ok
+  btnPwTreffer.PaddingLeft         ok
+  btnPwTreffer.Size                ok
+  btnPwTreffer.Text                ok
+  btnPwTreffer.Width               ok
+  btnPwTreffer.X                   ok
+  btnPwTreffer.Y                   ok
+  btnPwTreffer.OnSelect            ok
+  btnPwZu.BorderColor              ok
+  btnPwZu.BorderThickness          ok
+  btnPwZu.Color                    ok
+  btnPwZu.Fill                     ok
+  btnPwZu.HoverFill                ok
+  btnPwZu.PressedFill              ok
+  btnPwZu.HoverColor               ok
+  btnPwZu.PressedColor             ok
+  btnPwZu.Font                     ok
+  btnPwZu.RadiusBottomLeft         ok
+  btnPwZu.RadiusBottomRight        ok
+  btnPwZu.RadiusTopLeft            ok
+  btnPwZu.RadiusTopRight           ok
+  btnPwZu.DisabledFill             ok
+  btnPwZu.DisabledColor            ok
+  btnPwZu.DisabledBorderColor      ok
+  btnPwZu.Height                   ok
+  btnPwZu.Size                     ok
+  btnPwZu.Text                     ok
+  btnPwZu.Visible                  ok
+  btnPwZu.Width                    ok
+  btnPwZu.X                        ok
+  btnPwZu.Y                        ok
+  btnPwZu.DisplayMode              ok
+  btnPwZu.OnSelect                 ok
   Paket 1: colAntworten hat in allen drei Zweigen dieselben 19 Felder
   Paket 2: colAntworten hat in allen drei Zweigen dieselben 19 Felder
   Paket 3: colAntworten hat in allen drei Zweigen dieselben 20 Felder
@@ -1488,12 +1653,15 @@
   Paket 25: colAntworten hat in allen drei Zweigen dieselben 48 Felder
   Paket 24: colAntworten hat in allen drei Zweigen dieselben 48 Felder
   Paket 26: colAntworten hat in allen drei Zweigen dieselben 48 Felder
+  Paket 28: colAntworten hat in allen drei Zweigen dieselben 48 Felder
 Aufrufe fnFehlt im Endstand: btnKaSpeichern.OnSelect, conKaKarte.BorderColor, conKaKarte.BorderThickness, lblKaFehlend.Text, lblKaFehlendAnzahl.Text
 Textbreiten (Segoe UI, Schätzung je Zeichenart, Punkt -> Pixel x 1,333):
   btnRuUOk                      309 px (+10 %) / 330 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Unterschreiben und abschließen'
   lblRuUText                   1157 px (+10 %) / 664 px, 2 Zeile(n) nötig, erlaubt 2  ok  'Mit der Unterschrift schließt Maximilian Mustermann-Schneider den Rundgang ab. Danach sind keine Änderungen mehr möglich.'
   lblStartNutzer                587 px (+10 %) / 360 px, 2 Zeile(n) nötig, erlaubt 2  ok  'Maximilian Mustermann  ·  wechseln ›  ·  TESTMODUS'
   lblPwSuchT                    389 px (+10 %) / 720 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Andere Person suchen (z. B. Vertretung)'
+  lblPwHinweis                  899 px (+10 %) / 720 px, 2 Zeile(n) nötig, erlaubt 2  ok  'Bitte deinen Namen antippen. Er gilt, bis du oben rechts „wechseln“ tippst oder die App neu startest.'
+  btnPwName                     462 px (+10 %) / 680 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Maximilian Mustermann-Schneider   ✓'
   lblKaCodeTitel                615 px (+10 %) / 632 px, 1 Zeile(n) nötig, erlaubt 1  ok  '🔑 Bedienteil Kältemaschine 1 (Infrastrukturraum)'
   lblKaCodeHinweis              885 px (+10 %) / 632 px, 2 Zeile(n) nötig, erlaubt 3  ok  'Code nur für das Bedienteil. Nicht weitergeben. Bei Störung: Haustechnik anrufen (Durchwahl 123).'
   btnStartOffenWeiter            91 px (+10 %) / 100 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Weiter ›'

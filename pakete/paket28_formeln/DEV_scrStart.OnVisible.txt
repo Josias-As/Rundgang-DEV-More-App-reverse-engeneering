@@ -1,0 +1,10 @@
+Set(varIsLoading; true);;
+Set(varAusArchiv; false);;
+If(IsBlank(varHeute) || varHeute <> Today(); Set(varHeute; Today());; Set(varTag; Today()));;
+Set(varTagText; Text(varTag; "yyyy-mm-dd"));;
+Concurrent(
+    ClearCollect(colRundgaenge; Filter(RG_Rundgaenge; Aktiv = true));
+    ClearCollect(colPlan; Filter(RG_Plan; Aktiv = true));
+    ClearCollect(colPrueferAlle; ShowColumns(RG_Pruefer; ID; Title; Email; Aktiv))
+);;
+Select(btnStartTagLaden)

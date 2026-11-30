@@ -1,0 +1,1 @@
+If(Len(Trim(txtPfSuche.Text)) >= 3; Filter('Office365-Benutzer'.SearchUserV2({searchTerm: Trim(txtPfSuche.Text); top: 15; isSearchTermRequired: true}).value; !IsBlank(Mail) && AccountEnabled))

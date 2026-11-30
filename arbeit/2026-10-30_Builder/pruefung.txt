@@ -1,11 +1,15 @@
-Rundgang-Builder: 6 Bildschirme, 379 Steuerelemente, 5296 Properties, 55 Variablen, 17 Funktionen
-Patch-Felder geprüft: 327
+Rundgang-Builder: 7 Bildschirme, 395 Steuerelemente, 5515 Properties, 55 Variablen, 17 Funktionen
+Patch-Felder geprüft: 332
 YAML scrListe: 613 Properties zeichengleich zurückgelesen
 YAML scrEditor: 3274 Properties zeichengleich zurückgelesen
 YAML scrPlan: 475 Properties zeichengleich zurückgelesen
-YAML scrKontakte: 373 Properties zeichengleich zurückgelesen
+YAML scrKontakte: 396 Properties zeichengleich zurückgelesen
 YAML scrAnleitungen: 279 Properties zeichengleich zurückgelesen
 YAML scrCodes: 280 Properties zeichengleich zurückgelesen
+YAML scrPruefer: 196 Properties zeichengleich zurückgelesen
+
+Prüferauswahl (Paket 28):
+  Prüfer-Bildschirm: Connector 'Office365-Benutzer', Suchfeld, Laden, IfError geprüft
 
 Rechtecke in conEdP je Eingabetyp (Bildschirm 768 px hoch):
   IONIO     32 Steuerelemente, unterster Rand 576 von 648 px
@@ -377,5 +381,7 @@ Abfragen auf SharePoint (Delegation nachlesen):
   btnZcAktiv.OnSelect            LookUp(RG_Zugangscodes, ID = varZcID).ID),
   btnZcAktiv.OnSelect            LookUp(RG_Zugangscodes, ID = varZcID), {Aktiv: ThisItem.W = "ja"}), Set(varPatchFehler, true))
   btnZcAktiv.OnSelect            LookUp(RG_Zugangscodes, ID = varZcID))
+  btnPfAktiv.OnSelect            LookUp(RG_Pruefer, ID = ThisItem.ID), {Aktiv: !Coalesce(ThisItem.Aktiv, false)}), Set(varPatchFehler, true))
+  btnPfNeu.OnSelect              LookUp(RG_Pruefer, ID = alt.ID), {Aktiv: true})), Set(varPatchFehler, true))
 
 Fehler gesamt: 0

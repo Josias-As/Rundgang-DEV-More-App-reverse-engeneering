@@ -1,0 +1,6 @@
+If(!varIsLoading && Now() >= varSperreBis;
+    Set(varSperreBis; DateAdd(Now(); 1; TimeUnit.Seconds));;
+    Set(varPruefer; {Name: Coalesce(ThisItem.Title; ThisItem.Email); Email: Lower(ThisItem.Email)});;
+    Reset(txtPwSuche);;
+    Set(varPrWahl; false)
+)

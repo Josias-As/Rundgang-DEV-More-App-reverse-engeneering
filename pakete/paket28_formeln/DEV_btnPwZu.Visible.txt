@@ -1,0 +1,1 @@
+!(Coalesce(varPruefer.Email; "") = "" || Coalesce(varPruefer.Name; "") = "")

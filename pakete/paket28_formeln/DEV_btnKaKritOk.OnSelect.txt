@@ -1,0 +1,3 @@
+If(LookUp(colAntworten; PruefpunktID = varKritPP).Bewertung = "NIO"; Patch(colAntworten; LookUp(colAntworten; PruefpunktID = varKritPP); {KritischOk: true; KritischZeit: Text(Now(); "dd.mm.yyyy hh:mm"); KritischVon: varPruefer.Name}));;
+Set(varKritPP; 0);;
+Set(varGeaendert; true)

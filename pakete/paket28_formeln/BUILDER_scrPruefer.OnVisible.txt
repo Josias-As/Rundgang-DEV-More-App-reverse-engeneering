@@ -1,0 +1,6 @@
+Set(varIsLoading; true);;
+Set(varLadeText; "");;
+Refresh(RG_Pruefer);;
+ClearCollect(colPfAlle; ShowColumns(RG_Pruefer; ID; Title; Email; Aktiv));;
+Reset(txtPfSuche);;
+Set(varIsLoading; false)

@@ -1,0 +1,1 @@
+varPruefer.Name & "  ·  " & Text(Today(); "dd.mm.yyyy")

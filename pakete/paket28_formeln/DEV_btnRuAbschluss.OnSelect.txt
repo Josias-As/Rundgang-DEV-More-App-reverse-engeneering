@@ -1,0 +1,98 @@
+If(!varIsLoading && Now() >= varSperreBis;
+    If(!varAbschlussFrage && (Coalesce(varPruefer.Email; "") = "" || Coalesce(varPruefer.Name; "") = "");
+        Notify("Kein Prüfer gewählt. Bitte auf der Startseite oben rechts den Prüfer wählen."; NotificationType.Warning);
+        !varAbschlussFrage;
+        Set(varUnterschriftDa; false);;
+        Reset(penRuUnterschrift);;
+        Set(varUnterschriftOffen; true);;
+        Set(varSperreBis; DateAdd(Now(); 1; TimeUnit.Seconds));
+        Set(varAbschlussFrage; false);;
+        Set(varIsLoading; true);;
+        Set(varPatchFehler; false);;
+        Concurrent(Refresh(RG_Durchfuehrungen); Refresh(RG_KategorieErgebnisse));;
+        Concurrent(
+            Set(varDurch; LookUp(RG_Durchfuehrungen; ID = varDurchID));
+            ClearCollect(colErgAlle; Filter(RG_KategorieErgebnisse; DurchfuehrungID = varDurchID))
+        );;
+        If(IsError(ClearCollect(colKatListe; ForAll(Table(ParseJSON(varDurch.KategorieListe)) As j; {KategorieID: Value(j.Value.KategorieID); Position: Value(j.Value.Position); BereichName: Text(j.Value.BereichName); KategorieName: Text(j.Value.KategorieName)}))); Clear(colKatListe));;
+        If(
+            !(varDurch.Status in [stInArbeit; stAbschluss]);
+                Notify("Dieser Rundgang ist bereits abgeschlossen."; NotificationType.Information);
+            CountRows(colKatListe) = 0 || CountRows(colKatListe) <> varDurch.AnzahlKategorien;
+                Notify("Die Kategorienliste dieses Rundgangs ist unvollständig. Bitte zurück und erneut öffnen."; NotificationType.Error);
+            CountRows(Filter(colKatListe As kl; IsBlank(LookUp(colErgAlle As e; e.KategorieID = kl.KategorieID)))) > 0;
+                Notify("Es sind noch nicht alle Kategorien gespeichert."; NotificationType.Warning);
+            If(varDurch.Status = stInArbeit && IsError(Patch(RG_Durchfuehrungen; LookUp(RG_Durchfuehrungen; ID = varDurchID); {Status: stAbschluss})); Set(varPatchFehler; true));;
+            Refresh(RG_Durchfuehrungen);;
+            Set(varDurch; LookUp(RG_Durchfuehrungen; ID = varDurchID));;
+            If(varDurch.Status <> stAbschluss;
+                Notify("Der Rundgang konnte nicht in den Abschluss gesetzt werden. Bitte erneut tippen." & If(varPatchFehler; " (SharePoint hat einen Schreibfehler gemeldet – Verbindung prüfen.)"; ""); NotificationType.Error);
+                Refresh(RG_KategorieErgebnisse);;
+                ClearCollect(colErgAlle; Filter(RG_KategorieErgebnisse; DurchfuehrungID = varDurchID));;
+                If(IsError(
+                    ClearCollect(colMaengelSoll;
+                        Filter(Ungroup(
+                            ForAll(Filter(colErgAlle; AnzahlNIO > 0) As e3;
+                                {Zeilen: ForAll(Filter(Table(ParseJSON(e3.Antworten)) As a; Text(a.Value.Bewertung) = "NIO") As n;
+                                    {Title: "D" & varDurchID & "-P" & Value(n.Value.PruefpunktID);
+                                     PruefpunktID: Value(n.Value.PruefpunktID);
+                                     BereichName: e3.BereichName;
+                                     KategorieName: e3.KategorieName;
+                                     Frage: Left(If(Coalesce(Text(n.Value.Abschnitt); "") = ""; ""; Text(n.Value.Abschnitt) & " › ") & Text(n.Value.Frage); 255);
+                                     Wert: Left(Coalesce(Text(n.Value.WertText); "") & If(IsBlank(n.Value.WertZahl); ""; Text(Value(n.Value.WertZahl)) & " " & Coalesce(Text(n.Value.Einheit); "")); 255);
+                                     Kommentar: If(Coalesce(IfError(Boolean(n.Value.Kritisch); false); false); "KRITISCH – Bescheid gegeben " & Coalesce(Text(n.Value.KritischZeit); "") & ". "; "") & Coalesce(Text(n.Value.Kommentar); "");
+                             FotoUrls: Coalesce(Text(n.Value.Fotos); "")})}
+                            );
+                            Zeilen
+                        ); !IsBlank(PruefpunktID))
+                    ));
+                    Clear(colMaengelSoll)
+                );;
+                If(Sum(colErgAlle; AnzahlNIO) <> CountRows(colMaengelSoll);
+                    Notify("Die Mängel ließen sich nicht vollständig aus den Antworten ermitteln (" & CountRows(colMaengelSoll) & " von " & Sum(colErgAlle; AnzahlNIO) & "). Bitte den Rundgang melden."; NotificationType.Error);
+                    Refresh(RG_Maengel);;
+                    ClearCollect(colMaengelIst; ShowColumns(Filter(RG_Maengel; DurchfuehrungID = varDurchID); Title));;
+                    IfError(
+                        Collect(RG_Maengel;
+                            ForAll(Filter(colMaengelSoll As s; IsBlank(LookUp(colMaengelIst As i; i.Title = s.Title))) As m;
+                                {Title: m.Title; DurchfuehrungID: varDurchID; PruefpunktID: m.PruefpunktID; RundgangName: varDurch.RundgangName; BereichName: m.BereichName; KategorieName: m.KategorieName; Frage: m.Frage; Wert: m.Wert; Kommentar: m.Kommentar; FotoUrls: m.FotoUrls; FestgestelltAm: Now(); FestgestelltVon: varPruefer.Email; Status: {Value: "Offen"}; TestDatensatz: varDurch.TestDatensatz})
+                        );
+                        Set(varPatchFehler; true)
+                    );;
+                    Concurrent(Refresh(RG_Maengel); Refresh(RG_KategorieErgebnisse); Refresh(RG_Durchfuehrungen));;
+                    Concurrent(
+                        ClearCollect(colMaengelIst; ShowColumns(Filter(RG_Maengel; DurchfuehrungID = varDurchID); Title));
+                        ClearCollect(colErgJetzt; ShowColumns(Filter(RG_KategorieErgebnisse; DurchfuehrungID = varDurchID); ID; GespeichertAm))
+                    );;
+                    If(
+                        CountRows(Filter(colMaengelSoll As s2; IsBlank(LookUp(colMaengelIst As i2; i2.Title = s2.Title)))) > 0;
+                            Notify("Die Mängel konnten nicht vollständig gespeichert werden. Bitte „Rundgang abschließen“ erneut tippen." & If(varPatchFehler; " (SharePoint hat einen Schreibfehler gemeldet – Verbindung prüfen.)"; ""); NotificationType.Error);
+                        Concat(Sort(colErgJetzt; ID); ID & "@" & Text(GespeichertAm; "yyyy-mm-dd hh:mm:ss"); ";") <> Concat(Sort(colErgAlle; ID); ID & "@" & Text(GespeichertAm; "yyyy-mm-dd hh:mm:ss"); ";");
+                            Notify("Während des Abschlusses wurde eine Kategorie gespeichert. Bitte „Rundgang abschließen“ erneut tippen."; NotificationType.Warning);
+                        LookUp(RG_Durchfuehrungen; ID = varDurchID).Status <> stAbschluss;
+                    Notify("Der Abschluss wurde inzwischen zurückgesetzt. Bitte die Übersicht neu öffnen."; NotificationType.Warning);
+                        With({datei: "Unterschrift-D" & varDurchID & "-" & Text(Now(); "yyyymmdd-hhmmss") & ".png"; ordner: fnArchivOrdner(varDurch.TagText; varDurch.TestDatensatz) & "/" & varDurch.Title};
+                            Set(varUnterschriftUrl; If(IsError(aRG_Foto_hochladen.Run({contentBytes: penRuUnterschrift.Image; name: datei}; datei; ordner; varDurchID; 0; varDurch.TestDatensatz)); ""; fnSpUrl("RG_Fotos"; ordner & "/" & datei)))
+                        );;
+                        IfError(Patch(RG_Durchfuehrungen; LookUp(RG_Durchfuehrungen; ID = varDurchID); {Status: stAbgeschlossen; EndeZeit: Now(); AnzahlNIO: CountRows(colMaengelSoll); UnterschriftUrl: varUnterschriftUrl; UnterschriftName: varPruefer.Name; UnterschriftZeit: Now()}); Set(varPatchFehler; true));;
+                        If(!varPatchFehler && IsBlank(LookUp(RG_Unterschriften; DurchfuehrungID = varDurchID).ID);
+                            If(IsError(Patch(RG_Unterschriften; Defaults(RG_Unterschriften); {Title: "D" & varDurchID; DurchfuehrungID: varDurchID; Bild: varUnterschriftBild})); Set(varPatchFehler; true))
+                        );;
+                        Refresh(RG_Durchfuehrungen);;
+                        Set(varDurch; LookUp(RG_Durchfuehrungen; ID = varDurchID));;
+                        If(varDurch.Status = stAbgeschlossen;
+                            Notify("Rundgang abgeschlossen · " & CountRows(colMaengelSoll) & " Mängel erfasst. Protokoll wird archiviert …" & If(varUnterschriftUrl = ""; " (Unterschrift-Datei nicht hochgeladen, steht aber im Protokoll.)"; ""); NotificationType.Success);;
+                                Set(varUnterschriftOffen; false);;
+                                Set(varArchivStart; false);;
+                                Navigate(scrProtokoll; ScreenTransition.None);
+                            Notify("Der Abschluss wurde nicht bestätigt. Bitte erneut versuchen." & If(varPatchFehler; " (SharePoint hat einen Schreibfehler gemeldet – Verbindung prüfen.)"; ""); NotificationType.Error)
+                        )
+                    )
+                )
+            )
+        );;
+        Set(varUnterschriftOffen; false);;
+        Set(varSperreBis; DateAdd(Now(); 2; TimeUnit.Seconds));;
+        Set(varIsLoading; false)
+    )
+)

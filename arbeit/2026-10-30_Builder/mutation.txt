@@ -14,5 +14,8 @@ Label zu schmal (Innenabstand, 02.11.)   gefunden
 Überlappung in conEdP (Paket 27)         gefunden
 Knöpfe berühren sich (Paket 27, alter Fehler) gefunden
 Prüfpunkt unten abgeschnitten (Paket 27) gefunden
+Connector als Office365Users (A16)       gefunden
+Suchfeld an varSchreibbar (A18)          gefunden
+Prüferliste ohne ShowColumns (A20)       gefunden
 Abschnitt fehlt in der Kopie             gefunden
-Ergebnis: 16/16
+Ergebnis: 19/19
