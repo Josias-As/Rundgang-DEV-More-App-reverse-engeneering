@@ -19,9 +19,9 @@ def main():
         "**Voraussetzung: Paket 28 im Builder** (Datenquelle `RG_Pruefer`, für die Namen „festgestellt von“).",
         "1. SharePoint-Liste **`RG_Maengel`** → drei neue Spalten: **`ErledigtVon`** (Eine Textzeile), **`ErledigtVonEmail`** (Eine Textzeile), **`ErledigtKommentar`** (Mehrere Textzeilen, nur Text).",
         "2. Builder: Daten → Daten hinzufügen → SharePoint → IMS+ → **`RG_Maengel`**. Steht sie schon drin: ⋯ → **Aktualisieren**.",
-        "3. **Vorab-Test V1:** In SharePoint `RG_Maengel` → Listeneinstellungen → Spalte `Status`: Die Auswahlwerte müssen genau **`Offen`**, **`InArbeit`**, **`Erledigt`** heißen. Heißt einer anders (z. B. „In Arbeit“ mit Leerzeichen), in B2 `App.Formulas` nur die Zeile `mgInArbeit = \"InArbeit\";` anpassen.",
+        "3. **Vorab-Test V1:** In SharePoint `RG_Maengel` → Listeneinstellungen → Spalte `Status`: Die Auswahlwerte müssen genau **`Offen`**, **`InArbeit`**, **`Erledigt`** heißen, **Standardwert `Offen`** (sonst zählen Mängel ohne Status in der Liste als offen, auf dem Knopf aber nicht). Heißt einer anders (z. B. „In Arbeit“ mit Leerzeichen), in B2 `App.Formulas` nur die Zeile `mgInArbeit = \"InArbeit\";` anpassen.",
         "4. **Vorab-Test V2:** Einstellungen → Allgemein → **Datenzeilenlimit** nachsehen (Standard 500). Mehr als so viele Mängel lädt ein Zeitraum nicht; die App zeigt dann oben rechts einen roten Hinweis.",
-        "**Reihenfolge:** zuerst B1.2 **`scrMaengel`** (Bildschirm), dann B1.1 `btnLiMaengel` (springt auf den Bildschirm, sonst rot), dann B2. Bis B2.1/B2.2 (`App.Formulas`, `App.OnStart`) eingesetzt sind, sind `mgOffen` & Co. rot."],
+        "**Reihenfolge (wichtig):** 1. B2 `App.Formulas` und `App.OnStart` (danach App.OnStart einmal ausführen: ⋯ → „OnStart ausführen“). 2. B1.2 **`scrMaengel`** (Bildschirm). 3. B2 `scrListe.OnVisible`. 4. B1.1 `btnLiMaengel`. So bleibt nichts rot."],
         hinweise={"btnLiMaengel": ["Liegt im blauen Kopf der Übersicht links neben dem Namen. Die Zahl zählt nicht erledigte Mängel ohne Testläufe.", ""]})
     z = ["# Paket 29 – Mängel im Builder abarbeiten", "",
          "Stand 30.11.2026. Erzeugt mit `werkzeuge/builder.py` (`scr_maengel`, Prüfung `pruefe_maengel`) und `werkzeuge/doc_paket29.py`. "
@@ -36,7 +36,8 @@ def main():
          "- **Reiter „PDF-Berichte“:** abgeschlossene Läufe im Zeitraum mit Datum, Rundgang, Prüfer, Zahl der Mängel (davon offen) und „PDF öffnen ›“. Filter: alle / mit Mängeln / mit offenen Mängeln.",
          "- **Später (eigene kleine Pakete, ohne neue Spalten):** „Wiederkehrend (3× in 90 Tagen)“ und „vermutlich behoben“.",
          "- Jede Schreibstelle liest den Mangel frisch (`Refresh` + `LookUp`), sperrt Doppelklick und liest nach (Generator-Prüfung `pruefe_maengel`, 4 Schreibstellen). "
-         "Umfang: 1 Bildschirm + 1 Knopf, %d Properties. Generator 0 Fehler, Mutation 22/22. **Nicht in Studio getestet.**" % len(keys_b), ""] + zb + [
+         "Umfang: 1 Bildschirm + 1 Knopf, %d Properties. Generator 0 Fehler, Mutation 22/22. Unabhängig geprüft (`arbeit/2026-11-30_Paket29_Maengel/pruefung_unabhaengig.md`, Befunde 1–9 eingearbeitet) → **zum Einfügen freigegeben. Nicht in Studio getestet.**" % len(keys_b),
+         "- **Zeitraum** bezieht sich auf das Datum, an dem der Mangel **festgestellt** wurde (steht oben rechts dabei). Hängt das Laden, führt „Zur Übersicht“ im Ladefenster zurück.", ""] + zb + [
          "## Test", "", "| # | Schritt | erwartet |", "|---|---|---|",
          "| T1 | Übersicht öffnen | Knopf „⚠ Mängel (n offen) ›“, n = nicht erledigte Mängel ohne Testläufe |",
          "| T2 | Knopf antippen | Reiter „Mängel“, Ansicht „Nicht erledigt“, Zeitraum „Alles“; Kacheln zeigen Zahlen |",
@@ -46,14 +47,17 @@ def main():
          "| T6 | Status „In Arbeit“ | Punkt orange; Frist = heute + 7 (wenn leer); in SharePoint `Status` = InArbeit |",
          "| T7 | Maßnahme, Verantwortlich, Frist ändern → Speichern | „Gespeichert.“; nach „↻ Neu laden“ noch da |",
          "| T8 | „✓ Erledigt“ einmal tippen | Text „Wirklich?“, nichts gespeichert |",
-         "| T9 | nach 1 s noch einmal tippen | Mangel verschwindet aus „Nicht erledigt“; unter „Erledigt“ mit „erledigt <heute> von <dein Name>“; in SharePoint `ErledigtVon`/`ErledigtVonEmail`/`ErledigtAm` gefüllt |",
-         "| T10 | „✓ Erledigt“ doppelt schnell tippen | nichts passiert beim zweiten Tipp (1-s-Sperre) |",
+         "| T9 | nach 1 s noch einmal tippen | Mangel verschwindet aus „Nicht erledigt“; unter „Erledigt“ mit „erledigt <heute> von <dein Name>“; in SharePoint `ErledigtVon`/`ErledigtVonEmail` gefüllt und `ErledigtAm` = **heutiges Datum** (nicht gestern) |",
+         "| T10 | „✓ Erledigt“ an einem anderen Mangel doppelt schnell tippen | erster Tipp zeigt „Wirklich?“, der zweite (zu schnell) tut nichts; SharePoint-Versionsverlauf des Mangels: keine neue Version |",
          "| T11 | drei Kästchen ankreuzen → „Ausgewählte erledigen“ → nach 1 s „Wirklich 3 erledigen?“ | alle drei erledigt, Auswahl leer |",
          "| T12 | Erledigten Mangel → Status „Offen“ | `ErledigtAm/Von/VonEmail` leer, wieder in „Nicht erledigt“ |",
-         "| T13 | Ansicht „Von mir erledigt“, Kachel „überfällig“ antippen | passende Listen |",
+         "| T13 | Ansicht „Von mir erledigt“ | nur die in T9/T11 erledigten Mängel; Kachel „überfällig“ antippen → Ansicht springt auf „Überfällig“, nur Mängel mit Frist vor heute |",
+         "| T13b | Kommentar zur Erledigung tippen, dann Status „Erledigt“ | Kommentar bleibt im Feld stehen; „Speichern“ speichert ihn |",
+         "| T13c | 2 Mängel ankreuzen, dann Ansicht oder Zeitraum wechseln | Auswahl ist leer (nichts Unsichtbares wird mit erledigt) |",
+         "| T13d | Mangel mit 4 oder mehr Fotos | alle Fotos als Knöpfe sichtbar (2 Zeilen, darüber scrollen) |",
          "| T14 | Reiter „PDF-Berichte“ → „PDF öffnen ›“ | Protokoll öffnet im Browser; Läufe ohne Archiv zeigen „noch nicht archiviert“ (gesperrt) |",
          "| T15 | „Testläufe“ an/aus | Testläufe erscheinen/verschwinden in beiden Reitern und in den Zahlen |", "",
-         "## Rückweg", "", "1. B2-Vorher-Fassungen aus dem Anhang einsetzen. 2. `btnLiMaengel`, dann `scrMaengel` löschen. Die neuen SharePoint-Spalten dürfen bleiben.", "",
+         "## Rückweg", "", "1. `btnLiMaengel`, dann `scrMaengel` löschen. 2. B2-Vorher-Fassungen aus dem Anhang einsetzen. Die neuen SharePoint-Spalten dürfen bleiben.", "",
          "## Anhang – Vorher-Fassungen", ""] + anh_b
     open(os.path.join(doc_app89.AUS, "builder", "PAKET_29_MAENGEL.md"), "w", encoding="utf-8").write("\n".join(z) + "\n")
     print("geschrieben: pakete/builder/PAKET_29_MAENGEL.md (%d Properties, neu %s)" % (len(keys_b), neu_b))

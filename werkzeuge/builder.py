@@ -2064,7 +2064,7 @@ MG_SUCHE = ("(Len(Trim(txtMgSuche.Text)) = 0 || Lower(Trim(txtMgSuche.Text)) in 
             "Coalesce(KategorieName, \"\") & \" \" & Coalesce(Kommentar, \"\") & \" \" & Coalesce(Massnahme, \"\") & \" \" & Coalesce(Verantwortlich, \"\")))")
 MG_ITEMS = ("Sort(Filter(" + MG_BASIS + ", " + MG_SUCHE + " && Switch(varMgAnsicht, \"offen\", Status.Value <> mgErledigt, \"inarbeit\", Status.Value = mgInArbeit, "
             "\"ueber\", " + MG_UEBER + ", \"erledigt\", " + MG_ERL + ", \"mir\", " + MG_ERL + " && Lower(Coalesce(ErledigtVonEmail, \"\")) = Lower(User().Email), true)), "
-            "If(" + MG_UEBER + ", 0, Status.Value <> mgErledigt, 1, 2) * 10000000000000 + If(" + MG_ERL + ", -Value(Coalesce(ErledigtAm, Today())), Value(FestgestelltAm)))")
+            "If(" + MG_UEBER + ", 0, Status.Value <> mgErledigt, 1, 2) * 10000000000000 + If(" + MG_ERL + ", -If(IsBlank(ErledigtAm), Value(FestgestelltAm), Value(ErledigtAm)), Value(FestgestelltAm)))")
 MG_LADEN = ("Set(varIsLoading, true);\nSet(varLadeText, \"Mängel werden geladen …\");\n"
             "Concurrent(Refresh(RG_Maengel), Refresh(RG_Durchfuehrungen), Refresh(RG_Pruefer));\n"
             "Concurrent(\n"
@@ -2154,7 +2154,7 @@ ANSICHT_L = ('Table({W: "offen", N: "Nicht erledigt"}, {W: "inarbeit", N: "Nur i
 ANSICHT_P = 'Table({W: "alle", N: "Alle Berichte"}, {W: "mit", N: "Mit Mängeln"}, {W: "offen", N: "Mit offenen Mängeln"})'
 ZEITRAUM = ('Table({W: "heute", N: "Heute"}, {W: "7", N: "Letzte 7 Tage"}, {W: "30", N: "Letzte 30 Tage"}, {W: "jahr", N: "Dieses Jahr"}, '
             '{W: "alles", N: "Alles"}, {W: "eigen", N: "Eigener Zeitraum"})')
-RG_ITEMS = 'Ungroup(Table({T: Table({N: "Alle Rundgänge"})}, {T: ForAll(Sort(Filter(colRg, fnStatus(Status, Aktiv) <> "Vorlage"), Lower(Title)) As r, {N: r.Title})}), T)'
+RG_ITEMS = 'Filter(Ungroup(Table({T: Table({N: "Alle Rundgänge"})}, {T: ForAll(Sort(Filter(colRg, fnStatus(Status, Aktiv) <> "Vorlage"), Lower(Title)) As r, {N: r.Title})}), T), !IsBlank(N))'
 DM_FREI = "If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)"
 DM_TXT = "If(varIsLoading, DisplayMode.View, DisplayMode.Edit)"
 TAB = lambda w: 'varMgTab = "%s"' % w  # noqa: E731
@@ -2179,7 +2179,7 @@ def kachel(i, zahl, text, onselect, farbe):
 
 
 def setze_ansicht(w):
-    return 'Set(varMgAnsicht, "%s");\nReset(ddMgAnsicht)' % w
+    return 'Set(varMgAnsicht, "%s");\nReset(ddMgAnsicht);\nClear(colMgWahl)' % w
 
 
 mg_zeile = [
@@ -2198,7 +2198,7 @@ mg_zeile = [
     lbl("lblMgInfo", '"festgestellt " & Text(ThisItem.FestgestelltAm, "dd.mm.yyyy") & '
         'If(ThisItem.Status.Value = mgInArbeit, "  ·  in Arbeit", "") & '
         'If(ThisItem.Status.Value <> mgErledigt && !IsBlank(ThisItem.Frist), "  ·  Frist " & Text(ThisItem.Frist, "dd.mm.yyyy") & If(ThisItem.Frist < Today(), " (überfällig)", ""), "") & '
-        'If(ThisItem.Status.Value = mgErledigt, "  ·  erledigt " & Text(ThisItem.ErledigtAm, "dd.mm.yyyy") & " von " & Coalesce(ThisItem.ErledigtVon, ""), "") & '
+        'If(ThisItem.Status.Value = mgErledigt, "  ·  erledigt" & If(IsBlank(ThisItem.ErledigtAm), "", " " & Text(ThisItem.ErledigtAm, "dd.mm.yyyy")) & If(Coalesce(ThisItem.ErledigtVon, "") = "", "", " von " & ThisItem.ErledigtVon), "") & '
         'If(fnLinkAnzahlMg(ThisItem.FotoUrls) > 0, "  ·  📷 " & fnLinkAnzahlMg(ThisItem.FotoUrls), "")',
         "70", "50", "Parent.TemplateWidth - 200", "20", size=12, Wrap="false",
         Color='If(ThisItem.Status.Value <> mgErledigt && !IsBlank(ThisItem.Frist) && ThisItem.Frist < Today(), clrFehler, clrTextGrau)'),
@@ -2218,40 +2218,40 @@ mg_detail = con("conMgDetail", {"X": "748", "Y": "248", "Width": "Parent.Width -
     lbl("lblMgDOrt", 'Coalesce(%(c)s.RundgangName, "") & "  ›  " & Coalesce(%(c)s.BereichName, "") & "  ›  " & Coalesce(%(c)s.KategorieName, "")' % {"c": MG_CUR},
         "16", "56", "Parent.Width - 32", "20", size=12, color="clrTextGrau", Wrap="false"),
     lbl("lblMgDVerlauf", '"Festgestellt " & Text(%(c)s.FestgestelltAm, "dd.mm.yyyy hh:mm") & " von " & %(n1)s & '
-        'If(%(c)s.Status.Value = mgErledigt, "  ·  erledigt " & Text(%(c)s.ErledigtAm, "dd.mm.yyyy") & " von " & Coalesce(%(c)s.ErledigtVon, ""), "")'
+        'If(%(c)s.Status.Value = mgErledigt, "  ·  erledigt" & If(IsBlank(%(c)s.ErledigtAm), "", " " & Text(%(c)s.ErledigtAm, "dd.mm.yyyy")) & If(Coalesce(%(c)s.ErledigtVon, "") = "", "", " von " & %(c)s.ErledigtVon), "")'
         % {"c": MG_CUR, "n1": MG_NAME % (MG_CUR + ".FestgestelltVon", MG_CUR + ".FestgestelltVon")},
         "16", "78", "Parent.Width - 32", "20", size=12, Wrap="false"),
     lbl("lblMgDWert", 'If(Trim(Coalesce(%(c)s.Wert, "")) = "", "", "Wert: " & %(c)s.Wert & Char(10)) & "Kommentar: " & Coalesce(%(c)s.Kommentar, "–")' % {"c": MG_CUR},
         "16", "100", "Parent.Width - 32", "44", size=13, VerticalAlign="VerticalAlign.Top", Overflow="Overflow.Scroll"),
-    gal("galMgFotos", 'Filter(Split(Coalesce(%s.FotoUrls, ""), " | "), Trim(Value) <> "")' % MG_CUR, "16", "148", "Parent.Width - 236", "36", 36, [
+    gal("galMgFotos", 'Filter(Split(Coalesce(%s.FotoUrls, ""), " | "), Trim(Value) <> "")' % MG_CUR, "16", "148", "Parent.Width - 236", "72", 36, [
         btn("btnMgFoto", '"📷 öffnen"', "0", "0", "Parent.TemplateWidth - 6", "32", "Launch(Trim(ThisItem.Value))", art="sekundaer", size=12,
             PaddingLeft="2", PaddingRight="2"),
     ], '"Fotos"', wrap=3),
     btn("btnMgDPdf", '"Protokoll (PDF) ›"', "Parent.Width - 212", "148", "196", "32",
         "With({d: LookUp(RG_Durchfuehrungen, ID = %s.DurchfuehrungID)},\n    If(IsBlank(d.ProtokollUrl), Notify(\"Zu diesem Rundgang gibt es noch kein archiviertes Protokoll.\", NotificationType.Warning), Launch(d.ProtokollUrl))\n)" % MG_CUR,
         art="sekundaer", size=12),
-    lbl("lblMgDStatusT", '"Status"', "16", "190", "300", "20", size=12, color="clrTextGrau"),
+    lbl("lblMgDStatusT", '"Status"', "16", "226", "300", "20", size=12, color="clrTextGrau"),
     optionen("galMgDStatus", 'Table({W: mgOffen, N: "Offen"}, {W: mgInArbeit, N: "In Arbeit"}, {W: mgErledigt, N: "Erledigt"})', MG_CUR + ".Status.Value",
              "If(" + FREI + " && ThisItem.W <> " + MG_CUR + ".Status.Value,\n    " + LOCK + ";\n    "
-             + mg_patch_status("varMgID", "ThisItem.W").replace("\n", "\n    ") + ";\n    " + MG_RESET.replace("\n", "\n    ") + "\n)",
-             "16", "210", "420", 3, '"Status"', h=40, size=13, aktiv=DM_FREI),
-    lbl("lblMgDMassT", '"Maßnahme"', "16", "256", "300", "20", size=12, color="clrTextGrau"),
-    txt("txtMgDMassnahme", 'Coalesce(%s.Massnahme, "")' % MG_CUR, "false", "16", "276", "Parent.Width - 32", "52", '"Was wird getan?"', '"Maßnahme"',
+             + mg_patch_status("varMgID", "ThisItem.W").replace("\n", "\n    ") + ";\n    Reset(dpMgDFrist)\n)",
+             "16", "246", "420", 3, '"Status"', h=40, size=13, aktiv=DM_FREI),
+    lbl("lblMgDMassT", '"Maßnahme"', "16", "292", "300", "20", size=12, color="clrTextGrau"),
+    txt("txtMgDMassnahme", 'Coalesce(%s.Massnahme, "")' % MG_CUR, "false", "16", "312", "Parent.Width - 32", "44", '"Was wird getan?"', '"Maßnahme"',
         multi=True, DisplayMode=DM_TXT, Size="13"),
-    lbl("lblMgDVerT", '"Verantwortlich"', "16", "334", "(Parent.Width - 48) / 2", "20", size=12, color="clrTextGrau"),
-    txt("txtMgDVerantw", 'Coalesce(%s.Verantwortlich, "")' % MG_CUR, "false", "16", "354", "(Parent.Width - 48) / 2", "40", '"z. B. Haustechnik"', '"Verantwortlich"',
+    lbl("lblMgDVerT", '"Verantwortlich"', "16", "362", "(Parent.Width - 48) / 2", "20", size=12, color="clrTextGrau"),
+    txt("txtMgDVerantw", 'Coalesce(%s.Verantwortlich, "")' % MG_CUR, "false", "16", "382", "(Parent.Width - 48) / 2", "40", '"z. B. Haustechnik"', '"Verantwortlich"',
         DisplayMode=DM_TXT, Size="13"),
-    lbl("lblMgDFristT", '"Frist"', "(Parent.Width - 48) / 2 + 32", "334", "200", "20", size=12, color="clrTextGrau"),
-    dp("dpMgDFrist", MG_CUR + ".Frist", "false", "(Parent.Width - 48) / 2 + 32", "354", "(Parent.Width - 48) / 2", "40", '"Frist"'),
-    lbl("lblMgDErlT", '"Kommentar zur Erledigung (optional)"', "16", "400", "400", "20", size=12, color="clrTextGrau"),
-    txt("txtMgDErlKom", 'Coalesce(%s.ErledigtKommentar, "")' % MG_CUR, "false", "16", "420", "Parent.Width - 196", "48", '"z. B. Filter getauscht"', '"Kommentar zur Erledigung"',
+    lbl("lblMgDFristT", '"Frist"', "(Parent.Width - 48) / 2 + 32", "362", "200", "20", size=12, color="clrTextGrau"),
+    dp("dpMgDFrist", MG_CUR + ".Frist", "false", "(Parent.Width - 48) / 2 + 32", "382", "(Parent.Width - 48) / 2", "40", '"Frist"'),
+    lbl("lblMgDErlT", '"Kommentar zur Erledigung (optional)"', "16", "428", "400", "20", size=12, color="clrTextGrau"),
+    txt("txtMgDErlKom", 'Coalesce(%s.ErledigtKommentar, "")' % MG_CUR, "false", "16", "448", "Parent.Width - 196", "44", '"z. B. Filter getauscht"', '"Kommentar zur Erledigung"',
         multi=True, DisplayMode=DM_TXT, Size="13"),
-    btn("btnMgDSpeichern", '"Speichern"', "Parent.Width - 168", "420", "152", "48", MG_SPEICHERN, size=14),
+    btn("btnMgDSpeichern", '"Speichern"', "Parent.Width - 168", "448", "152", "44", MG_SPEICHERN, size=14),
 ])
 
 scr_maengel = C("scrMaengel", "Screen", {
     "Fill": "clrHintergrund",
-    "OnVisible": "Set(varFrage, \"\");\nReset(ddMgAnsicht);\nReset(ddMgPdfAnsicht);\nReset(ddMgZeitraum);\nReset(ddMgRg);\n" + MG_LADEN,
+    "OnVisible": "Set(varFrage, \"\");\nIf(varMgZeitraum <> \"eigen\", Set(varMgBis, DateAdd(Today(), 1, TimeUnit.Days)));\nReset(ddMgAnsicht);\nReset(ddMgPdfAnsicht);\nReset(ddMgZeitraum);\nReset(ddMgRg);\n" + MG_LADEN,
 }, [
     con("conMgKopf", {"Fill": "clrPrimaer", "Width": "Parent.Width", "Height": "64"}, [
         btn("btnMgZurueck", '"← Übersicht"', "16", "12", "140", "40", "If(!varIsLoading, Navigate(scrListe, ScreenTransition.None))", art="kopf"),
@@ -2259,10 +2259,10 @@ scr_maengel = C("scrMaengel", "Screen", {
         btn("btnMgNeuLaden", '"↻ Neu laden"', "Parent.Width - 176", "12", "160", "40", "If(!varIsLoading,\n    " + MG_LADEN.replace("\n", "\n    ") + "\n)", art="kopf"),
     ]),
     optionen("galMgTab", 'Table({W: "liste", N: "Mängel"}, {W: "pdf", N: "PDF-Berichte"})', "varMgTab",
-             'Set(varMgTab, ThisItem.W);\nSet(varFrage, "")', "24", "72", "360", 2, '"Ansicht"', h=40, size=14, aktiv=DM_FREI),
-    lbl("lblMgStand", '"im Zeitraum: " & CountRows(colMg) & " Mängel, " & CountRows(colMgDurch) & " Rundgänge" & If(CountRows(colMg) >= 500, "  ·  Es werden höchstens 500 geladen – Zeitraum verkleinern.", "")',
-        "560", "72", "Parent.Width - 584", "40", size=12, Align="Align.Right", Color="If(CountRows(colMg) >= 500, clrFehler, clrTextGrau)"),
-    dd("ddMgAnsicht", ANSICHT_L, "N", 'LookUp(' + ANSICHT_L + ', W = varMgAnsicht).N', 'Set(varMgAnsicht, Self.Selected.W);\nSet(varFrage, "")',
+             'Set(varMgTab, ThisItem.W);\nSet(varFrage, "");\nClear(colMgWahl)', "24", "72", "360", 2, '"Ansicht"', h=40, size=14, aktiv=DM_FREI),
+    lbl("lblMgStand", '"festgestellt im Zeitraum: " & CountRows(colMg) & " Mängel, " & CountRows(colMgDurch) & " Rundgänge" & If(CountRows(colMg) >= 500 || CountRows(colMgDurch) >= 500, "  ·  Es werden höchstens 500 geladen – Zeitraum verkleinern.", "")',
+        "560", "72", "Parent.Width - 584", "40", size=12, Align="Align.Right", Color="If(CountRows(colMg) >= 500 || CountRows(colMgDurch) >= 500, clrFehler, clrTextGrau)"),
+    dd("ddMgAnsicht", ANSICHT_L, "N", 'LookUp(' + ANSICHT_L + ', W = varMgAnsicht).N', 'Set(varMgAnsicht, Self.Selected.W);\nSet(varFrage, "");\nClear(colMgWahl)',
        "24", "120", "210", "40", '"Ansicht"', Visible=TAB("liste"), DisplayMode=DM_FREI, Size="13"),
     dd("ddMgPdfAnsicht", ANSICHT_P, "N", 'LookUp(' + ANSICHT_P + ', W = varMgPdfAnsicht).N', 'Set(varMgPdfAnsicht, Self.Selected.W)',
        "24", "120", "210", "40", '"Ansicht der Berichte"', Visible=TAB("pdf"), DisplayMode=DM_FREI, Size="13"),
@@ -2272,14 +2272,14 @@ scr_maengel = C("scrMaengel", "Screen", {
        Visible='varMgZeitraum = "eigen"'),
     dp("dpMgBis", "If(varMgZeitraum = \"eigen\", DateAdd(varMgBis, -1, TimeUnit.Days), Today())", MG_EIGEN, "620", "120", "140", "40", '"Bis"',
        Visible='varMgZeitraum = "eigen"'),
-    dd("ddMgRg", RG_ITEMS, "N", 'If(varMgRg = "", "Alle Rundgänge", varMgRg)', 'Set(varMgRg, If(Self.Selected.N = "Alle Rundgänge", "", Self.Selected.N))',
+    dd("ddMgRg", RG_ITEMS, "N", 'If(varMgRg = "", "Alle Rundgänge", varMgRg)', 'Set(varMgRg, If(Self.Selected.N = "Alle Rundgänge", "", Self.Selected.N));\nClear(colMgWahl)',
        "772", "120", "310", "40", '"Rundgang"', DisplayMode=DM_FREI, Size="12"),
     txt("txtMgSuche", '""', "false", "1094", "120", "Parent.Width - 1118", "40", '"Suchen …"', '"Suchen"', DisplayMode=DM_TXT, DelayOutput="true"),
-    btn("btnMgTest", 'If(varMgTest, "✓ Testläufe", "Testläufe")', "396", "72", "152", "40", "Set(varMgTest, !varMgTest)", art="sekundaer", size=13,
+    btn("btnMgTest", 'If(varMgTest, "✓ Testläufe", "Testläufe")', "396", "72", "152", "40", "Set(varMgTest, !varMgTest);\nClear(colMgWahl)", art="sekundaer", size=13,
         Fill="If(varMgTest, clrPrimaerHell, clrKarte)"),
 ] + kachel(0, 'CountRows(Filter(' + MG_BASIS + ', Status.Value <> mgErledigt))', '"nicht erledigt"', setze_ansicht("offen"), "clrFehler")
   + kachel(1, 'CountRows(Filter(' + MG_BASIS + ', ' + MG_UEBER + '))', '"überfällig (Frist vorbei)"', setze_ansicht("ueber"), "clrWarnung")
-  + kachel(2, 'CountRows(Filter(' + MG_BASIS + ', ' + MG_ERL + ' && ErledigtAm >= DateAdd(Today(), -30, TimeUnit.Days)))', '"erledigt in den letzten 30 Tagen"',
+  + kachel(2, 'CountRows(Filter(' + MG_BASIS + ', ' + MG_ERL + ' && ErledigtAm >= DateAdd(Today(), -30, TimeUnit.Days)))', '"in den letzten 30 Tagen erledigt"',
            setze_ansicht("erledigt"), "clrErfolg")
   + kachel(3, 'With({e: Filter(' + MG_BASIS + ', ' + MG_ERL + ' && !IsBlank(ErledigtAm))}, If(IsEmpty(e), "–", Text(Round(Average(e, DateDiff(FestgestelltAm, ErledigtAm, TimeUnit.Days)), 1)) & " Tage"))',
            '"ø bis erledigt"', setze_ansicht("erledigt"), "clrPrimaer")
@@ -2309,7 +2309,7 @@ scr_maengel = C("scrMaengel", "Screen", {
     ], '"PDF-Berichte"', Visible=TAB("pdf")),
     lbl("lblMgPLeer", 'If(varIsLoading, "", "Keine Berichte in diesem Zeitraum.")', "24", "186", "Parent.Width - 48", "40", size=14, color="clrTextGrau",
         Visible=TAB("pdf") + " && IsEmpty(galMgPdf.AllItems)"),
-    laden_overlay("conMgLaden"),
+    laden_overlay("conMgLaden", ausweg=True),
 ])
 
 SCREENS = [scr_liste, scr_editor, scr_plan, scr_kontakte, scr_anleitungen, scr_codes, scr_pruefer, scr_maengel]
@@ -2719,7 +2719,7 @@ TEXTE = [
     ("btnMgDPdf", "Protokoll (PDF) ›", 12, 196, 20, 1), ("btnMgFoto", "📷 öffnen", 12, 110, 8, 1), ("btnMgPOeffnen", "noch nicht archiviert", 13, 220, 20, 1),
     ("btnMgTest", "✓ Testläufe", 13, 152, 20, 1), ("ddMgAnsicht", "Von mir erledigt", 13, 210, 60, 1), ("ddMgZeitraum", "Eigener Zeitraum", 13, 210, 60, 1),
     ("ddMgRg", "Infrastrukturrundgang TGI MMS", 12, 310, 60, 1), ("lblMgK1Text", "überfällig (Frist vorbei)", 12, 310, 16, 1),
-    ("lblMgK2Text", "erledigt in den letzten 30 Tagen", 12, 310, 16, 1), ("galMgTab", "PDF-Berichte", 14, 180 - 6, 20, 1),
+    ("lblMgK2Text", "in den letzten 30 Tagen erledigt", 12, 310, 16, 1), ("galMgTab", "PDF-Berichte", 14, 180 - 6, 20, 1),
     ("ddPKategorie", "Kältemaschine 1 (Außenbereich)", 13, 340, 60, 1), ("ddPKategorie", "Sanitär Herren · Produktionshalle", 13, 340, 60, 1),
     ("lblPrTitel", "Prüfung: 12 Fehler, 3 Hinweise", 14, 394, 0, 1),
     ("btnHolenUebernehmen", "Kategorie übernehmen", 14, 260, 20, 1), ("btnAktJetzt", "Jetzt aktivieren", 14, 200, 20, 1),

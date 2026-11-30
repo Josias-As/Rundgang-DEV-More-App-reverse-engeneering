@@ -1,4 +1,4 @@
-Rundgang-Builder: 8 Bildschirme, 467 Steuerelemente, 6619 Properties, 64 Variablen, 18 Funktionen
+Rundgang-Builder: 8 Bildschirme, 469 Steuerelemente, 6652 Properties, 64 Variablen, 18 Funktionen
 Patch-Felder geprüft: 358
 YAML scrListe: 636 Properties zeichengleich zurückgelesen
 YAML scrEditor: 3274 Properties zeichengleich zurückgelesen
@@ -7,7 +7,7 @@ YAML scrKontakte: 396 Properties zeichengleich zurückgelesen
 YAML scrAnleitungen: 279 Properties zeichengleich zurückgelesen
 YAML scrCodes: 280 Properties zeichengleich zurückgelesen
 YAML scrPruefer: 196 Properties zeichengleich zurückgelesen
-YAML scrMaengel: 1081 Properties zeichengleich zurückgelesen
+YAML scrMaengel: 1114 Properties zeichengleich zurückgelesen
 
 Prüferauswahl (Paket 28):
   Prüfer-Bildschirm: Connector 'Office365-Benutzer', Suchfeld, Laden, IfError geprüft
@@ -97,7 +97,7 @@ Textbreiten (Segoe UI, Schätzung je Zeichenart, Punkt -> Pixel x 1,333):
   ddMgZeitraum            145 px (+10 %) /  150 px, 1 Zeile(n), erlaubt 1  ok  'Eigener Zeitraum'
   ddMgRg                  247 px (+10 %) /  250 px, 1 Zeile(n), erlaubt 1  ok  'Infrastrukturrundgang TGI MMS'
   lblMgK1Text             174 px (+10 %) /  294 px, 1 Zeile(n), erlaubt 1  ok  'überfällig (Frist vorbei)'
-  lblMgK2Text             244 px (+10 %) /  294 px, 1 Zeile(n), erlaubt 1  ok  'erledigt in den letzten 30 Tagen'
+  lblMgK2Text             244 px (+10 %) /  294 px, 1 Zeile(n), erlaubt 1  ok  'in den letzten 30 Tagen erledigt'
   galMgTab                123 px (+10 %) /  154 px, 1 Zeile(n), erlaubt 1  ok  'PDF-Berichte'
   ddPKategorie            271 px (+10 %) /  280 px, 1 Zeile(n), erlaubt 1  ok  'Kältemaschine 1 (Außenbereich)'
   ddPKategorie            275 px (+10 %) /  280 px, 1 Zeile(n), erlaubt 1  ok  'Sanitär Herren · Produktionshalle'

@@ -12,7 +12,8 @@ Stand 30.11.2026. Erzeugt mit `werkzeuge/builder.py` (`scr_maengel`, Prüfung `p
 - **Gespeichert beim Erledigen:** `ErledigtAm` (heute), `ErledigtVon` (Name), `ErledigtVonEmail` – vom angemeldeten Builder-Konto. „Wieder öffnen“ löscht diese drei.
 - **Reiter „PDF-Berichte“:** abgeschlossene Läufe im Zeitraum mit Datum, Rundgang, Prüfer, Zahl der Mängel (davon offen) und „PDF öffnen ›“. Filter: alle / mit Mängeln / mit offenen Mängeln.
 - **Später (eigene kleine Pakete, ohne neue Spalten):** „Wiederkehrend (3× in 90 Tagen)“ und „vermutlich behoben“.
-- Jede Schreibstelle liest den Mangel frisch (`Refresh` + `LookUp`), sperrt Doppelklick und liest nach (Generator-Prüfung `pruefe_maengel`, 4 Schreibstellen). Umfang: 1 Bildschirm + 1 Knopf, 3 Properties. Generator 0 Fehler, Mutation 22/22. **Nicht in Studio getestet.**
+- Jede Schreibstelle liest den Mangel frisch (`Refresh` + `LookUp`), sperrt Doppelklick und liest nach (Generator-Prüfung `pruefe_maengel`, 4 Schreibstellen). Umfang: 1 Bildschirm + 1 Knopf, 3 Properties. Generator 0 Fehler, Mutation 22/22. Unabhängig geprüft (`arbeit/2026-11-30_Paket29_Maengel/pruefung_unabhaengig.md`, Befunde 1–9 eingearbeitet) → **zum Einfügen freigegeben. Nicht in Studio getestet.**
+- **Zeitraum** bezieht sich auf das Datum, an dem der Mangel **festgestellt** wurde (steht oben rechts dabei). Hängt das Laden, führt „Zur Übersicht“ im Ladefenster zurück.
 
 ## Teil B – Builder
 
@@ -21,9 +22,9 @@ Stand 30.11.2026. Erzeugt mit `werkzeuge/builder.py` (`scr_maengel`, Prüfung `p
 **Voraussetzung: Paket 28 im Builder** (Datenquelle `RG_Pruefer`, für die Namen „festgestellt von“).
 1. SharePoint-Liste **`RG_Maengel`** → drei neue Spalten: **`ErledigtVon`** (Eine Textzeile), **`ErledigtVonEmail`** (Eine Textzeile), **`ErledigtKommentar`** (Mehrere Textzeilen, nur Text).
 2. Builder: Daten → Daten hinzufügen → SharePoint → IMS+ → **`RG_Maengel`**. Steht sie schon drin: ⋯ → **Aktualisieren**.
-3. **Vorab-Test V1:** In SharePoint `RG_Maengel` → Listeneinstellungen → Spalte `Status`: Die Auswahlwerte müssen genau **`Offen`**, **`InArbeit`**, **`Erledigt`** heißen. Heißt einer anders (z. B. „In Arbeit“ mit Leerzeichen), in B2 `App.Formulas` nur die Zeile `mgInArbeit = "InArbeit";` anpassen.
+3. **Vorab-Test V1:** In SharePoint `RG_Maengel` → Listeneinstellungen → Spalte `Status`: Die Auswahlwerte müssen genau **`Offen`**, **`InArbeit`**, **`Erledigt`** heißen, **Standardwert `Offen`** (sonst zählen Mängel ohne Status in der Liste als offen, auf dem Knopf aber nicht). Heißt einer anders (z. B. „In Arbeit“ mit Leerzeichen), in B2 `App.Formulas` nur die Zeile `mgInArbeit = "InArbeit";` anpassen.
 4. **Vorab-Test V2:** Einstellungen → Allgemein → **Datenzeilenlimit** nachsehen (Standard 500). Mehr als so viele Mängel lädt ein Zeitraum nicht; die App zeigt dann oben rechts einen roten Hinweis.
-**Reihenfolge:** zuerst B1.2 **`scrMaengel`** (Bildschirm), dann B1.1 `btnLiMaengel` (springt auf den Bildschirm, sonst rot), dann B2. Bis B2.1/B2.2 (`App.Formulas`, `App.OnStart`) eingesetzt sind, sind `mgOffen` & Co. rot.
+**Reihenfolge (wichtig):** 1. B2 `App.Formulas` und `App.OnStart` (danach App.OnStart einmal ausführen: ⋯ → „OnStart ausführen“). 2. B1.2 **`scrMaengel`** (Bildschirm). 3. B2 `scrListe.OnVisible`. 4. B1.1 `btnLiMaengel`. So bleibt nichts rot.
 
 ### B1.1 – neues Steuerelement `btnLiMaengel`
 
@@ -75,6 +76,7 @@ Screens:
       Fill: =clrHintergrund
       OnVisible: |-
         =Set(varFrage, "");
+        If(varMgZeitraum <> "eigen", Set(varMgBis, DateAdd(Today(), 1, TimeUnit.Days)));
         Reset(ddMgAnsicht);
         Reset(ddMgPdfAnsicht);
         Reset(ddMgZeitraum);
@@ -214,7 +216,8 @@ Screens:
                   HoverFill: =If(ThisItem.W = varMgTab, ColorFade(clrPrimaer, -20%), clrPrimaerHell)
                   OnSelect: |-
                     =Set(varMgTab, ThisItem.W);
-                    Set(varFrage, "")
+                    Set(varFrage, "");
+                    Clear(colMgWahl)
                   PressedColor: =Color.White
                   PressedFill: =ColorFade(clrPrimaer, -35%)
                   RadiusBottomLeft: =6
@@ -230,12 +233,12 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Align: =Align.Right
-            Color: =If(CountRows(colMg) >= 500, clrFehler, clrTextGrau)
+            Color: =If(CountRows(colMg) >= 500 || CountRows(colMgDurch) >= 500, clrFehler, clrTextGrau)
             Font: =Font.'Segoe UI'
             Height: =40
             Size: =12
             Text: |-
-              ="im Zeitraum: " & CountRows(colMg) & " Mängel, " & CountRows(colMgDurch) & " Rundgänge" & If(CountRows(colMg) >= 500, "  ·  Es werden höchstens 500 geladen – Zeitraum verkleinern.", "")
+              ="festgestellt im Zeitraum: " & CountRows(colMg) & " Mängel, " & CountRows(colMgDurch) & " Rundgänge" & If(CountRows(colMg) >= 500 || CountRows(colMgDurch) >= 500, "  ·  Es werden höchstens 500 geladen – Zeitraum verkleinern.", "")
             Width: =Parent.Width - 584
             X: =560
             Y: =72
@@ -262,7 +265,8 @@ Screens:
             Items.Value: =N
             OnChange: |-
               =Set(varMgAnsicht, Self.Selected.W);
-              Set(varFrage, "")
+              Set(varFrage, "");
+              Clear(colMgWahl)
             PaddingLeft: =10
             PressedColor: =Color.White
             PressedFill: =clrPrimaer
@@ -415,9 +419,11 @@ Screens:
             Height: =40
             HoverFill: =clrPrimaerHell
             Items: |-
-              =Ungroup(Table({T: Table({N: "Alle Rundgänge"})}, {T: ForAll(Sort(Filter(colRg, fnStatus(Status, Aktiv) <> "Vorlage"), Lower(Title)) As r, {N: r.Title})}), T)
+              =Filter(Ungroup(Table({T: Table({N: "Alle Rundgänge"})}, {T: ForAll(Sort(Filter(colRg, fnStatus(Status, Aktiv) <> "Vorlage"), Lower(Title)) As r, {N: r.Title})}), T), !IsBlank(N))
             Items.Value: =N
-            OnChange: =Set(varMgRg, If(Self.Selected.N = "Alle Rundgänge", "", Self.Selected.N))
+            OnChange: |-
+              =Set(varMgRg, If(Self.Selected.N = "Alle Rundgänge", "", Self.Selected.N));
+              Clear(colMgWahl)
             PaddingLeft: =10
             PressedColor: =Color.White
             PressedFill: =clrPrimaer
@@ -462,7 +468,9 @@ Screens:
             Height: =40
             HoverColor: =clrPrimaer
             HoverFill: =clrPrimaerHell
-            OnSelect: =Set(varMgTest, !varMgTest)
+            OnSelect: |-
+              =Set(varMgTest, !varMgTest);
+              Clear(colMgWahl)
             PressedColor: =clrPrimaer
             PressedFill: =clrPrimaerHell
             RadiusBottomLeft: =6
@@ -521,7 +529,8 @@ Screens:
             HoverFill: =RGBA(23, 20, 150, 0.06)
             OnSelect: |-
               =Set(varMgAnsicht, "offen");
-              Reset(ddMgAnsicht)
+              Reset(ddMgAnsicht);
+              Clear(colMgWahl)
             PressedColor: =Color.White
             PressedFill: =RGBA(23, 20, 150, 0.12)
             RadiusBottomLeft: =8
@@ -581,7 +590,8 @@ Screens:
             HoverFill: =RGBA(23, 20, 150, 0.06)
             OnSelect: |-
               =Set(varMgAnsicht, "ueber");
-              Reset(ddMgAnsicht)
+              Reset(ddMgAnsicht);
+              Clear(colMgWahl)
             PressedColor: =Color.White
             PressedFill: =RGBA(23, 20, 150, 0.12)
             RadiusBottomLeft: =8
@@ -619,7 +629,7 @@ Screens:
             Height: =26
             PaddingLeft: =16
             Size: =12
-            Text: ="erledigt in den letzten 30 Tagen"
+            Text: ="in den letzten 30 Tagen erledigt"
             Visible: =varMgTab = "liste"
             Width: =(Parent.Width - 84) / 4
             X: =24 + 2 * ((Parent.Width - 84) / 4 + 12)
@@ -641,7 +651,8 @@ Screens:
             HoverFill: =RGBA(23, 20, 150, 0.06)
             OnSelect: |-
               =Set(varMgAnsicht, "erledigt");
-              Reset(ddMgAnsicht)
+              Reset(ddMgAnsicht);
+              Clear(colMgWahl)
             PressedColor: =Color.White
             PressedFill: =RGBA(23, 20, 150, 0.12)
             RadiusBottomLeft: =8
@@ -702,7 +713,8 @@ Screens:
             HoverFill: =RGBA(23, 20, 150, 0.06)
             OnSelect: |-
               =Set(varMgAnsicht, "erledigt");
-              Reset(ddMgAnsicht)
+              Reset(ddMgAnsicht);
+              Clear(colMgWahl)
             PressedColor: =Color.White
             PressedFill: =RGBA(23, 20, 150, 0.12)
             RadiusBottomLeft: =8
@@ -721,7 +733,7 @@ Screens:
           Properties:
             AccessibleLabel: ="Mängel"
             Height: =Parent.Height - 248 - 72
-            Items: =Sort(Filter(Filter(colMg, (varMgTest || !Coalesce(TestDatensatz, false)) && (varMgRg = "" || RundgangName = varMgRg)), (Len(Trim(txtMgSuche.Text)) = 0 || Lower(Trim(txtMgSuche.Text)) in Lower(Coalesce(Frage, "") & " " & Coalesce(BereichName, "") & " " & Coalesce(KategorieName, "") & " " & Coalesce(Kommentar, "") & " " & Coalesce(Massnahme, "") & " " & Coalesce(Verantwortlich, ""))) && Switch(varMgAnsicht, "offen", Status.Value <> mgErledigt, "inarbeit", Status.Value = mgInArbeit, "ueber", (Status.Value <> mgErledigt && !IsBlank(Frist) && Frist < Today()), "erledigt", Status.Value = mgErledigt, "mir", Status.Value = mgErledigt && Lower(Coalesce(ErledigtVonEmail, "")) = Lower(User().Email), true)), If((Status.Value <> mgErledigt && !IsBlank(Frist) && Frist < Today()), 0, Status.Value <> mgErledigt, 1, 2) * 10000000000000 + If(Status.Value = mgErledigt, -Value(Coalesce(ErledigtAm, Today())), Value(FestgestelltAm)))
+            Items: =Sort(Filter(Filter(colMg, (varMgTest || !Coalesce(TestDatensatz, false)) && (varMgRg = "" || RundgangName = varMgRg)), (Len(Trim(txtMgSuche.Text)) = 0 || Lower(Trim(txtMgSuche.Text)) in Lower(Coalesce(Frage, "") & " " & Coalesce(BereichName, "") & " " & Coalesce(KategorieName, "") & " " & Coalesce(Kommentar, "") & " " & Coalesce(Massnahme, "") & " " & Coalesce(Verantwortlich, ""))) && Switch(varMgAnsicht, "offen", Status.Value <> mgErledigt, "inarbeit", Status.Value = mgInArbeit, "ueber", (Status.Value <> mgErledigt && !IsBlank(Frist) && Frist < Today()), "erledigt", Status.Value = mgErledigt, "mir", Status.Value = mgErledigt && Lower(Coalesce(ErledigtVonEmail, "")) = Lower(User().Email), true)), If((Status.Value <> mgErledigt && !IsBlank(Frist) && Frist < Today()), 0, Status.Value <> mgErledigt, 1, 2) * 10000000000000 + If(Status.Value = mgErledigt, -If(IsBlank(ErledigtAm), Value(FestgestelltAm), Value(ErledigtAm)), Value(FestgestelltAm)))
             ShowScrollbar: =true
             TemplatePadding: =0
             TemplateSize: =80
@@ -818,7 +830,7 @@ Screens:
                   Font: =Font.'Segoe UI'
                   Height: =20
                   Size: =12
-                  Text: ="festgestellt " & Text(ThisItem.FestgestelltAm, "dd.mm.yyyy") & If(ThisItem.Status.Value = mgInArbeit, "  ·  in Arbeit", "") & If(ThisItem.Status.Value <> mgErledigt && !IsBlank(ThisItem.Frist), "  ·  Frist " & Text(ThisItem.Frist, "dd.mm.yyyy") & If(ThisItem.Frist < Today(), " (überfällig)", ""), "") & If(ThisItem.Status.Value = mgErledigt, "  ·  erledigt " & Text(ThisItem.ErledigtAm, "dd.mm.yyyy") & " von " & Coalesce(ThisItem.ErledigtVon, ""), "") & If(fnLinkAnzahlMg(ThisItem.FotoUrls) > 0, "  ·  📷 " & fnLinkAnzahlMg(ThisItem.FotoUrls), "")
+                  Text: ="festgestellt " & Text(ThisItem.FestgestelltAm, "dd.mm.yyyy") & If(ThisItem.Status.Value = mgInArbeit, "  ·  in Arbeit", "") & If(ThisItem.Status.Value <> mgErledigt && !IsBlank(ThisItem.Frist), "  ·  Frist " & Text(ThisItem.Frist, "dd.mm.yyyy") & If(ThisItem.Frist < Today(), " (überfällig)", ""), "") & If(ThisItem.Status.Value = mgErledigt, "  ·  erledigt" & If(IsBlank(ThisItem.ErledigtAm), "", " " & Text(ThisItem.ErledigtAm, "dd.mm.yyyy")) & If(Coalesce(ThisItem.ErledigtVon, "") = "", "", " von " & ThisItem.ErledigtVon), "") & If(fnLinkAnzahlMg(ThisItem.FotoUrls) > 0, "  ·  📷 " & fnLinkAnzahlMg(ThisItem.FotoUrls), "")
                   Width: =Parent.TemplateWidth - 200
                   Wrap: =false
                   X: =70
@@ -994,7 +1006,7 @@ Screens:
                   Font: =Font.'Segoe UI'
                   Height: =20
                   Size: =12
-                  Text: ="Festgestellt " & Text(LookUp(colMg, ID = varMgID).FestgestelltAm, "dd.mm.yyyy hh:mm") & " von " & Coalesce(LookUp(colMgPruefer As q, Lower(q.Email) = Lower(Coalesce(LookUp(colMg, ID = varMgID).FestgestelltVon, ""))).Title, LookUp(colMg, ID = varMgID).FestgestelltVon, "") & If(LookUp(colMg, ID = varMgID).Status.Value = mgErledigt, "  ·  erledigt " & Text(LookUp(colMg, ID = varMgID).ErledigtAm, "dd.mm.yyyy") & " von " & Coalesce(LookUp(colMg, ID = varMgID).ErledigtVon, ""), "")
+                  Text: ="Festgestellt " & Text(LookUp(colMg, ID = varMgID).FestgestelltAm, "dd.mm.yyyy hh:mm") & " von " & Coalesce(LookUp(colMgPruefer As q, Lower(q.Email) = Lower(Coalesce(LookUp(colMg, ID = varMgID).FestgestelltVon, ""))).Title, LookUp(colMg, ID = varMgID).FestgestelltVon, "") & If(LookUp(colMg, ID = varMgID).Status.Value = mgErledigt, "  ·  erledigt" & If(IsBlank(LookUp(colMg, ID = varMgID).ErledigtAm), "", " " & Text(LookUp(colMg, ID = varMgID).ErledigtAm, "dd.mm.yyyy")) & If(Coalesce(LookUp(colMg, ID = varMgID).ErledigtVon, "") = "", "", " von " & LookUp(colMg, ID = varMgID).ErledigtVon), "")
                   Width: =Parent.Width - 32
                   Wrap: =false
                   X: =16
@@ -1018,7 +1030,7 @@ Screens:
                 Variant: Vertical
                 Properties:
                   AccessibleLabel: ="Fotos"
-                  Height: =36
+                  Height: =72
                   Items: =Filter(Split(Coalesce(LookUp(colMg, ID = varMgID).FotoUrls, ""), " | "), Trim(Value) <> "")
                   ShowScrollbar: =false
                   TemplatePadding: =0
@@ -1097,7 +1109,7 @@ Screens:
                   Text: ="Status"
                   Width: =300
                   X: =16
-                  Y: =190
+                  Y: =226
             - galMgDStatus:
                 Control: Gallery@2.15.0
                 Variant: Vertical
@@ -1112,7 +1124,7 @@ Screens:
                   Width: =420
                   WrapCount: =3
                   X: =16
-                  Y: =210
+                  Y: =246
                 Children:
                   - btnMgDStatus:
                       Control: Classic/Button@2.2.0
@@ -1147,10 +1159,7 @@ Screens:
                               );
                               If(varPatchFehler, Notify("Nicht gespeichert. Bitte „↻ Neu laden“ und erneut versuchen.", NotificationType.Error));
                               Set(varIsLoading, false);
-                              Reset(txtMgDMassnahme);
-                              Reset(txtMgDVerantw);
-                              Reset(dpMgDFrist);
-                              Reset(txtMgDErlKom)
+                              Reset(dpMgDFrist)
                           )
                         PressedColor: =Color.White
                         PressedFill: =ColorFade(clrPrimaer, -35%)
@@ -1173,7 +1182,7 @@ Screens:
                   Text: ="Maßnahme"
                   Width: =300
                   X: =16
-                  Y: =256
+                  Y: =292
             - txtMgDMassnahme:
                 Control: Classic/TextInput@2.3.2
                 Properties:
@@ -1185,7 +1194,7 @@ Screens:
                   Fill: =clrKarte
                   FocusedBorderColor: =clrPrimaer
                   Font: =Font.'Segoe UI'
-                  Height: =52
+                  Height: =44
                   HintText: ="Was wird getan?"
                   HoverBorderColor: =clrPrimaer
                   Mode: =TextMode.MultiLine
@@ -1193,7 +1202,7 @@ Screens:
                   Size: =13
                   Width: =Parent.Width - 32
                   X: =16
-                  Y: =276
+                  Y: =312
             - lblMgDVerT:
                 Control: Label@2.5.1
                 Properties:
@@ -1204,7 +1213,7 @@ Screens:
                   Text: ="Verantwortlich"
                   Width: =(Parent.Width - 48) / 2
                   X: =16
-                  Y: =334
+                  Y: =362
             - txtMgDVerantw:
                 Control: Classic/TextInput@2.3.2
                 Properties:
@@ -1223,7 +1232,7 @@ Screens:
                   Size: =13
                   Width: =(Parent.Width - 48) / 2
                   X: =16
-                  Y: =354
+                  Y: =382
             - lblMgDFristT:
                 Control: Label@2.5.1
                 Properties:
@@ -1234,7 +1243,7 @@ Screens:
                   Text: ="Frist"
                   Width: =200
                   X: =(Parent.Width - 48) / 2 + 32
-                  Y: =334
+                  Y: =362
             - dpMgDFrist:
                 Control: Classic/DatePicker@2.6.0
                 Properties:
@@ -1253,7 +1262,7 @@ Screens:
                   StartOfWeek: =StartOfWeek.Monday
                   Width: =(Parent.Width - 48) / 2
                   X: =(Parent.Width - 48) / 2 + 32
-                  Y: =354
+                  Y: =382
             - lblMgDErlT:
                 Control: Label@2.5.1
                 Properties:
@@ -1264,7 +1273,7 @@ Screens:
                   Text: ="Kommentar zur Erledigung (optional)"
                   Width: =400
                   X: =16
-                  Y: =400
+                  Y: =428
             - txtMgDErlKom:
                 Control: Classic/TextInput@2.3.2
                 Properties:
@@ -1276,7 +1285,7 @@ Screens:
                   Fill: =clrKarte
                   FocusedBorderColor: =clrPrimaer
                   Font: =Font.'Segoe UI'
-                  Height: =48
+                  Height: =44
                   HintText: ="z. B. Filter getauscht"
                   HoverBorderColor: =clrPrimaer
                   Mode: =TextMode.MultiLine
@@ -1284,7 +1293,7 @@ Screens:
                   Size: =13
                   Width: =Parent.Width - 196
                   X: =16
-                  Y: =420
+                  Y: =448
             - btnMgDSpeichern:
                 Control: Classic/Button@2.2.0
                 Properties:
@@ -1296,7 +1305,7 @@ Screens:
                   DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
                   Fill: =clrPrimaer
                   Font: =Font.'Segoe UI'
-                  Height: =48
+                  Height: =44
                   HoverColor: =Color.White
                   HoverFill: =ColorFade(clrPrimaer, -20%)
                   OnSelect: |-
@@ -1325,7 +1334,7 @@ Screens:
                   Text: ="Speichern"
                   Width: =152
                   X: =Parent.Width - 168
-                  Y: =420
+                  Y: =448
       - lblMgWahl:
           Control: Label@2.5.1
           Properties:
@@ -1566,6 +1575,49 @@ Screens:
                   Width: =Parent.Width
                   X: =0
                   Y: =(Parent.Height - 60) / 2
+            - lblMgLadenHinweis:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =clrTextGrau
+                  Font: =Font.'Segoe UI'
+                  Height: =24
+                  Size: =12
+                  Text: ="Hängt das länger als eine Minute? Dann:"
+                  Width: =Parent.Width
+                  X: =0
+                  Y: =(Parent.Height - 60) / 2 + 80
+            - btnMgLadenAusweg:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =clrPrimaer
+                  BorderThickness: =1
+                  Color: =clrPrimaer
+                  DisabledBorderColor: =clrGesperrtHell
+                  DisabledColor: =clrGesperrt
+                  DisabledFill: =clrGesperrtHell
+                  DisplayMode: =DisplayMode.Edit
+                  Fill: =clrKarte
+                  Font: =Font.'Segoe UI'
+                  Height: =40
+                  HoverColor: =clrPrimaer
+                  HoverFill: =clrPrimaerHell
+                  OnSelect: |-
+                    =Set(varJob, "");
+                    Set(varArbeitStart, false);
+                    Set(varIsLoading, false);
+                    Navigate(scrListe, ScreenTransition.None)
+                  PressedColor: =clrPrimaer
+                  PressedFill: =clrPrimaerHell
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =13
+                  Text: ="Zur Übersicht"
+                  Width: =200
+                  X: =(Parent.Width - 200) / 2
+                  Y: =(Parent.Height - 60) / 2 + 108
 ```
 
 ### B2.1 · `App.Formulas`
@@ -1749,17 +1801,20 @@ Set(varIsLoading; false)
 | T6 | Status „In Arbeit“ | Punkt orange; Frist = heute + 7 (wenn leer); in SharePoint `Status` = InArbeit |
 | T7 | Maßnahme, Verantwortlich, Frist ändern → Speichern | „Gespeichert.“; nach „↻ Neu laden“ noch da |
 | T8 | „✓ Erledigt“ einmal tippen | Text „Wirklich?“, nichts gespeichert |
-| T9 | nach 1 s noch einmal tippen | Mangel verschwindet aus „Nicht erledigt“; unter „Erledigt“ mit „erledigt <heute> von <dein Name>“; in SharePoint `ErledigtVon`/`ErledigtVonEmail`/`ErledigtAm` gefüllt |
-| T10 | „✓ Erledigt“ doppelt schnell tippen | nichts passiert beim zweiten Tipp (1-s-Sperre) |
+| T9 | nach 1 s noch einmal tippen | Mangel verschwindet aus „Nicht erledigt“; unter „Erledigt“ mit „erledigt <heute> von <dein Name>“; in SharePoint `ErledigtVon`/`ErledigtVonEmail` gefüllt und `ErledigtAm` = **heutiges Datum** (nicht gestern) |
+| T10 | „✓ Erledigt“ an einem anderen Mangel doppelt schnell tippen | erster Tipp zeigt „Wirklich?“, der zweite (zu schnell) tut nichts; SharePoint-Versionsverlauf des Mangels: keine neue Version |
 | T11 | drei Kästchen ankreuzen → „Ausgewählte erledigen“ → nach 1 s „Wirklich 3 erledigen?“ | alle drei erledigt, Auswahl leer |
 | T12 | Erledigten Mangel → Status „Offen“ | `ErledigtAm/Von/VonEmail` leer, wieder in „Nicht erledigt“ |
-| T13 | Ansicht „Von mir erledigt“, Kachel „überfällig“ antippen | passende Listen |
+| T13 | Ansicht „Von mir erledigt“ | nur die in T9/T11 erledigten Mängel; Kachel „überfällig“ antippen → Ansicht springt auf „Überfällig“, nur Mängel mit Frist vor heute |
+| T13b | Kommentar zur Erledigung tippen, dann Status „Erledigt“ | Kommentar bleibt im Feld stehen; „Speichern“ speichert ihn |
+| T13c | 2 Mängel ankreuzen, dann Ansicht oder Zeitraum wechseln | Auswahl ist leer (nichts Unsichtbares wird mit erledigt) |
+| T13d | Mangel mit 4 oder mehr Fotos | alle Fotos als Knöpfe sichtbar (2 Zeilen, darüber scrollen) |
 | T14 | Reiter „PDF-Berichte“ → „PDF öffnen ›“ | Protokoll öffnet im Browser; Läufe ohne Archiv zeigen „noch nicht archiviert“ (gesperrt) |
 | T15 | „Testläufe“ an/aus | Testläufe erscheinen/verschwinden in beiden Reitern und in den Zahlen |
 
 ## Rückweg
 
-1. B2-Vorher-Fassungen aus dem Anhang einsetzen. 2. `btnLiMaengel`, dann `scrMaengel` löschen. Die neuen SharePoint-Spalten dürfen bleiben.
+1. `btnLiMaengel`, dann `scrMaengel` löschen. 2. B2-Vorher-Fassungen aus dem Anhang einsetzen. Die neuen SharePoint-Spalten dürfen bleiben.
 
 ## Anhang – Vorher-Fassungen
 
