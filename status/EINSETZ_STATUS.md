@@ -18,6 +18,14 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 
 ---
 
+## 01.12.2026 · Tests Paket 31/32, Fund Unterschrift (🟡)
+
+- Test V1 (Tag abschließen) lief durch: Tag `T-2026-12-01-TEST` abgeschlossen, Gesamtbericht-Link, 1 Mangel, 2 Unterschriften. Danach auf Wunsch von Josias die zwei Testläufe 39/40 zurückgesetzt (Status InArbeit, Fertig Nein, ProtokollUrl leer; Mangel, Unterschriften und Tageszeile in den Papierkorb; Kategorie-Ergebnisse unberührt).
+- **Fund (Einsetz-Chat, 01.12.):** Im Unterschriftsfeld des Tagesabschlusses bleibt `btnTagOk` nach dem ×-Löschen des Stiftfelds aktiv (`varTagDa` wird nur in `OnSelect` gesetzt). Abschluss ohne Unterschrift ist möglich, keine Meldung. Versuch: `btnTagOk.DisplayMode` zusätzlich `!IsBlank(penTagUnterschrift.Image)` – Josias getestet: **wirkt nicht** (Knopf bleibt aktiv). Von Josias als nicht schlimm eingestuft, bleibt offen. Idee für ein späteres Paket: Prüfung über die Länge von `JSON(penTagUnterschrift.Image; JSONFormat.IncludeBinaryData)` oder Pflicht-Hinweis. Gleiches Verhalten beim alten Einzel-Unterschriftsfeld (Paket 11, jetzt unsichtbar).
+- Abweichung vom Paket: `btnTagOk.DisplayMode` enthält jetzt die zusätzliche Bedingung `!IsBlank(penTagUnterschrift.Image)` (wirkungslos, kann bleiben oder auf die Paketfassung zurück).
+
+---
+
 ## 01.12.2026 · Paket 32 Tagesrundgang Teil B (🟡)
 
 - SharePoint (Skript, Ausgabe geprüft): neue Liste `RG_Tage` mit TagText, PrueferName, PrueferEmail, Status (Text), UnterschriftName, UnterschriftZeit, GesamtUrl, AnzahlMaengel, Ausgelassen, GesendetAm, TestDatensatz (Standard Nein). Datenquelle in Studio hinzugefügt.
