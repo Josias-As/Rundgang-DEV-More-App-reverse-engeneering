@@ -1796,17 +1796,21 @@
   btnRuFertig.Text                 ok
   btnRuFertig.DisplayMode          ok
   btnRuFertig.OnSelect             ok
-== Paket 32: 10 Properties, neue Steuerelemente: btnStartTag, conTag, btnTagSperre, conTagKarte, lblTagTitel, lblTagListe, lblTagHinweis, penTagUnterschrift, lblTagName, btnTagLoeschen, btnTagAbbrechen, btnTagOk, tmrRuTag, tmrPrTag
+== Paket 32: 14 Properties, neue Steuerelemente: btnStartTag, conTag, btnTagSperre, conTagKarte, lblTagTitel, lblTagListe, lblTagHinweis, penTagUnterschrift, lblTagName, btnTagLoeschen, btnTagAbbrechen, btnTagOk, tmrRuTag, tmrPrTag
   App.OnStart                      ok
   btnStartTagLaden.OnSelect        ok
-  btnStartTagLaden.OnSelect        ok
+  scrStart.OnVisible               ok
   galStartRundgaenge.Height        ok
   scrRundgang.OnVisible            ok
   btnRuAbschluss.Visible           ok
   btnRuFertig.Width                ok
+  conRuLaden.Visible               ok
+  btnRuZurueck.OnSelect            ok
+  btnRuProtokoll.OnSelect          ok
   btnRuAbschluss.OnSelect          ok
   btnRuUOk.OnSelect                ok
   scrProtokoll.OnVisible           ok
+  conPrLaden.Visible               ok
   btnStartTag.BorderThickness      ok
   btnStartTag.Color                ok
   btnStartTag.Fill                 ok
@@ -2022,7 +2026,8 @@ Textbreiten (Segoe UI, Schätzung je Zeichenart, Punkt -> Pixel x 1,333):
   btnRgAuslassen                133 px (+10 %) / 156 px, 1 Zeile(n) nötig, erlaubt 1  ok  '↩ Doch machen'
   btnStartTag                   489 px (+10 %) / 700 px, 1 Zeile(n) nötig, erlaubt 1  ok  '✓ Tag abgeschlossen · Bericht öffnen ›'
   btnStartTag                   459 px (+10 %) / 700 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Tag abschließen ✓ (12 Rundgänge) ›'
-  btnTagOk                      352 px (+10 %) / 340 px, 2 Zeile(n) nötig, erlaubt 2  ok  'Unterschreiben und Tag abschließen'
+  btnStartTag                   356 px (+10 %) / 700 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Tag abschließen fortsetzen ›'
+  btnTagOk                      352 px (+10 %) / 360 px, 1 Zeile(n) nötig, erlaubt 2  ok  'Unterschreiben und Tag abschließen'
   lblTagHinweis                1322 px (+10 %) / 664 px, 2 Zeile(n) nötig, erlaubt 2  ok  'Mit der Unterschrift werden alle Rundgänge abgeschlossen, die Mängel angelegt und ein Gesamtbericht erstellt. Das dauert etwas – bitte die App offen lassen.'
   lblTagListe                   679 px (+10 %) / 664 px, 2 Zeile(n) nötig, erlaubt 2  ok  '✓ Infrastrukturrundgang TGI MMS – 12 Kategorien (schon abgeschlossen)'
   lblStartListeTitel            406 px (+10 %) / 536 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Rundgänge am 30.11.2026 – 12 von 12 fertig'

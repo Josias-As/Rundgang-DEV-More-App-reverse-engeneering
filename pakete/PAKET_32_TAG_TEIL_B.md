@@ -1,24 +1,25 @@
 # Paket 32 – Tagesrundgang Teil B: „Tag abschließen“ mit einer Unterschrift und Gesamtbericht
 
-Stand 30.11.2026. Erzeugt mit `werkzeuge/baukasten.py` (paket32) und `werkzeuge/doc_paket32.py`. **Voraussetzung: Paket 31 eingesetzt.** Entscheidungen: `arbeit/2026-11-30_Tagesrundgang/ENTSCHEIDUNGEN.md`.
+Stand 01.12.2026. Erzeugt mit `werkzeuge/baukasten.py` (paket32) und `werkzeuge/doc_paket32.py`. **Voraussetzung: Paket 31 eingesetzt.** Entscheidungen: `arbeit/2026-11-30_Tagesrundgang/ENTSCHEIDUNGEN.md`.
 
 ## Kurzfassung
 
 - **Startseite:** unten großer grüner Knopf **„Tag abschließen ✓ (n Rundgänge) ›“** – aktiv, sobald jeder Rundgang des Tages fertig, abgeschlossen oder ausgelassen ist (sonst grau: „noch n offen“). Nach dem Abschluss: **„✓ Tag abgeschlossen · Bericht öffnen ›“** (öffnet das Gesamt-PDF).
 - **Fenster „Tag abschließen“:** Liste der Rundgänge (✓ fertig / ⊘ ausgelassen mit Grund), Hinweis, **eine Unterschrift**, Knopf „Unterschreiben und Tag abschließen“.
 - **Ablauf danach (automatisch, Rundgang für Rundgang):** die bestehende Abschluss-Logik (Mängel anlegen, Status „Abgeschlossen“, Unterschrift in `RG_Unterschriften`) → Einzel-PDF ins Archiv (wie bisher) → nächster Rundgang. Am Ende ein **Gesamt-PDF „Tagesbericht …“** (Deckblatt mit Übersicht, Ausgelassenen und Unterschrift, danach alle Protokolle) im Tagesordner; Link in **`RG_Tage.GesamtUrl`**.
-- **Fortsetzbar:** Bricht der Ablauf ab (Verbindung, Fehler), steht eine Meldung da. Erneut „Tag abschließen“ macht dort weiter; schon Abgeschlossenes wird nicht doppelt angelegt.
+- **Fortsetzbar:** Bricht der Ablauf ab (Verbindung, Fehler, Zurück, Neustart), steht eine Meldung da bzw. ist der Ablauf beendet. Auf der Startseite heißt der Knopf dann **„Tag abschließen fortsetzen ›“** (auch wenn schon alle Rundgänge abgeschlossen sind); er macht dort weiter, schon Abgeschlossenes wird nicht doppelt angelegt, der Gesamtbericht enthält alle. Während des Ablaufs ist der Bildschirm gesperrt (Ladefenster).
+- **Erneuter Abschluss** (z. B. später noch ein Rundgang fertig): neuer Gesamtbericht, `GesendetAm` wird geleert, damit die Wochenmail ihn wieder mitnimmt.
 - **„Einzeln abschließen“ ist weg** (der Knopf bleibt unsichtbar für den Ablauf). „Rundgang fertig“ über die ganze Breite.
 - **Mails:** Heute verschickt kein Flow eine Mail je Rundgang (Protokoll-Mail wurde nie gebaut, belegt). Die **Wochenmail an Eduard** ist Teil C unten (Flow, baut Josias).
-- Umfang: 1 Liste, 10 Properties, neue Steuerelemente `btnStartTag`, `conTag` (mit Stifteingabe), `tmrRuTag`, `tmrPrTag`. Generator 0 Fehler, Mutation 13/13 + 9/9. **Nicht in Studio getestet.**
+- Umfang: 1 Liste, 14 Properties, neue Steuerelemente `btnStartTag`, `conTag` (mit Stifteingabe), `tmrRuTag`, `tmrPrTag`. Generator 0 Fehler, Mutation 13/13 + 9/9. Unabhängig geprüft in zwei Runden (`arbeit/2026-11-30_Tagesrundgang/pruefung_paket32.md`, `pruefung_paket32_2.md`). **Nicht in Studio getestet.**
 
-## Teil A – Rundgang DEV
+## Einsetzen – Rundgang DEV
 
 ### A1 – SharePoint und Daten (zuerst)
 
 1. **Neue SharePoint-Liste `RG_Tage`** mit Spalten: `TagText` (Text), `PrueferName` (Text), `PrueferEmail` (Text), `Status` (Text), `UnterschriftName` (Text), `UnterschriftZeit` (Datum und Uhrzeit), `GesamtUrl` (Mehrere Textzeilen), `AnzahlMaengel` (Zahl), `Ausgelassen` (Mehrere Textzeilen, nur Text), `GesendetAm` (Datum und Uhrzeit), `TestDatensatz` (Ja/Nein, Standard Nein). `Title` bleibt.
 2. Rundgang DEV: Daten → Daten hinzufügen → SharePoint → IMS+ → **`RG_Tage`**.
-3. **Vorab-Test V1:** In der Vorschau einen Testrundgang „fertig“ machen, auf der Startseite „Tag abschließen“, unterschreiben. Die App muss selbst zu „Rundgang“ → „Protokoll“ springen. Bleibt sie auf „Rundgang“ stehen, löst `Select` den unsichtbaren Knopf nicht aus → `btnRuAbschluss.Visible` auf `varTagErwartet = varDurchID` setzen und dem Analyse-Chat melden.
+3. **Test V1 nach dem Einsetzen (vor allen anderen Tests):** einen Testrundgang „fertig“ machen, auf der Startseite „Tag abschließen“, unterschreiben. Die App muss selbst zu „Rundgang“ → „Protokoll“ springen. Bleibt sie auf „Rundgang“ stehen: Stand notieren und dem Analyse-Chat melden (`Select` auf einen unsichtbaren Knopf ist in der App belegt: `scrStart.OnVisible` ruft so `btnStartTagLaden` auf).
 **Reihenfolge:** A3 `App.OnStart` zuerst (danach OnStart ausführen), dann die YAML-Blöcke A2 (`btnStartTag` und `conTag` auf `scrStart`, `tmrRuTag` auf `scrRundgang`, `tmrPrTag` in `conPrKopf`), dann der Rest von A3. Vorher kurz rot: `varTag…`, `colTagHeute`, `colTagHtml`.
 
 ### A2.1 – neues Steuerelement `btnStartTag`
@@ -31,21 +32,21 @@ Stand 30.11.2026. Erzeugt mit `werkzeuge/baukasten.py` (paket32) und `werkzeuge/
     Properties:
       BorderColor: =clrErfolg
       BorderThickness: =2
-      Color: =If(!IsBlank(LookUp(colTagHeute, Status = stAbgeschlossen && TagText = varTagText)) && !!IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "fertig")), clrErfolg, Color.White)
+      Color: =If((!IsBlank(LookUp(colTagHeute, Status = stAbgeschlossen && TagText = varTagText && !IsBlank(GesamtUrl))) && !(!IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "fertig"))) && IsBlank(LookUp(colTagHeute, Status = stInArbeit && TagText = varTagText))), clrErfolg, Color.White)
       DisabledBorderColor: =clrGesperrtHell
       DisabledColor: =clrGesperrt
       DisabledFill: =clrGesperrtHell
-      DisplayMode: =If(varIsLoading || (!(!IsEmpty(galStartRundgaenge.AllItems) && IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "offen" || Zustand = "inarbeit")) && !IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "fertig" || Zustand = "abgeschlossen"))) && IsBlank(LookUp(colTagHeute, Status = stAbgeschlossen && TagText = varTagText))), DisplayMode.Disabled, DisplayMode.Edit)
-      Fill: =If(!IsBlank(LookUp(colTagHeute, Status = stAbgeschlossen && TagText = varTagText)) && !!IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "fertig")), clrKarte, clrErfolg)
+      DisplayMode: =If(varIsLoading || (!(!IsEmpty(galStartRundgaenge.AllItems) && IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "offen" || Zustand = "inarbeit")) && !IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "fertig" || Zustand = "abgeschlossen"))) && !(!IsBlank(LookUp(colTagHeute, Status = stAbgeschlossen && TagText = varTagText && !IsBlank(GesamtUrl))) && !(!IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "fertig"))) && IsBlank(LookUp(colTagHeute, Status = stInArbeit && TagText = varTagText)))), DisplayMode.Disabled, DisplayMode.Edit)
+      Fill: =If((!IsBlank(LookUp(colTagHeute, Status = stAbgeschlossen && TagText = varTagText && !IsBlank(GesamtUrl))) && !(!IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "fertig"))) && IsBlank(LookUp(colTagHeute, Status = stInArbeit && TagText = varTagText))), clrKarte, clrErfolg)
       Font: =Font.'Segoe UI'
       FontWeight: =FontWeight.Semibold
       Height: =64
       HoverColor: =Color.White
       HoverFill: =ColorFade(clrErfolg, -20%)
       OnSelect: |-
-        =If(!IsBlank(LookUp(colTagHeute, Status = stAbgeschlossen && TagText = varTagText)) && !!IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "fertig")),
-            If(IsBlank(LookUp(colTagHeute, Status = stAbgeschlossen && TagText = varTagText).GesamtUrl), Notify("Kein Gesamtbericht gespeichert.", NotificationType.Warning), Launch(LookUp(colTagHeute, Status = stAbgeschlossen && TagText = varTagText).GesamtUrl)),
-            !IsEmpty(galStartRundgaenge.AllItems) && IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "offen" || Zustand = "inarbeit")) && !IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "fertig" || Zustand = "abgeschlossen")) && !varIsLoading,
+        =If((!IsBlank(LookUp(colTagHeute, Status = stAbgeschlossen && TagText = varTagText && !IsBlank(GesamtUrl))) && !(!IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "fertig"))) && IsBlank(LookUp(colTagHeute, Status = stInArbeit && TagText = varTagText))),
+            Launch(LookUp(colTagHeute, Status = stAbgeschlossen && TagText = varTagText && !IsBlank(GesamtUrl)).GesamtUrl),
+            (!IsEmpty(galStartRundgaenge.AllItems) && IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "offen" || Zustand = "inarbeit")) && !IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "fertig" || Zustand = "abgeschlossen"))) && !varIsLoading,
             Set(varTagDa, false);
             Reset(penTagUnterschrift);
             Set(varTagOffen, true)
@@ -57,8 +58,8 @@ Stand 30.11.2026. Erzeugt mit `werkzeuge/baukasten.py` (paket32) und `werkzeuge/
       RadiusTopLeft: =8
       RadiusTopRight: =8
       Size: =18
-      Text: =If(!IsBlank(LookUp(colTagHeute, Status = stAbgeschlossen && TagText = varTagText)) && !!IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "fertig")), "✓ Tag abgeschlossen · Bericht öffnen ›", !IsEmpty(galStartRundgaenge.AllItems) && IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "offen" || Zustand = "inarbeit")) && !IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "fertig" || Zustand = "abgeschlossen")), "Tag abschließen ✓ (" & CountRows(Filter(galStartRundgaenge.AllItems, Zustand = "fertig" || Zustand = "abgeschlossen")) & " Rundgänge) ›", "Tag abschließen – noch " & CountRows(Filter(galStartRundgaenge.AllItems, Zustand = "offen" || Zustand = "inarbeit")) & " offen")
-      Visible: =!IsEmpty(galStartRundgaenge.AllItems) && (!IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "fertig")) || !IsBlank(LookUp(colTagHeute, Status = stAbgeschlossen && TagText = varTagText))) && (DateDiff(varTag, varHeute, TimeUnit.Days) >= 0 && DateDiff(varTag, varHeute, TimeUnit.Days) <= cfgNachholTage)
+      Text: =If((!IsBlank(LookUp(colTagHeute, Status = stAbgeschlossen && TagText = varTagText && !IsBlank(GesamtUrl))) && !(!IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "fertig"))) && IsBlank(LookUp(colTagHeute, Status = stInArbeit && TagText = varTagText))), "✓ Tag abgeschlossen · Bericht öffnen ›", (!IsEmpty(galStartRundgaenge.AllItems) && IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "offen" || Zustand = "inarbeit")) && !IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "fertig" || Zustand = "abgeschlossen"))) && !IsBlank(LookUp(colTagHeute, Status = stInArbeit && TagText = varTagText)), "Tag abschließen fortsetzen ›", !IsEmpty(galStartRundgaenge.AllItems) && IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "offen" || Zustand = "inarbeit")) && !IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "fertig" || Zustand = "abgeschlossen")), "Tag abschließen ✓ (" & CountRows(Filter(galStartRundgaenge.AllItems, Zustand = "fertig" || Zustand = "abgeschlossen")) & If(CountRows(Filter(galStartRundgaenge.AllItems, Zustand = "fertig" || Zustand = "abgeschlossen")) = 1, " Rundgang", " Rundgänge") & ") ›", "Tag abschließen – noch " & CountRows(Filter(galStartRundgaenge.AllItems, Zustand = "offen" || Zustand = "inarbeit")) & " offen")
+      Visible: =!IsEmpty(galStartRundgaenge.AllItems) && ((!IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "fertig"))) || !IsBlank(LookUp(colTagHeute, Status = stAbgeschlossen && TagText = varTagText && !IsBlank(GesamtUrl))) || !IsBlank(LookUp(colTagHeute, Status = stInArbeit && TagText = varTagText))) && (DateDiff(varTag, varHeute, TimeUnit.Days) >= 0 && DateDiff(varTag, varHeute, TimeUnit.Days) <= cfgNachholTage)
       Width: =Parent.Width - 48
       X: =24
       Y: =Parent.Height - If(conStartOffen.Visible, 96, 0) - 76
@@ -160,7 +161,7 @@ Stand 30.11.2026. Erzeugt mit `werkzeuge/baukasten.py` (paket32) und `werkzeuge/
               Font: =Font.'Segoe UI'
               Height: =28
               Size: =14
-              Text: =varPruefer.Name & "  ·  " & Text(Today(), "dd.mm.yyyy")
+              Text: =varPruefer.Name & "  ·  " & Text(varTag, "dd.mm.yyyy")
               Width: =Parent.Width - 40
               X: =20
               Y: =616
@@ -189,7 +190,7 @@ Stand 30.11.2026. Erzeugt mit `werkzeuge/baukasten.py` (paket32) und `werkzeuge/
               RadiusTopRight: =8
               Size: =15
               Text: ="Löschen"
-              Width: =130
+              Width: =120
               X: =20
               Y: =Parent.Height - 76
         - btnTagAbbrechen:
@@ -215,8 +216,8 @@ Stand 30.11.2026. Erzeugt mit `werkzeuge/baukasten.py` (paket32) und `werkzeuge/
               RadiusTopRight: =8
               Size: =15
               Text: ="Abbrechen"
-              Width: =150
-              X: =162
+              Width: =140
+              X: =152
               Y: =Parent.Height - 76
         - btnTagOk:
             Control: Classic/Button@2.2.0
@@ -249,7 +250,7 @@ Stand 30.11.2026. Erzeugt mit `werkzeuge/baukasten.py` (paket32) und `werkzeuge/
                     With({t: LookUp(RG_Tage, Title = "T-" & varTagText & If(varTagTest, "-TEST", "")), aus: Concat(Filter(galStartRundgaenge.AllItems, Zustand = "ausgelassen") As a, a.Title & ": " & Coalesce(a.Durch.AusgelassenGrund, ""), Char(10))},
                         If(IsBlank(t.ID),
                             If(IsError(Patch(RG_Tage, Defaults(RG_Tage), {Title: "T-" & varTagText & If(varTagTest, "-TEST", ""), TagText: varTagText, PrueferName: varPruefer.Name, PrueferEmail: varPruefer.Email, Status: stInArbeit, UnterschriftName: varPruefer.Name, UnterschriftZeit: Now(), Ausgelassen: aus, TestDatensatz: varTagTest})), Set(varPatchFehler, true)),
-                            If(IsError(Patch(RG_Tage, t, {PrueferName: varPruefer.Name, PrueferEmail: varPruefer.Email, Status: stInArbeit, UnterschriftName: varPruefer.Name, UnterschriftZeit: Now(), Ausgelassen: aus})), Set(varPatchFehler, true))
+                            If(IsError(Patch(RG_Tage, t, {PrueferName: varPruefer.Name, PrueferEmail: varPruefer.Email, Status: stInArbeit, UnterschriftName: varPruefer.Name, UnterschriftZeit: Now(), Ausgelassen: aus, GesendetAm: Blank(), GesamtUrl: ""})), Set(varPatchFehler, true))
                         )
                     );
                     Refresh(RG_Tage);
@@ -262,7 +263,7 @@ Stand 30.11.2026. Erzeugt mit `werkzeuge/baukasten.py` (paket32) und `werkzeuge/
                         Set(varTagLauf, true);
                         Set(varTagErwartet, 0);
                         Set(varDurchID, First(colTagQueue).ID);
-                        Notify("Tag wird abgeschlossen: " & CountRows(colTagQueue) & " Rundgänge, bitte warten …", NotificationType.Information);
+                        Notify("Tag wird abgeschlossen: " & CountRows(colTagQueue) & If(CountRows(colTagQueue) = 1, " Rundgang", " Rundgänge") & ", bitte warten …", NotificationType.Information);
                         Navigate(scrRundgang, ScreenTransition.None)
                     )
                 )
@@ -274,8 +275,8 @@ Stand 30.11.2026. Erzeugt mit `werkzeuge/baukasten.py` (paket32) und `werkzeuge/
               RadiusTopRight: =8
               Size: =15
               Text: ="Unterschreiben und Tag abschließen"
-              Width: =Parent.Width - 344
-              X: =324
+              Width: =Parent.Width - 324
+              X: =304
               Y: =Parent.Height - 76
 ```
 
@@ -296,6 +297,7 @@ Stifteingabe `penTagUnterschrift` ist im YAML enthalten (klassische Stifteingabe
         If(varTagLauf,
             If(varDurch.Status = stAbgeschlossen,
                 Set(varTagErwartet, varDurchID);
+                Set(varTagLauf, false);
                 Navigate(scrProtokoll, ScreenTransition.None),
                 (varDurch.Status = stInArbeit && Coalesce(varDurch.Fertig, false)) || varDurch.Status = stAbschluss,
                 Set(varTagErwartet, varDurchID);
@@ -325,9 +327,12 @@ Stifteingabe `penTagUnterschrift` ist im YAML enthalten (klassische Stifteingabe
       Height: =10
       OnTimerEnd: |-
         =If(varTagLauf && !varIsLoading && !varArchivStart && DateDiff(varProtokollZeit, Now(), TimeUnit.Seconds) >= 3,
-            If(IsBlank(varDurch.ProtokollUrl),
+            If(IsBlank(varDurch.ProtokollUrl) && varTagLeer < 2,
+                Set(varTagLeer, varTagLeer + 1),
+                IsBlank(varDurch.ProtokollUrl),
                 Set(varTagLauf, false);
                 Set(varTagErwartet, 0);
+                Set(varTagSig, false);
                 Notify("Tagesabschluss angehalten: Das Protokoll „" & varDurch.RundgangName & "“ wurde nicht archiviert. Bitte „Archivieren“ tippen und danach auf der Startseite erneut „Tag abschließen“.", NotificationType.Error),
                 Collect(colTagHtml, {ID: varDurchID, Name: varDurch.RundgangName, NIO: Coalesce(varDurch.AnzahlNIO, 0), Html: htmProtokoll.HtmlText});
                 RemoveIf(colTagQueue, ID = varDurchID);
@@ -342,7 +347,7 @@ Stifteingabe `penTagUnterschrift` ist im YAML enthalten (klassische Stifteingabe
                         If(IsError(RG_Protokoll_archivieren.Run("<div style='font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#1B1B1F'>" &
                             "<div style='border-bottom:3px solid #171496;color:#171496;padding:14px 16px'>" &
                                 "<div style='font-size:22px;font-weight:600'>Rundgangbericht " & fnTagAnzeige(DateValue(varTagText)) & "</div>" &
-                                "<div>Prüfer: " & fnHtml(varPruefer.Name) & " · " & CountRows(colTagHtml) & " Rundgänge · <b>" & Sum(colTagHtml, NIO) & " n.i.O.</b></div>" &
+                                "<div>Prüfer: " & fnHtml(varPruefer.Name) & " · " & CountRows(colTagHtml) & If(CountRows(colTagHtml) = 1, " Rundgang", " Rundgänge") & " · <b>" & Sum(colTagHtml, NIO) & " n.i.O.</b></div>" &
                             "</div>" &
                             "<ul>" & Concat(colTagHtml, "<li>" & fnHtml(Name) & ": " & NIO & " n.i.O.</li>") & "</ul>" &
                             With({aus: LookUp(RG_Tage, ID = varTagID).Ausgelassen}, If(Trim(Coalesce(aus, "")) = "", "", "<p><b>Ausgelassen:</b><br>" & Substitute(fnHtml(aus), Char(10), "<br>") & "</p>")) &
@@ -359,7 +364,7 @@ Stifteingabe `penTagUnterschrift` ist im YAML enthalten (klassische Stifteingabe
                     Set(varIsLoading, false);
                     If(varPatchFehler,
                         Notify("Alle Rundgänge sind abgeschlossen, aber der Gesamtbericht konnte nicht erstellt werden. Bitte auf der Startseite erneut „Tag abschließen“.", NotificationType.Error),
-                        Notify("Tag abgeschlossen · " & CountRows(colTagHtml) & " Rundgänge · " & Sum(colTagHtml, NIO) & " Mängel. Gesamtbericht erstellt.", NotificationType.Success)
+                        Notify("Tag abgeschlossen · " & CountRows(colTagHtml) & If(CountRows(colTagHtml) = 1, " Rundgang · ", " Rundgänge · ") & Sum(colTagHtml, NIO) & " Mängel. Gesamtbericht erstellt.", NotificationType.Success)
                     );
                     Navigate(scrStart, ScreenTransition.None)
                 )
@@ -423,6 +428,7 @@ Set(varTagSig; false);;
 Set(varTagErwartet; 0);;
 Set(varTagID; 0);;
 Set(varTagTest; false);;
+Set(varTagLeer; 0);;
 Set(varUnterschriftOffen; false);;
 Set(varUnterschriftDa; false);;
 Set(varUnterschriftBild; "");;
@@ -438,40 +444,14 @@ Set(varUnterschriftUrl; "")
 +Set(varTagErwartet; 0);;
 +Set(varTagID; 0);;
 +Set(varTagTest; false);;
++Set(varTagLeer; 0);;
 ```
 
-**Kurz erklärt:** Startwerte für „Tag abschließen“ (`varTagOffen`, `varTagDa`, `varTagLauf`, `varTagStart`, `varTagSig`, `varTagErwartet`, `varTagID`, `varTagTest`).
+**Kurz erklärt:** Startwerte für „Tag abschließen“ (`varTagOffen`, `varTagDa`, `varTagLauf`, `varTagStart`, `varTagSig`, `varTagErwartet`, `varTagID`, `varTagTest`, `varTagLeer`).
 
 **Nachprüfen:** endet auf `Set(varUnterschriftUrl; "")`
 
 ### A3.2 · `btnStartTagLaden.OnSelect`
-
-**Pfad:** `scrStart › btnStartTagLaden` → OnSelect
-
-```
-Set(varIsLoading; true);;
-Concurrent(Refresh(RG_Durchfuehrungen); Refresh(RG_KategorieErgebnisse));;
-Concurrent(
-    ClearCollect(colDurchTag; Filter(RG_Durchfuehrungen; TagText = varTagText));
-    ClearCollect(colErgTag; ShowColumns(Filter(RG_KategorieErgebnisse; TagText = varTagText); DurchfuehrungID; KategorieID));
-    ClearCollect(colOffenAlt; ShowColumns(Filter(RG_Durchfuehrungen; Status = stInArbeit || Status = stAbschluss); ID; Title; RundgangID; RundgangName; TagText; TestDatensatz));
-    ClearCollect(colTagHeute; Filter(RG_Tage; TagText = varTagText))
-);;
-Set(varOffenNr; 1);;
-Set(varIsLoading; false)
-```
-
-```diff
--    ClearCollect(colOffenAlt; ShowColumns(Filter(RG_Durchfuehrungen; Status = stInArbeit || Status = stAbschluss); ID; Title; RundgangID; RundgangName; TagText; TestDatensatz))
-+    ClearCollect(colOffenAlt; ShowColumns(Filter(RG_Durchfuehrungen; Status = stInArbeit || Status = stAbschluss); ID; Title; RundgangID; RundgangName; TagText; TestDatensatz));
-+    ClearCollect(colTagHeute; Filter(RG_Tage; TagText = varTagText))
-```
-
-**Kurz erklärt:** Lädt zusätzlich den Tageseintrag aus `RG_Tage` (für „✓ Tag abgeschlossen · Bericht öffnen“).
-
-**Nachprüfen:** endet auf `Set(varIsLoading; false)`
-
-### A3.3 · `btnStartTagLaden.OnSelect`
 
 **Pfad:** `scrStart › btnStartTagLaden` → OnSelect
 
@@ -491,11 +471,46 @@ Set(varIsLoading; false)
 ```diff
 -Concurrent(Refresh(RG_Durchfuehrungen); Refresh(RG_KategorieErgebnisse));;
 +Concurrent(Refresh(RG_Durchfuehrungen); Refresh(RG_KategorieErgebnisse); Refresh(RG_Tage));;
+-    ClearCollect(colOffenAlt; ShowColumns(Filter(RG_Durchfuehrungen; Status = stInArbeit || Status = stAbschluss); ID; Title; RundgangID; RundgangName; TagText; TestDatensatz))
++    ClearCollect(colOffenAlt; ShowColumns(Filter(RG_Durchfuehrungen; Status = stInArbeit || Status = stAbschluss); ID; Title; RundgangID; RundgangName; TagText; TestDatensatz));
++    ClearCollect(colTagHeute; Filter(RG_Tage; TagText = varTagText))
 ```
 
-**Kurz erklärt:** Lädt zusätzlich den Tageseintrag aus `RG_Tage` (für „✓ Tag abgeschlossen · Bericht öffnen“).
+**Kurz erklärt:** Lädt zusätzlich den Tageseintrag aus `RG_Tage` (für „✓ Tag abgeschlossen · Bericht öffnen“ und „fortsetzen“).
 
 **Nachprüfen:** endet auf `Set(varIsLoading; false)`
+
+### A3.3 · `scrStart.OnVisible`
+
+**Pfad:** `scrStart` → OnVisible
+
+```
+Set(varIsLoading; true);;
+Set(varAusArchiv; false);;
+Set(varTagLauf; false);;
+Set(varTagStart; false);;
+Set(varTagErwartet; 0);;
+Set(varTagSig; false);;
+If(IsBlank(varHeute) || varHeute <> Today(); Set(varHeute; Today());; Set(varTag; Today()));;
+Set(varTagText; Text(varTag; "yyyy-mm-dd"));;
+Concurrent(
+    ClearCollect(colRundgaenge; Filter(RG_Rundgaenge; Aktiv = true));
+    ClearCollect(colPlan; Filter(RG_Plan; Aktiv = true));
+    ClearCollect(colPrueferAlle; ShowColumns(RG_Pruefer; ID; Title; Email; Aktiv))
+);;
+Select(btnStartTagLaden)
+```
+
+```diff
++Set(varTagLauf; false);;
++Set(varTagStart; false);;
++Set(varTagErwartet; 0);;
++Set(varTagSig; false);;
+```
+
+**Kurz erklärt:** Neu nach `Set(varAusArchiv, false);`: beendet einen laufenden Tagesablauf. Der Ablauf kommt erst am Ende auf die Startseite; wer vorher dorthin kommt (Zurück, Neustart), hat ihn abgebrochen.
+
+**Nachprüfen:** endet auf `Select(btnStartTagLaden)`
 
 ### A3.4 · `galStartRundgaenge.Height`
 
@@ -579,7 +594,62 @@ Parent.Width - 48
 
 **Nachprüfen:** endet auf `Parent.Width - 48`
 
-### A3.8 · `btnRuAbschluss.OnSelect`
+### A3.8 · `conRuLaden.Visible`
+
+**Pfad:** `scrRundgang › conRuLaden` → Visible
+
+```
+varIsLoading || varWeiter || varTagStart
+```
+
+```diff
+-varIsLoading || varWeiter
++varIsLoading || varWeiter || varTagStart
+```
+
+**Kurz erklärt:** Das Ladefenster deckt die Rundgang-Übersicht auch in der kurzen Wartezeit des Tagesablaufs ab (nichts antippbar).
+
+**Nachprüfen:** endet auf `varIsLoading || varWeiter || varTagStart`
+
+### A3.9 · `btnRuZurueck.OnSelect`
+
+**Pfad:** `scrRundgang › conRuKopf › btnRuZurueck` → OnSelect
+
+```
+Set(varTagErwartet; 0);;
+Set(varTagSig; false);;
+If(varAusArchiv; Navigate(scrArchiv; ScreenTransition.None); Navigate(scrStart; ScreenTransition.None))
+```
+
+```diff
++Set(varTagErwartet; 0);;
++Set(varTagSig; false);;
+```
+
+**Kurz erklärt:** Vorn: Wer selbst zurück tippt, beendet den Tagesablauf (sonst würde er beim nächsten Öffnen eines Rundgangs ungefragt weiterlaufen).
+
+**Nachprüfen:** endet auf `te(scrArchiv; ScreenTransition.None); Navigate(scrStart; ScreenTransition.None))`
+
+### A3.10 · `btnRuProtokoll.OnSelect`
+
+**Pfad:** `scrRundgang › conRuKopf › btnRuProtokoll` → OnSelect
+
+```
+Set(varTagErwartet; 0);;
+Set(varTagSig; false);;
+Navigate(scrProtokoll; ScreenTransition.None)
+```
+
+```diff
++Set(varTagErwartet; 0);;
++Set(varTagSig; false);;
+```
+
+**Kurz erklärt:** Vorn: Ein von Hand geöffnetes Protokoll setzt keinen Tagesablauf fort.
+
+**Nachprüfen:** endet auf `Navigate(scrProtokoll; ScreenTransition.None)`
+
+### A3.11 · `btnRuAbschluss.OnSelect`
 
 **Pfad:** `scrRundgang › conRuFuss › btnRuAbschluss` → OnSelect
 
@@ -693,7 +763,7 @@ If(!varIsLoading && Now() >= varSperreBis;
 
 **Nachprüfen:** endet auf `)`
 
-### A3.9 · `btnRuUOk.OnSelect`
+### A3.12 · `btnRuUOk.OnSelect`
 
 **Pfad:** `scrRundgang › conRuUnterschrift › conRuUKarte › btnRuUOk` → OnSelect
 
@@ -716,7 +786,7 @@ If(varUnterschriftDa && !varIsLoading;
 
 **Nachprüfen:** endet auf `)`
 
-### A3.10 · `scrProtokoll.OnVisible`
+### A3.13 · `scrProtokoll.OnVisible`
 
 **Pfad:** `scrProtokoll` → OnVisible
 
@@ -731,26 +801,45 @@ Concurrent(
 );;
 Set(varIsLoading; false);;
 Set(varArchivStart; !varAusArchiv && varDurch.Status = stAbgeschlossen && IsBlank(varDurch.ProtokollUrl));;
+Set(varTagLeer; 0);;
 Set(varTagLauf; varTagErwartet > 0 && varTagErwartet = varDurchID)
 ```
 
 ```diff
 -Set(varArchivStart; !varAusArchiv && varDurch.Status = stAbgeschlossen && IsBlank(varDurch.ProtokollUrl))
 +Set(varArchivStart; !varAusArchiv && varDurch.Status = stAbgeschlossen && IsBlank(varDurch.ProtokollUrl));;
++Set(varTagLeer; 0);;
 +Set(varTagLauf; varTagErwartet > 0 && varTagErwartet = varDurchID)
 ```
 
-**Kurz erklärt:** Am Ende: setzt den Tagesablauf fort, wenn dieses Protokoll gerade dran ist.
+**Kurz erklärt:** Am Ende: setzt den Tagesablauf fort, wenn dieses Protokoll gerade dran ist. `varTagLeer` zählt, wie oft der Link noch fehlt (erst beim dritten Mal Abbruch).
 
 **Nachprüfen:** endet auf `Set(varTagLauf; varTagErwartet > 0 && varTagErwartet = varDurchID)`
+
+### A3.14 · `conPrLaden.Visible`
+
+**Pfad:** `scrProtokoll › conPrLaden` → Visible
+
+```
+varIsLoading || varTagLauf
+```
+
+```diff
+-varIsLoading
++varIsLoading || varTagLauf
+```
+
+**Kurz erklärt:** Ebenso auf dem Protokoll, solange der Tagesablauf dort wartet.
+
+**Nachprüfen:** endet auf `varIsLoading || varTagLauf`
 
 ## Teil C – Flow „RG_Wochenbericht“ (Power Automate, Josias)
 
 1. Neuer Flow **„Geplanter Cloud-Flow“**, Name `RG_Wochenbericht`, Wiederholung **1 Woche, Freitag 14:00** (Zeitzone Berlin).
 2. **SharePoint › Elemente abrufen:** Website IMS+, Liste `RG_Tage`, Filterabfrage: `Status eq 'Abgeschlossen' and TestDatensatz eq 0 and GesendetAm eq null`.
 3. **Bedingung:** `length(body('Elemente_abrufen')?['value'])` ist größer als 0 (sonst nichts tun).
-4. **HTML-Tabelle erstellen** aus dem Wert, Spalten benutzerdefiniert: Datum = `TagText`, Prüfer = `PrueferName`, Mängel = `AnzahlMaengel`, Ausgelassen = `Ausgelassen`, Bericht = `GesamtUrl`.
-5. **Office 365 Outlook › E-Mail senden (V2)** an Eduard, Betreff „Rundgänge KW …“, Text: kurzer Satz + die Tabelle.
+4. **HTML-Tabelle erstellen** aus dem Wert, Spalten benutzerdefiniert: Datum = `TagText`, Prüfer = `PrueferName`, Mängel = `AnzahlMaengel`, Ausgelassen = Ausdruck `replace(coalesce(item()?['Ausgelassen'], ''), decodeUriComponent('%0A'), ' · ')` (die Tabelle zeigt keine Zeilenumbrüche), Bericht = `GesamtUrl` (Outlook macht den Link meist klickbar).
+5. **Office 365 Outlook › E-Mail senden (V2)** an Eduard, Betreff als Ausdruck: `concat('Rundgänge bis ', formatDateTime(convertFromUtc(utcNow(), 'W. Europe Standard Time'), 'dd.MM.yyyy'))`, Text: kurzer Satz + die Tabelle.
 6. **Auf alle anwenden** (Wert aus Schritt 2): **SharePoint › Element aktualisieren** `RG_Tage`, ID = ID, `GesendetAm` = `utcNow()`.
 7. Zum Testen: einmal manuell auslösen, Mail prüfen; danach `GesendetAm` der Testzeilen wieder leeren.
 
@@ -761,19 +850,25 @@ Offen bei Josias/Eduard: Wochentag und ob zusätzlich Mails je Tag gewünscht si
 | # | Schritt | erwartet |
 |---|---|---|
 | T1 | Testtag: 2 Testrundgänge, einer fertig, einer offen | unten grau „Tag abschließen – noch 1 offen“ |
-| T2 | zweiten auslassen (Grund) | Knopf grün „Tag abschließen ✓ (1 Rundgänge) ›“ |
+| T2 | zweiten auslassen (Grund) | Knopf grün „Tag abschließen ✓ (1 Rundgang) ›“ |
 | T3 | Knopf → Fenster | Liste: „✓ … – n Kategorien“, „⊘ … – ausgelassen: Grund“; „Unterschreiben …“ gesperrt bis gezeichnet |
 | T4 | unterschreiben → „Unterschreiben und Tag abschließen“ | App wechselt selbst Rundgang → Protokoll → (nächster) → Startseite; Meldung „Tag abgeschlossen · …“ |
-| T5 | SharePoint prüfen | Durchführung `Abgeschlossen`, Mängel angelegt, `RG_Unterschriften` je Rundgang, Einzel-PDF im Tagesordner, `RG_Tage`-Zeile `Abgeschlossen` mit `GesamtUrl`, `Ausgelassen` = „Name: Grund“ |
+| T5 | SharePoint prüfen | Durchführung `Abgeschlossen`, Mängel angelegt, `RG_Unterschriften` je Rundgang, Einzel-PDF im Tagesordner, beim Rundgang mit einer **n.i.O.-Antwort** (vorher in T1 eintragen) ein Mangel in `RG_Maengel`, `RG_Tage`-Zeile `Abgeschlossen` mit `GesamtUrl`, `Ausgelassen` = „Name: Grund“ |
 | T6 | Startseite: „✓ Tag abgeschlossen · Bericht öffnen ›“ | Gesamt-PDF: Deckblatt (Übersicht, Ausgelassene, Unterschrift), dann jedes Protokoll auf eigener Seite |
-| T7 | Abbruch simulieren: während des Ablaufs WLAN aus | Meldung „angehalten …“; WLAN an, „Tag abschließen“ erneut → macht weiter, keine doppelten Mängel |
-| T8 | Nach dem Tagesabschluss noch einen Rundgang fertig machen | Knopf wieder „Tag abschließen ✓“; erneuter Abschluss erstellt einen neuen Gesamtbericht mit allen Rundgängen |
+| T7 | Flow `RG_Protokoll_archivieren` in Power Automate **ausschalten**, Tag mit 2 fertigen Rundgängen abschließen | Meldung „angehalten … nicht archiviert“; Startseite: „Tag abschließen fortsetzen ›“. Flow einschalten, fortsetzen, unterschreiben → läuft durch, keine doppelten Mängel, Gesamtbericht mit beiden |
+| T7b | Während des Ablaufs (Ladefenster) nichts antippbar; App mitten im Ablauf schließen und neu öffnen | Ablauf beendet; Knopf „Tag abschließen fortsetzen ›“ oder „Tag abschließen ✓“; fortsetzen läuft durch |
+| T7c | Danach einen schon abgeschlossenen Rundgang von Hand öffnen → „Protokoll“ → zurück | nichts läuft von selbst weiter, keine Meldung „Tag …“ |
+| T7d | Tag, an dem alle Rundgänge ausgelassen sind | kein Knopf „Tag abschließen“ (offene Frage an Josias, siehe unten) |
+| T7e | Vortag (innerhalb `cfgNachholTage`) auf der Startseite wählen, fertigen Rundgang abschließen | Fenstertitel „Tag abschließen: <Datum>“, Name-Zeile mit dem Vortag, `RG_Tage.TagText` = Vortag |
+| T8 | Nach dem Tagesabschluss einen ausgelassenen Rundgang „Doch machen“ und fertig machen | Knopf wieder „Tag abschließen ✓“; erneuter Abschluss erstellt einen neuen Gesamtbericht mit allen Rundgängen |
 | T9 | „Rundgang fertig“ in der Rundgang-Übersicht | ganze Breite, kein „Einzeln abschließen“ mehr |
-| T10 | Flow einmal manuell | Mail an Eduard mit Tabelle und Links; `GesendetAm` gefüllt |
+| T10 | Flow einmal manuell | Mail an Eduard mit Tabelle und Links; `GesendetAm` gefüllt; nach T8 erneuter Abschluss → `GesendetAm` wieder leer |
+
+Offen bei Josias: Tag nur mit ausgelassenen Rundgängen abschließbar? Gemischter Tag (Test + echt) – heute landet ein Testrundgang dann im echten Bericht. Vortage über `cfgNachholTage` hinaus.
 
 ## Rückweg
 
-1. `btnStartTag`, `conTag`, `tmrRuTag`, `tmrPrTag` löschen. 2. Vorher-Fassungen aus dem Anhang einsetzen (dann ist „Einzeln abschließen“ wieder da). Liste `RG_Tage` darf bleiben.
+1. Zuerst die Vorher-Fassungen aus dem Anhang einsetzen (dann ist „Einzeln abschließen“ wieder da). 2. Danach `btnStartTag`, `conTag`, `tmrRuTag`, `tmrPrTag` löschen (umgekehrt würden die alten Verweise kurz rot). Liste `RG_Tage` darf bleiben.
 
 ## Anhang – Vorher-Fassungen
 
@@ -837,19 +932,19 @@ Set(varOffenNr; 1);;
 Set(varIsLoading; false)
 ```
 
-**Rundgang DEV `btnStartTagLaden.OnSelect` vorher**
+**Rundgang DEV `scrStart.OnVisible` vorher**
 
 ```
 Set(varIsLoading; true);;
-Concurrent(Refresh(RG_Durchfuehrungen); Refresh(RG_KategorieErgebnisse));;
+Set(varAusArchiv; false);;
+If(IsBlank(varHeute) || varHeute <> Today(); Set(varHeute; Today());; Set(varTag; Today()));;
+Set(varTagText; Text(varTag; "yyyy-mm-dd"));;
 Concurrent(
-    ClearCollect(colDurchTag; Filter(RG_Durchfuehrungen; TagText = varTagText));
-    ClearCollect(colErgTag; ShowColumns(Filter(RG_KategorieErgebnisse; TagText = varTagText); DurchfuehrungID; KategorieID));
-    ClearCollect(colOffenAlt; ShowColumns(Filter(RG_Durchfuehrungen; Status = stInArbeit || Status = stAbschluss); ID; Title; RundgangID; RundgangName; TagText; TestDatensatz));
-    ClearCollect(colTagHeute; Filter(RG_Tage; TagText = varTagText))
+    ClearCollect(colRundgaenge; Filter(RG_Rundgaenge; Aktiv = true));
+    ClearCollect(colPlan; Filter(RG_Plan; Aktiv = true));
+    ClearCollect(colPrueferAlle; ShowColumns(RG_Pruefer; ID; Title; Email; Aktiv))
 );;
-Set(varOffenNr; 1);;
-Set(varIsLoading; false)
+Select(btnStartTagLaden)
 ```
 
 **Rundgang DEV `galStartRundgaenge.Height` vorher**
@@ -886,6 +981,24 @@ true
 
 ```
 (Parent.Width - 60) * 0,62
+```
+
+**Rundgang DEV `conRuLaden.Visible` vorher**
+
+```
+varIsLoading || varWeiter
+```
+
+**Rundgang DEV `btnRuZurueck.OnSelect` vorher**
+
+```
+If(varAusArchiv; Navigate(scrArchiv; ScreenTransition.None); Navigate(scrStart; ScreenTransition.None))
+```
+
+**Rundgang DEV `btnRuProtokoll.OnSelect` vorher**
+
+```
+Navigate(scrProtokoll; ScreenTransition.None)
 ```
 
 **Rundgang DEV `btnRuAbschluss.OnSelect` vorher**
@@ -1016,5 +1129,11 @@ Concurrent(
 );;
 Set(varIsLoading; false);;
 Set(varArchivStart; !varAusArchiv && varDurch.Status = stAbgeschlossen && IsBlank(varDurch.ProtokollUrl))
+```
+
+**Rundgang DEV `conPrLaden.Visible` vorher**
+
+```
+varIsLoading
 ```
 
