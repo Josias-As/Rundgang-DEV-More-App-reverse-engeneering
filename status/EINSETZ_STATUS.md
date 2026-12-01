@@ -11,8 +11,16 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 | Paket | App | Stand | Geprüft durch | Offen |
 |---|---|---|---|---|
 | 28 Prüferauswahl | DEV + Builder | ✅ eingebaut 30.11. | Export-Abgleich DEV (16/16 Formeln) und Builder (scrPruefer, btnKoPruefer, Daten, R1, R2); Tests DEV 1–7 und Builder 1–6 von Josias ok | Abschluss mit Unterschrift im Testlauf (UnterschriftName = gewählter Prüfer) |
-| 30 Vorschau weg | Builder | 🟡 eingebaut 30.11. | – (Export steht aus) | Export-Abgleich, Test T1–T4 |
-| 29 Mängel im Builder | Builder | 🟡 eingebaut 30.11. | – (Export steht aus) | Export-Abgleich, Test T1–T15 (Erledigen nur an Test-Mangel) |
+| 30 Vorschau weg | Builder | ✅ eingebaut 30.11., Export 01.12. abgeglichen | Export-Abgleich: 13 Steuerelemente weg, galPr.Height/Y, lblPrLeer.Y, lblPrTitel.Y gleich | Test T1–T4 (Josias) |
+| 29 Mängel im Builder | Builder | 🟡 eingebaut 30.11., Export 01.12. abgeglichen, 2 Lagewerte falsch | scrMaengel 1218 Werte gleich; Abweichungen: galMg.Y 193 statt 248 (Zeile überdeckt Kacheln, Studio verschiebt Galerien beim Einfügen, E-05), txtMgSuche.X 1046 statt 1094 (überlappt ddMgRg) | Josias setzt beide Werte, Test T1–T15 |
+
+---
+
+## 01.12.2026 · Export-Abgleich Builder (Paket 29 und 30)
+
+- Export `RundgangBuilder_01.12.2026_20261201074017.zip`. Paket 30: alles gleich. Paket 29: `App.Formulas`, `App.OnStart`, `scrListe.OnVisible`, `btnLiMaengel` (in `conLiKopf`), Datenquelle `RG_Maengel` da; `scrMaengel` 1218 Werte gleich, 71 fehlen (Studio-Standardwerte).
+- **Abweichungen:** `galMg.Y` = 193 (Soll 248) – Josias sah die Listenzeile über den Kacheln; `txtMgSuche.X` = 1046 (Soll 1094) – Suchfeld überlappt die Rundgang-Auswahl. Gleiches Muster wie `galPfSuche.Y` 193 statt 204 in Paket 28 (Studio verschiebt Galerien beim Einfügen). Josias setzt beide Werte von Hand.
+- Merke für künftige Pakete: Nach dem Einfügen von YAML mit Galerien immer Y/Height prüfen (steht in CLAUDE.md §4).
 
 ---
 
