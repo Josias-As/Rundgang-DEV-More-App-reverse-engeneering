@@ -11,11 +11,19 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 | Paket | App | Stand | Geprüft durch | Offen |
 |---|---|---|---|---|
 | 28 Prüferauswahl | DEV + Builder | ✅ eingebaut 30.11. | Export-Abgleich DEV (16/16 Formeln) und Builder (scrPruefer, btnKoPruefer, Daten, R1, R2); Tests DEV 1–7 und Builder 1–6 von Josias ok | Abschluss mit Unterschrift im Testlauf (UnterschriftName = gewählter Prüfer) |
+| 34 Fix Unterschrift | DEV | ✅ eingebaut und getestet 01.12. | Test T1–T4 von Josias bestanden (kein × mehr, Knopf gesperrt bis gezeichnet, Löschen sperrt wieder) | – |
 | 33 Lange Texte | DEV | ⏳ gebaut 01.12. (Einsetz-Chat), nicht eingebaut | Generator 0 Fehler, Mutation 13/13 + 9/9, Logik 124/0; selbst geprüft, keine unabhängige Prüfung | Einbau 23 Properties, Test T1–T7 |
 | 32 Tagesrundgang Teil B | DEV | 🟡 eingebaut 01.12., Tests offen | Studio 0 Fehler nach dem Einsetzen | Test V1 (Ablauf springt selbst bis Startseite), T1–T10, Wochen-Flow (Teil C, Josias), Export-Abgleich |
 | 31 Tagesrundgang Teil A | DEV | 🟡 eingebaut 01.12., Tests offen | Vorher-Fassungen (15/16 gleich, 1 = Standardwert) vor dem Einbau mit Export 30.11. verglichen; Studio 0 Fehler nach Datenquelle-Aktualisieren | Tests T1–T12 (v.a. T9 = Praxistest Paket 28, T11 Löschrecht Gerätekonto), Export-Abgleich |
 | 30 Vorschau weg | Builder | ✅ eingebaut 30.11., Export 01.12. abgeglichen | Export-Abgleich: 13 Steuerelemente weg, galPr.Height/Y, lblPrLeer.Y, lblPrTitel.Y gleich | Test T1–T4 (Josias) |
 | 29 Mängel im Builder | Builder | 🟡 eingebaut 30.11., Export 01.12. abgeglichen, 2 Lagewerte falsch | scrMaengel 1218 Werte gleich; Abweichungen: galMg.Y 193 statt 248 (Zeile überdeckt Kacheln, Studio verschiebt Galerien beim Einfügen, E-05), txtMgSuche.X 1046 statt 1094 (überlappt ddMgRg) | Josias setzt beide Werte, Test T1–T15 |
+
+---
+
+## 01.12.2026 · Paket 34 Fix Unterschrift (✅)
+
+- `penTagUnterschrift.ShowControls` = false (Vorab-Test: Property vorhanden). Josias getestet: funktioniert, Tagesabschluss ohne Unterschrift nicht mehr möglich. Der Fund von heute früh (Stiftfeld-× lässt den Knopf aktiv) ist damit behoben; die Zusatzbedingung `!IsBlank(penTagUnterschrift.Image)` in `btnTagOk.DisplayMode` bleibt (wirkungslos).
+- Testläufe 39/40 danach noch zweimal auf InArbeit zurückgesetzt (Unterschriften, Mängel, Tageszeile in den Papierkorb).
 
 ---
 
