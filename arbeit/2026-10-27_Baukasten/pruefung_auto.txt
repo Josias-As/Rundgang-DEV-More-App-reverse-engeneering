@@ -1985,6 +1985,30 @@
   tmrPrTag.Start                   ok
   tmrPrTag.Visible                 ok
   tmrPrTag.Width                   ok
+== Paket 33: 23 Properties, neue Steuerelemente: -
+  lblKaFrage.AutoHeight            ok
+  lblKaHinweis.AutoHeight          ok
+  lblKaHinweis.Y                   ok
+  conKaKarte.Height                ok
+  btnKaDatumLeeren.Y               ok
+  btnKaFoto.Y                      ok
+  btnKaIO.Y                        ok
+  btnKaNIO.Y                       ok
+  btnKaNM.Y                        ok
+  cboKaMehrfach.Y                  ok
+  ddKaAuswahl.Y                    ok
+  ddKaMinute.Y                     ok
+  ddKaStunde.Y                     ok
+  dpKaDatum.Y                      ok
+  lblKaZahlInfo.Y                  ok
+  txtKaKommentar.Y                 ok
+  txtKaText.Y                      ok
+  txtKaZahl.Y                      ok
+  galStartRundgaenge.TemplateSize  ok
+  lblRgName.Y                      ok
+  lblRgName.Height                 ok
+  lblRgStatus.Y                    ok
+  conRgBalken.Y                    ok
   Paket 1: colAntworten hat in allen drei Zweigen dieselben 19 Felder
   Paket 2: colAntworten hat in allen drei Zweigen dieselben 19 Felder
   Paket 3: colAntworten hat in allen drei Zweigen dieselben 20 Felder
@@ -2013,6 +2037,7 @@
   Paket 28: colAntworten hat in allen drei Zweigen dieselben 48 Felder
   Paket 31: colAntworten hat in allen drei Zweigen dieselben 48 Felder
   Paket 32: colAntworten hat in allen drei Zweigen dieselben 48 Felder
+  Paket 33: colAntworten hat in allen drei Zweigen dieselben 48 Felder
 Aufrufe fnFehlt im Endstand: btnKaSpeichern.OnSelect, conKaKarte.BorderColor, conKaKarte.BorderThickness, lblKaFehlend.Text, lblKaFehlendAnzahl.Text
 Textbreiten (Segoe UI, Schätzung je Zeichenart, Punkt -> Pixel x 1,333):
   btnRuUOk                      309 px (+10 %) / 330 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Unterschreiben und abschließen'
