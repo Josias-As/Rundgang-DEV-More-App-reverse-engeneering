@@ -4456,7 +4456,7 @@
     "Y": "Parent.Height - 46",
     "Fill": "If(StartsWith(Self.Text, \"!\"), clrFehler, clrFehlerHell)",
     "Visible": "Self.Text <> \"\"",
-    "Text": "With({g: fnFehltGrund(ThisItem.Typ, ThisItem.Pflicht, ThisItem.Bewertung, ThisItem.WertText, ThisItem.WertZahl, ThisItem.Kommentar, ThisItem.FotoModus, CountRows(Filter(colFotos, PruefpunktID = ThisItem.PruefpunktID && !Uebernommen)) + fnLinkAnzahl(ThisItem.Fotos), ThisItem.KommentarPflicht, ThisItem.Grenzmodus, ThisItem.MinWert, ThisItem.MaxWert, ThisItem.Kritisch && !ThisItem.KritischOk)},\n    If(varZeigeFehlend && g <> \"\",\n        \"!  Noch offen: \" & Switch(g, \"Wert\", \"Antwort fehlt\", \"Kommentar\", \"Kommentar fehlt\", \"Foto\", \"Foto fehlt\", \"Bereich\", \"Wert unzulässig\", \"Uhrzeit\", \"Uhrzeit fehlt\", \"Kritisch\", \"kritisch: Bescheid bestätigen\", g),\n        ThisItem.Bewertung = \"NIO\", \"●  Mangel\",\n        \"\"\n    )\n)"
+    "Text": "With({g: fnFehltGrund(ThisItem.Typ, ThisItem.Pflicht, ThisItem.Bewertung, ThisItem.WertText, ThisItem.WertZahl, ThisItem.Kommentar, ThisItem.FotoModus, CountRows(Filter(colFotos, PruefpunktID = ThisItem.PruefpunktID && !Uebernommen)) + fnLinkAnzahl(ThisItem.Fotos), ThisItem.KommentarPflicht, ThisItem.Grenzmodus, ThisItem.MinWert, ThisItem.MaxWert, ThisItem.Kritisch && !ThisItem.KritischOk)},\n    If(varZeigeFehlend && g <> \"\",\n        \"!  Noch offen: \" & Switch(g, \"Wert\", \"Antwort fehlt\", \"Kommentar\", \"Kommentar fehlt\", \"Foto\", \"Foto fehlt\", \"Bereich\", \"Wert unzulässig\", \"Uhrzeit\", \"Uhrzeit fehlt\", \"Kritisch\", \"kritisch: Bescheid bestätigen\", g),\n        \"\"\n    )\n)"
    }
   }
  }

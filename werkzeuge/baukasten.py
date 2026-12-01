@@ -2259,7 +2259,6 @@ def paket35(st):
             'With({g: ' + grund + '},',
             '    If(varZeigeFehlend && g <> "",',
             '        "!  Noch offen: " & Switch(g, "Wert", "Antwort fehlt", "Kommentar", "Kommentar fehlt", "Foto", "Foto fehlt", "Bereich", "Wert unzulässig", "Uhrzeit", "Uhrzeit fehlt", "Kritisch", "kritisch: Bescheid bestätigen", g),',
-            '        ThisItem.Bewertung = "NIO", "●  Mangel",',
             '        ""',
             '    )',
             ')'])))

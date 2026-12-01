@@ -4,7 +4,7 @@ Stand 01.12.2026. Erzeugt vom Einsetz-Chat mit `werkzeuge/baukasten.py` (paket35
 
 ## Kurzfassung
 
-- **Neues Schild unten in der Prüfpunktkarte (`lblKaStatus`):** bei einem Mangel hellrot „●  Mangel“; nach dem ersten Speichern-Versuch bei einem Punkt, dem noch etwas fehlt, rot gefüllt mit weißer Schrift „!  Noch offen: Kommentar fehlt“ (bzw. Antwort / Foto / Uhrzeit fehlt, Wert unzulässig, kritisch: Bescheid bestätigen). Text kommt aus `fnFehltGrund` – dieselbe Regel, die das Speichern sperrt.
+- **Neues Schild unten in der Prüfpunktkarte (`lblKaStatus`):** nur bei offenen Punkten: nach dem ersten Speichern-Versuch bei einem Punkt, dem noch etwas fehlt, rot gefüllt mit weißer Schrift „!  Noch offen: Kommentar fehlt“ (bzw. Antwort / Foto / Uhrzeit fehlt, Wert unzulässig, kritisch: Bescheid bestätigen). Text kommt aus `fnFehltGrund` – dieselbe Regel, die das Speichern sperrt.
 - **Rahmen:** offener Punkt dick (4), Mangel normal (2).
 - Umfang: 1 neues Steuerelement, 2 Properties. Generator 0 Fehler. **Selbst geprüft, keine unabhängige Prüfung** (Nutzungsguthaben). Nicht in Studio getestet.
 - **UNSICHER:** `PaddingLeft` am klassischen Label und `Self.Text` in `Visible`/`Fill` – üblich, hier bisher nicht benutzt. Meldet Studio „Unknown property“, die Zeile im YAML weglassen.
@@ -36,7 +36,6 @@ Keine neuen Spalten, keine neuen Daten. **Voraussetzung: Paket 33 eingesetzt** (
         =With({g: fnFehltGrund(ThisItem.Typ, ThisItem.Pflicht, ThisItem.Bewertung, ThisItem.WertText, ThisItem.WertZahl, ThisItem.Kommentar, ThisItem.FotoModus, CountRows(Filter(colFotos, PruefpunktID = ThisItem.PruefpunktID && !Uebernommen)) + fnLinkAnzahl(ThisItem.Fotos), ThisItem.KommentarPflicht, ThisItem.Grenzmodus, ThisItem.MinWert, ThisItem.MaxWert, ThisItem.Kritisch && !ThisItem.KritischOk)},
             If(varZeigeFehlend && g <> "",
                 "!  Noch offen: " & Switch(g, "Wert", "Antwort fehlt", "Kommentar", "Kommentar fehlt", "Foto", "Foto fehlt", "Bereich", "Wert unzulässig", "Uhrzeit", "Uhrzeit fehlt", "Kritisch", "kritisch: Bescheid bestätigen", g),
-                ThisItem.Bewertung = "NIO", "●  Mangel",
                 ""
             )
         )
@@ -88,12 +87,12 @@ If(varZeigeFehlend && fnFehlt(ThisItem.Typ; ThisItem.Pflicht; ThisItem.Bewertung
 
 | # | Schritt | erwartet |
 |---|---|---|
-| T1 | Punkt auf n.i.O., Kommentar ausgefüllt | unten hellrotes Schild „●  Mangel“, Rahmen rot normal |
+| T1 | Punkt auf n.i.O., Kommentar ausgefüllt | unten hellrotes Schild kein Schild, Rahmen rot normal |
 | T2 | Punkt auf n.i.O., Kommentar leer → Speichern | Schild rot „!  Noch offen: Kommentar fehlt“, Rahmen dick |
 | T3 | Anderer Pflichtpunkt unbeantwortet → Speichern | „!  Noch offen: Antwort fehlt“, dicker Rahmen |
-| T4 | Kommentar nachtragen | Schild wechselt zu „●  Mangel“, Rahmen normal |
+| T4 | Kommentar nachtragen | Schild wechselt zu kein Schild, Rahmen normal |
 | T5 | i.O.-Punkt | kein Schild, Karte wie vorher |
-| T6 | Kategorie im Archiv/nur Ansicht öffnen | Mängel mit „●  Mangel“, keine „Noch offen“-Schilder |
+| T6 | Kategorie im Archiv/nur Ansicht öffnen | Mängel mit kein Schild, keine „Noch offen“-Schilder |
 
 ## Rückweg
 
