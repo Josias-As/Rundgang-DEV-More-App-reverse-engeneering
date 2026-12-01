@@ -248,7 +248,7 @@ Stand 01.12.2026. Erzeugt mit `werkzeuge/baukasten.py` (paket32) und `werkzeuge/
                         Set(varUnterschriftUrl, If(IsError(aRG_Foto_hochladen.Run({contentBytes: penTagUnterschrift.Image, name: datei}, datei, ordner, 0, 0, varTagTest)), "", fnSpUrl("RG_Fotos", ordner & "/" & datei)))
                     );
                     Refresh(RG_Tage);
-                    With({t: LookUp(RG_Tage, Title = "T-" & varTagText & If(varTagTest, "-TEST", "")), aus: Concat(Filter(galStartRundgaenge.AllItems, Zustand = "ausgelassen") As a, a.Title & ": " & Coalesce(a.Durch.AusgelassenGrund, ""), Char(10))},
+                    With({t: LookUp(RG_Tage, Title = "T-" & varTagText & If(varTagTest, "-TEST", "")), aus: Concat(Filter(galStartRundgaenge.AllItems, Zustand = "ausgelassen" && Coalesce(Durch.TestDatensatz, false) = varTagTest) As a, a.Title & ": " & Coalesce(a.Durch.AusgelassenGrund, ""), Char(10))},
                         If(IsBlank(t.ID),
                             If(IsError(Patch(RG_Tage, Defaults(RG_Tage), {Title: "T-" & varTagText & If(varTagTest, "-TEST", ""), TagText: varTagText, PrueferName: varPruefer.Name, PrueferEmail: varPruefer.Email, Status: stInArbeit, UnterschriftName: varPruefer.Name, UnterschriftZeit: Now(), Ausgelassen: aus, TestDatensatz: varTagTest})), Set(varPatchFehler, true)),
                             If(IsError(Patch(RG_Tage, t, {PrueferName: varPruefer.Name, PrueferEmail: varPruefer.Email, Status: stInArbeit, UnterschriftName: varPruefer.Name, UnterschriftZeit: Now(), Ausgelassen: aus, GesendetAm: Blank(), GesamtUrl: ""})), Set(varPatchFehler, true))
@@ -335,7 +335,7 @@ Stifteingabe `penTagUnterschrift` ist im YAML enthalten (klassische Stifteingabe
                 Set(varTagErwartet, 0);
                 Set(varTagSig, false);
                 Notify("Tagesabschluss angehalten: Das Protokoll „" & varDurch.RundgangName & "“ wurde nicht archiviert. Bitte „Archivieren“ tippen und danach auf der Startseite erneut „Tag abschließen“.", NotificationType.Error),
-                Collect(colTagHtml, {ID: varDurchID, Name: varDurch.RundgangName, NIO: Coalesce(varDurch.AnzahlNIO, 0), Html: htmProtokoll.HtmlText});
+                If(Coalesce(varDurch.TestDatensatz, false) = varTagTest, Collect(colTagHtml, {ID: varDurchID, Name: varDurch.RundgangName, NIO: Coalesce(varDurch.AnzahlNIO, 0), Html: htmProtokoll.HtmlText}));
                 RemoveIf(colTagQueue, ID = varDurchID);
                 Set(varTagErwartet, 0);
                 If(!IsEmpty(colTagQueue),
@@ -869,13 +869,14 @@ Offen bei Josias/Eduard: Wochentag und ob zusätzlich Mails je Tag gewünscht si
 | T7 | Flow `RG_Protokoll_archivieren` in Power Automate **ausschalten**, Tag mit 2 fertigen Rundgängen abschließen | Meldung „Tagesabschluss angehalten …“ (entweder sofort „nicht archiviert“ oder nach einigen Sekunden; beides richtig); Startseite: „Tag abschließen fortsetzen ›“. Flow einschalten, fortsetzen, unterschreiben → läuft durch, keine doppelten Mängel, Gesamtbericht mit beiden |
 | T7b | Während des Ablaufs (Ladefenster) nichts antippbar; App mitten im Ablauf schließen und neu öffnen | Ablauf beendet; Knopf „Tag abschließen fortsetzen ›“ oder „Tag abschließen ✓“; fortsetzen läuft durch |
 | T7c | Danach einen schon abgeschlossenen Rundgang von Hand öffnen → „Protokoll“ → zurück | nichts läuft von selbst weiter, keine Meldung „Tag …“ |
-| T7d | Tag, an dem alle Rundgänge ausgelassen sind | kein Knopf „Tag abschließen“ (offene Frage an Josias, siehe unten) |
+| T7d | Tag, an dem alle Rundgänge ausgelassen sind | kein Knopf „Tag abschließen“ (Entscheidung Josias 01.12.: kein Abschluss) |
+| T7f | Gemischter Tag: ein echter und ein Testrundgang fertig → Tag abschließen | beide abgeschlossen, Einzel-PDF des Tests im Testordner; Gesamtbericht und `RG_Tage` (ohne „-TEST“) enthalten nur den echten |
 | T7e | Vortag (innerhalb `cfgNachholTage`) auf der Startseite wählen, fertigen Rundgang abschließen | Fenstertitel „Tag abschließen: <Datum>“, Name-Zeile mit dem Vortag, `RG_Tage.TagText` = Vortag |
 | T8 | Nach dem Tagesabschluss einen ausgelassenen Rundgang „Doch machen“ und fertig machen | Knopf wieder „Tag abschließen ✓“; erneuter Abschluss erstellt einen neuen Gesamtbericht mit allen Rundgängen |
 | T9 | „Rundgang fertig“ in der Rundgang-Übersicht | ganze Breite, kein „Einzeln abschließen“ mehr |
 | T10 | Flow einmal manuell | Mail an Eduard mit Tabelle und Links; `GesendetAm` gefüllt; nach T8 erneuter Abschluss → `GesendetAm` wieder leer |
 
-Offen bei Josias: Tag nur mit ausgelassenen Rundgängen abschließbar? Gemischter Tag (Test + echt) – heute landet ein Testrundgang dann im echten Bericht. Vortage über `cfgNachholTage` hinaus.
+Entscheidungen Josias 01.12.: Tag nur mit ausgelassenen Rundgängen wird **nicht** abgeschlossen. Gemischter Tag: Testrundgänge werden abgeschlossen und einzeln archiviert, aber **nicht** in den echten Tagesbericht übernommen (auch nicht unter „Ausgelassen“). Offen: Vortage über `cfgNachholTage` hinaus.
 
 ## Rückweg
 

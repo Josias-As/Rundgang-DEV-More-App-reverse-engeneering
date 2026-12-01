@@ -64,12 +64,13 @@ def main():
          "| T7 | Flow `RG_Protokoll_archivieren` in Power Automate **ausschalten**, Tag mit 2 fertigen Rundgängen abschließen | Meldung „Tagesabschluss angehalten …“ (entweder sofort „nicht archiviert“ oder nach einigen Sekunden; beides richtig); Startseite: „Tag abschließen fortsetzen ›“. Flow einschalten, fortsetzen, unterschreiben → läuft durch, keine doppelten Mängel, Gesamtbericht mit beiden |",
          "| T7b | Während des Ablaufs (Ladefenster) nichts antippbar; App mitten im Ablauf schließen und neu öffnen | Ablauf beendet; Knopf „Tag abschließen fortsetzen ›“ oder „Tag abschließen ✓“; fortsetzen läuft durch |",
          "| T7c | Danach einen schon abgeschlossenen Rundgang von Hand öffnen → „Protokoll“ → zurück | nichts läuft von selbst weiter, keine Meldung „Tag …“ |",
-         "| T7d | Tag, an dem alle Rundgänge ausgelassen sind | kein Knopf „Tag abschließen“ (offene Frage an Josias, siehe unten) |",
+         "| T7d | Tag, an dem alle Rundgänge ausgelassen sind | kein Knopf „Tag abschließen“ (Entscheidung Josias 01.12.: kein Abschluss) |",
+         "| T7f | Gemischter Tag: ein echter und ein Testrundgang fertig → Tag abschließen | beide abgeschlossen, Einzel-PDF des Tests im Testordner; Gesamtbericht und `RG_Tage` (ohne „-TEST“) enthalten nur den echten |",
          "| T7e | Vortag (innerhalb `cfgNachholTage`) auf der Startseite wählen, fertigen Rundgang abschließen | Fenstertitel „Tag abschließen: <Datum>“, Name-Zeile mit dem Vortag, `RG_Tage.TagText` = Vortag |",
          "| T8 | Nach dem Tagesabschluss einen ausgelassenen Rundgang „Doch machen“ und fertig machen | Knopf wieder „Tag abschließen ✓“; erneuter Abschluss erstellt einen neuen Gesamtbericht mit allen Rundgängen |",
          "| T9 | „Rundgang fertig“ in der Rundgang-Übersicht | ganze Breite, kein „Einzeln abschließen“ mehr |",
          "| T10 | Flow einmal manuell | Mail an Eduard mit Tabelle und Links; `GesendetAm` gefüllt; nach T8 erneuter Abschluss → `GesendetAm` wieder leer |", "",
-         "Offen bei Josias: Tag nur mit ausgelassenen Rundgängen abschließbar? Gemischter Tag (Test + echt) – heute landet ein Testrundgang dann im echten Bericht. Vortage über `cfgNachholTage` hinaus.", "",
+         "Entscheidungen Josias 01.12.: Tag nur mit ausgelassenen Rundgängen wird **nicht** abgeschlossen. Gemischter Tag: Testrundgänge werden abgeschlossen und einzeln archiviert, aber **nicht** in den echten Tagesbericht übernommen (auch nicht unter „Ausgelassen“). Offen: Vortage über `cfgNachholTage` hinaus.", "",
          "## Rückweg", "", "1. Zuerst die Vorher-Fassungen aus dem Anhang einsetzen (dann ist „Einzeln abschließen“ wieder da). 2. Danach `btnStartTag`, `conTag`, `tmrRuTag`, `tmrPrTag` löschen (umgekehrt würden die alten Verweise kurz rot). Liste `RG_Tage` darf bleiben.", "",
          "## Anhang – Vorher-Fassungen", ""] + anh
     open(os.path.join(doc_app89.AUS, "PAKET_32_TAG_TEIL_B.md"), "w", encoding="utf-8").write("\n".join(z) + "\n")
