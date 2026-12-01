@@ -2012,6 +2012,21 @@
   conRgBalken.Y                    ok
 == Paket 34: 1 Properties, neue Steuerelemente: -
   penTagUnterschrift.ShowControls  ok
+== Paket 35: 2 Properties, neue Steuerelemente: lblKaStatus
+  conKaKarte.BorderThickness       ok
+  conKaKarte.Height                ok
+  lblKaStatus.Font                 ok
+  lblKaStatus.Color                ok
+  lblKaStatus.Size                 ok
+  lblKaStatus.FontWeight           ok
+  lblKaStatus.Height               ok
+  lblKaStatus.PaddingLeft          ok
+  lblKaStatus.Width                ok
+  lblKaStatus.X                    ok
+  lblKaStatus.Y                    ok
+  lblKaStatus.Fill                 ok
+  lblKaStatus.Visible              ok
+  lblKaStatus.Text                 ok
   Paket 1: colAntworten hat in allen drei Zweigen dieselben 19 Felder
   Paket 2: colAntworten hat in allen drei Zweigen dieselben 19 Felder
   Paket 3: colAntworten hat in allen drei Zweigen dieselben 20 Felder
@@ -2042,6 +2057,7 @@
   Paket 32: colAntworten hat in allen drei Zweigen dieselben 48 Felder
   Paket 33: colAntworten hat in allen drei Zweigen dieselben 48 Felder
   Paket 34: colAntworten hat in allen drei Zweigen dieselben 48 Felder
+  Paket 35: colAntworten hat in allen drei Zweigen dieselben 48 Felder
 Aufrufe fnFehlt im Endstand: btnKaSpeichern.OnSelect, conKaKarte.BorderColor, conKaKarte.BorderThickness, lblKaFehlend.Text, lblKaFehlendAnzahl.Text
 Textbreiten (Segoe UI, Schätzung je Zeichenart, Punkt -> Pixel x 1,333):
   btnRuUOk                      309 px (+10 %) / 330 px, 1 Zeile(n) nötig, erlaubt 1  ok  'Unterschreiben und abschließen'

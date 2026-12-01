@@ -2076,6 +2076,26 @@
     }
    ],
    "neu": []
+  },
+  {
+   "nr": 35,
+   "props": [
+    {
+     "key": "conKaKarte.BorderThickness",
+     "schritt": "35.1",
+     "vorher": "If(ThisItem.Bewertung = \"NIO\" || (varZeigeFehlend && fnFehlt(ThisItem.Typ, ThisItem.Pflicht, ThisItem.Bewertung, ThisItem.WertText, ThisItem.WertZahl, ThisItem.Kommentar, ThisItem.FotoModus, CountRows(Filter(colFotos, PruefpunktID = ThisItem.PruefpunktID && !Uebernommen)) + fnLinkAnzahl(ThisItem.Fotos), ThisItem.KommentarPflicht, ThisItem.Grenzmodus, ThisItem.MinWert, ThisItem.MaxWert, ThisItem.Kritisch && !ThisItem.KritischOk)), 2, 1)",
+     "nachher": "If(varZeigeFehlend && fnFehlt(ThisItem.Typ, ThisItem.Pflicht, ThisItem.Bewertung, ThisItem.WertText, ThisItem.WertZahl, ThisItem.Kommentar, ThisItem.FotoModus, CountRows(Filter(colFotos, PruefpunktID = ThisItem.PruefpunktID && !Uebernommen)) + fnLinkAnzahl(ThisItem.Fotos), ThisItem.KommentarPflicht, ThisItem.Grenzmodus, ThisItem.MinWert, ThisItem.MaxWert, ThisItem.Kritisch && !ThisItem.KritischOk), 4, ThisItem.Bewertung = \"NIO\", 2, 1)"
+    },
+    {
+     "key": "conKaKarte.Height",
+     "schritt": "35.1",
+     "vorher": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0)) + 56 + If(txtKaKommentar.Visible || btnKaFoto.Visible, 68, 0) + 20",
+     "nachher": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0)) + 56 + If(txtKaKommentar.Visible || btnKaFoto.Visible, 68, 0) + 20 + If(lblKaStatus.Visible, 36, 0)"
+    }
+   ],
+   "neu": [
+    "lblKaStatus"
+   ]
   }
  ],
  "neue_controls": {
@@ -4419,6 +4439,24 @@
     "Start": "varTagLauf",
     "Visible": "false",
     "Width": "10"
+   }
+  },
+  "lblKaStatus": {
+   "eltern": "conKaKarte",
+   "typ": "Label@2.5.1",
+   "props": {
+    "Font": "Font.'Segoe UI'",
+    "Color": "If(StartsWith(Self.Text, \"!\"), Color.White, clrFehler)",
+    "Size": "13",
+    "FontWeight": "FontWeight.Semibold",
+    "Height": "26",
+    "PaddingLeft": "10",
+    "Width": "Parent.Width - 40",
+    "X": "20",
+    "Y": "Parent.Height - 46",
+    "Fill": "If(StartsWith(Self.Text, \"!\"), clrFehler, clrFehlerHell)",
+    "Visible": "Self.Text <> \"\"",
+    "Text": "With({g: fnFehltGrund(ThisItem.Typ, ThisItem.Pflicht, ThisItem.Bewertung, ThisItem.WertText, ThisItem.WertZahl, ThisItem.Kommentar, ThisItem.FotoModus, CountRows(Filter(colFotos, PruefpunktID = ThisItem.PruefpunktID && !Uebernommen)) + fnLinkAnzahl(ThisItem.Fotos), ThisItem.KommentarPflicht, ThisItem.Grenzmodus, ThisItem.MinWert, ThisItem.MaxWert, ThisItem.Kritisch && !ThisItem.KritischOk)},\n    If(varZeigeFehlend && g <> \"\",\n        \"!  Noch offen: \" & Switch(g, \"Wert\", \"Antwort fehlt\", \"Kommentar\", \"Kommentar fehlt\", \"Foto\", \"Foto fehlt\", \"Bereich\", \"Wert unzulässig\", \"Uhrzeit\", \"Uhrzeit fehlt\", \"Kritisch\", \"kritisch: Bescheid bestätigen\", g),\n        ThisItem.Bewertung = \"NIO\", \"●  Mangel\",\n        \"\"\n    )\n)"
    }
   }
  }

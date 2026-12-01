@@ -2234,7 +2234,38 @@ def paket33(st):
     ganz(st, p, "33.2", "conRgBalken.Y", "108")
     return p
 
-PAKETE = [paket1, paket2, paket3, paket4, paket5, paket6, paket7, paket8, paket9, paket10, paket19, paket20, paket21, paket22, paket12, paket16, paket14, paket17, paket13, paket23, paket18, paket11, paket25, paket24, paket26, paket28, paket31, paket32, paket33, paket34]
+
+# ---------------------------------------------------------------- Paket 35 (Josias 01.12.: Mangel und offener Punkt unterscheidbar)
+
+P35_FEHLT_ARGS = ('ThisItem.Typ, ThisItem.Pflicht, ThisItem.Bewertung, ThisItem.WertText, ThisItem.WertZahl, ThisItem.Kommentar, ThisItem.FotoModus, '
+                  'CountRows(Filter(colFotos, PruefpunktID = ThisItem.PruefpunktID && !Uebernommen)) + fnLinkAnzahl(ThisItem.Fotos), '
+                  'ThisItem.KommentarPflicht, ThisItem.Grenzmodus, ThisItem.MinWert, ThisItem.MaxWert, ThisItem.Kritisch && !ThisItem.KritischOk')
+
+
+def paket35(st):
+    p = {"nr": 35, "props": [], "neu": []}
+    fehlt = "fnFehlt(" + P35_FEHLT_ARGS + ")"
+    # Rahmen: Mangel = rot normal dick, offener Punkt (nach dem ersten Speichern-Versuch) = dick
+    ganz(st, p, "35.1", "conKaKarte.BorderThickness",
+         "If(varZeigeFehlend && " + fehlt + ", 4, ThisItem.Bewertung = \"NIO\", 2, 1)")
+    aendern(st, p, "35.1", "conKaKarte.Height", lambda t: rep(t, "+ 20", "+ 20 + If(lblKaStatus.Visible, 36, 0)"))
+    grund = "fnFehltGrund(" + P35_FEHLT_ARGS + ")"
+    neues_control(st, p, "lblKaStatus", "conKaKarte", "Label@2.5.1", _label(
+        Size="13", FontWeight="FontWeight.Semibold", Height="26", PaddingLeft="10", Width="Parent.Width - 40", X="20", Y="Parent.Height - 46",
+        Fill='If(StartsWith(Self.Text, "!"), clrFehler, clrFehlerHell)',
+        Color='If(StartsWith(Self.Text, "!"), Color.White, clrFehler)',
+        Visible='Self.Text <> ""',
+        Text=chr(10).join([
+            'With({g: ' + grund + '},',
+            '    If(varZeigeFehlend && g <> "",',
+            '        "!  Noch offen: " & Switch(g, "Wert", "Antwort fehlt", "Kommentar", "Kommentar fehlt", "Foto", "Foto fehlt", "Bereich", "Wert unzulässig", "Uhrzeit", "Uhrzeit fehlt", "Kritisch", "kritisch: Bescheid bestätigen", g),',
+            '        ThisItem.Bewertung = "NIO", "●  Mangel",',
+            '        ""',
+            '    )',
+            ')'])))
+    return p
+
+PAKETE = [paket1, paket2, paket3, paket4, paket5, paket6, paket7, paket8, paket9, paket10, paket19, paket20, paket21, paket22, paket12, paket16, paket14, paket17, paket13, paket23, paket18, paket11, paket25, paket24, paket26, paket28, paket31, paket32, paket33, paket34, paket35]
 
 
 # ---------------------------------------------------------------- Prüfungen
