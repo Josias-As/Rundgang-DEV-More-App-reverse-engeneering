@@ -2171,10 +2171,10 @@ def paket32(st):
 
 
 
-# ---------------------------------------------------------------- Paket 33 (Fix: kein Tagesabschluss ohne Unterschrift)
-def paket33(st):
-    p = {"nr": 33, "props": [], "neu": []}
-    standard_ersetzen(st, p, "33.1", "penTagUnterschrift.ShowControls", "true", "false")
+# ---------------------------------------------------------------- Paket 34 (Fix: kein Tagesabschluss ohne Unterschrift)
+def paket34(st):
+    p = {"nr": 34, "props": [], "neu": []}
+    standard_ersetzen(st, p, "34.1", "penTagUnterschrift.ShowControls", "true", "false")
     return p
 
 
@@ -2206,7 +2206,35 @@ def pruefe_p28(props):
     return pr
 
 
-PAKETE = [paket1, paket2, paket3, paket4, paket5, paket6, paket7, paket8, paket9, paket10, paket19, paket20, paket21, paket22, paket12, paket16, paket14, paket17, paket13, paket23, paket18, paket11, paket25, paket24, paket26, paket28, paket31, paket32, paket33]
+
+# ---------------------------------------------------------------- Paket 33 (Josias 01.12.: lange Texte)
+
+P33_BASIS_ALT = '54 + If(ThisItem.Hinweis <> "", 24, 0)'
+P33_BASIS_NEU = '(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> "", Max(24, lblKaHinweis.Height), 0))'
+P33_KARTE = ["conKaKarte.Height", "btnKaDatumLeeren.Y", "btnKaFoto.Y", "btnKaIO.Y", "btnKaNIO.Y", "btnKaNM.Y", "cboKaMehrfach.Y",
+             "ddKaAuswahl.Y", "ddKaMinute.Y", "ddKaStunde.Y", "dpKaDatum.Y", "lblKaZahlInfo.Y", "txtKaKommentar.Y", "txtKaText.Y", "txtKaZahl.Y"]
+
+
+def paket33(st):
+    p = {"nr": 33, "props": [], "neu": []}
+    # Prüfpunktkarte: Frage und Hinweis wachsen mit dem Text, alles darunter rutscht nach
+    standard_ersetzen(st, p, "33.1", "lblKaFrage.AutoHeight", "false", "true")
+    standard_ersetzen(st, p, "33.1", "lblKaHinweis.AutoHeight", "false", "true")
+    ganz(st, p, "33.1", "lblKaHinweis.Y", "14 + Max(32, lblKaFrage.Height)")
+    for k in P33_KARTE:
+        aendern(st, p, "33.1", k, lambda t: rep(t, P33_BASIS_ALT, P33_BASIS_NEU))
+    rest = [k for k, v in st.props.items() if P33_BASIS_ALT in v]
+    if rest:
+        raise Abbruch("Paket 33: alte Basis noch in " + ", ".join(sorted(rest)))
+    # Startseite: Rundgangname darf zwei Zeilen haben
+    ganz(st, p, "33.2", "galStartRundgaenge.TemplateSize", "172")
+    ganz(st, p, "33.2", "lblRgName.Y", "8")
+    ganz(st, p, "33.2", "lblRgName.Height", "62")
+    ganz(st, p, "33.2", "lblRgStatus.Y", "72")
+    ganz(st, p, "33.2", "conRgBalken.Y", "108")
+    return p
+
+PAKETE = [paket1, paket2, paket3, paket4, paket5, paket6, paket7, paket8, paket9, paket10, paket19, paket20, paket21, paket22, paket12, paket16, paket14, paket17, paket13, paket23, paket18, paket11, paket25, paket24, paket26, paket28, paket31, paket32, paket33, paket34]
 
 
 # ---------------------------------------------------------------- Prüfungen

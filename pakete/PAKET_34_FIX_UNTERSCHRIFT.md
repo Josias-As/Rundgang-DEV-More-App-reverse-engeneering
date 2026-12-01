@@ -1,6 +1,6 @@
-# Paket 33 – Fix: kein Tagesabschluss ohne Unterschrift
+# Paket 34 – Fix: kein Tagesabschluss ohne Unterschrift
 
-Stand 01.12.2026. Erzeugt mit `werkzeuge/baukasten.py` (paket33) und `werkzeuge/doc_paket33.py`. **Voraussetzung: Paket 32 eingesetzt.**
+Stand 01.12.2026. Erzeugt mit `werkzeuge/baukasten.py` (paket34) und `werkzeuge/doc_paket34.py`. **Voraussetzung: Paket 32 eingesetzt.** Unabhängig von Paket 33 (lange Texte), keine gemeinsame Property.
 
 ## Kurzfassung
 
@@ -9,7 +9,7 @@ Stand 01.12.2026. Erzeugt mit `werkzeuge/baukasten.py` (paket33) und `werkzeuge/
 - Die Zusatzbedingung `!IsBlank(penTagUnterschrift.Image)`, die der Einsetz-Chat in `btnTagOk.DisplayMode` ergänzt hat, ist wirkungslos und darf bleiben.
 - Das alte Einzel-Unterschriftsfeld `penRuUnterschrift` (Paket 11) hat dieselbe Lücke, wird seit Paket 32 aber nicht mehr geöffnet → nicht geändert.
 - Bleibt so: Schon ein einzelner Punkt im Feld zählt als Unterschrift (wie bisher).
-- Umfang: 1 Property. Generator 0 Fehler. Unabhängig geprüft (`arbeit/2026-12-01_Paket33/pruefung_unabhaengig.md`, keine hohen/mittleren Befunde) → **zum Einfügen freigegeben. Nicht in Studio getestet.**
+- Umfang: 1 Property. Generator 0 Fehler. Unabhängig geprüft (`arbeit/2026-12-01_Paket34/pruefung_unabhaengig.md`, keine hohen/mittleren Befunde) → **zum Einfügen freigegeben. Nicht in Studio getestet.**
 
 ## Einsetzen – Rundgang DEV
 

@@ -1922,8 +1922,154 @@
    "nr": 33,
    "props": [
     {
-     "key": "penTagUnterschrift.ShowControls",
+     "key": "lblKaFrage.AutoHeight",
      "schritt": "33.1",
+     "vorher": "false",
+     "nachher": "true",
+     "standard": true
+    },
+    {
+     "key": "lblKaHinweis.AutoHeight",
+     "schritt": "33.1",
+     "vorher": "false",
+     "nachher": "true",
+     "standard": true
+    },
+    {
+     "key": "lblKaHinweis.Y",
+     "schritt": "33.1",
+     "vorher": "46",
+     "nachher": "14 + Max(32, lblKaFrage.Height)"
+    },
+    {
+     "key": "conKaKarte.Height",
+     "schritt": "33.1",
+     "vorher": "54 + If(ThisItem.Hinweis <> \"\", 24, 0) + 56 + If(txtKaKommentar.Visible || btnKaFoto.Visible, 68, 0) + 20",
+     "nachher": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0)) + 56 + If(txtKaKommentar.Visible || btnKaFoto.Visible, 68, 0) + 20"
+    },
+    {
+     "key": "btnKaDatumLeeren.Y",
+     "schritt": "33.1",
+     "vorher": "54 + If(ThisItem.Hinweis <> \"\", 24, 0)",
+     "nachher": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0))"
+    },
+    {
+     "key": "btnKaFoto.Y",
+     "schritt": "33.1",
+     "vorher": "54 + If(ThisItem.Hinweis <> \"\", 24, 0) + 68",
+     "nachher": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0)) + 68"
+    },
+    {
+     "key": "btnKaIO.Y",
+     "schritt": "33.1",
+     "vorher": "54 + If(ThisItem.Hinweis <> \"\", 24, 0)",
+     "nachher": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0))"
+    },
+    {
+     "key": "btnKaNIO.Y",
+     "schritt": "33.1",
+     "vorher": "54 + If(ThisItem.Hinweis <> \"\", 24, 0)",
+     "nachher": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0))"
+    },
+    {
+     "key": "btnKaNM.Y",
+     "schritt": "33.1",
+     "vorher": "54 + If(ThisItem.Hinweis <> \"\", 24, 0)",
+     "nachher": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0))"
+    },
+    {
+     "key": "cboKaMehrfach.Y",
+     "schritt": "33.1",
+     "vorher": "54 + If(ThisItem.Hinweis <> \"\", 24, 0)",
+     "nachher": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0))"
+    },
+    {
+     "key": "ddKaAuswahl.Y",
+     "schritt": "33.1",
+     "vorher": "54 + If(ThisItem.Hinweis <> \"\", 24, 0)",
+     "nachher": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0))"
+    },
+    {
+     "key": "ddKaMinute.Y",
+     "schritt": "33.1",
+     "vorher": "54 + If(ThisItem.Hinweis <> \"\", 24, 0)",
+     "nachher": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0))"
+    },
+    {
+     "key": "ddKaStunde.Y",
+     "schritt": "33.1",
+     "vorher": "54 + If(ThisItem.Hinweis <> \"\", 24, 0)",
+     "nachher": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0))"
+    },
+    {
+     "key": "dpKaDatum.Y",
+     "schritt": "33.1",
+     "vorher": "54 + If(ThisItem.Hinweis <> \"\", 24, 0)",
+     "nachher": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0))"
+    },
+    {
+     "key": "lblKaZahlInfo.Y",
+     "schritt": "33.1",
+     "vorher": "54 + If(ThisItem.Hinweis <> \"\", 24, 0)",
+     "nachher": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0))"
+    },
+    {
+     "key": "txtKaKommentar.Y",
+     "schritt": "33.1",
+     "vorher": "54 + If(ThisItem.Hinweis <> \"\", 24, 0) + 68",
+     "nachher": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0)) + 68"
+    },
+    {
+     "key": "txtKaText.Y",
+     "schritt": "33.1",
+     "vorher": "54 + If(ThisItem.Hinweis <> \"\", 24, 0)",
+     "nachher": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0))"
+    },
+    {
+     "key": "txtKaZahl.Y",
+     "schritt": "33.1",
+     "vorher": "54 + If(ThisItem.Hinweis <> \"\", 24, 0)",
+     "nachher": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0))"
+    },
+    {
+     "key": "galStartRundgaenge.TemplateSize",
+     "schritt": "33.2",
+     "vorher": "152",
+     "nachher": "172"
+    },
+    {
+     "key": "lblRgName.Y",
+     "schritt": "33.2",
+     "vorher": "14",
+     "nachher": "8"
+    },
+    {
+     "key": "lblRgName.Height",
+     "schritt": "33.2",
+     "vorher": "36",
+     "nachher": "62"
+    },
+    {
+     "key": "lblRgStatus.Y",
+     "schritt": "33.2",
+     "vorher": "52",
+     "nachher": "72"
+    },
+    {
+     "key": "conRgBalken.Y",
+     "schritt": "33.2",
+     "vorher": "88",
+     "nachher": "108"
+    }
+   ],
+   "neu": []
+  },
+  {
+   "nr": 34,
+   "props": [
+    {
+     "key": "penTagUnterschrift.ShowControls",
+     "schritt": "34.1",
      "vorher": "true",
      "nachher": "false",
      "standard": true
@@ -1956,7 +2102,7 @@
     "Font": "Font.'Segoe UI'",
     "Size": "16",
     "X": "20",
-    "Y": "54 + If(ThisItem.Hinweis <> \"\", 24, 0)",
+    "Y": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0))",
     "Width": "Min(460, Parent.Width - 40)",
     "Height": "56"
    }
@@ -1981,7 +2127,7 @@
     "Visible": "ThisItem.Typ = \"DATUM\" || ThisItem.Typ = \"DATUMZEIT\"",
     "Width": "240",
     "X": "20",
-    "Y": "54 + If(ThisItem.Hinweis <> \"\", 24, 0)"
+    "Y": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0))"
    }
   },
   "ddKaStunde": {
@@ -2014,7 +2160,7 @@
     "Visible": "ThisItem.Typ = \"DATUMZEIT\"",
     "Width": "104",
     "X": "272",
-    "Y": "54 + If(ThisItem.Hinweis <> \"\", 24, 0)"
+    "Y": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0))"
    }
   },
   "ddKaMinute": {
@@ -2047,7 +2193,7 @@
     "Visible": "ThisItem.Typ = \"DATUMZEIT\"",
     "Width": "104",
     "X": "388",
-    "Y": "54 + If(ThisItem.Hinweis <> \"\", 24, 0)"
+    "Y": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0))"
    }
   },
   "btnKaDatumLeeren": {
@@ -2074,7 +2220,7 @@
     "Visible": "!varNurLesen && (ThisItem.Typ = \"DATUM\" || ThisItem.Typ = \"DATUMZEIT\") && ThisItem.WertText <> \"\"",
     "Width": "56",
     "X": "If(ThisItem.Typ = \"DATUMZEIT\", 504, 272)",
-    "Y": "54 + If(ThisItem.Hinweis <> \"\", 24, 0)"
+    "Y": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0))"
    }
   },
   "btnKaBild": {
@@ -2595,7 +2741,7 @@
     "Visible": "ThisItem.Typ = \"ZAHL\" && (ThisItem.NMErlaubt || ThisItem.WertText = \"nicht messbar\")",
     "Width": "120",
     "X": "Parent.Width - 140",
-    "Y": "54 + If(ThisItem.Hinweis <> \"\", 24, 0)"
+    "Y": "(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> \"\", Max(24, lblKaHinweis.Height), 0))"
    }
   },
   "btnStartArchiv": {
