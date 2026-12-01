@@ -13,7 +13,7 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 | 28 Prüferauswahl | DEV + Builder | ✅ eingebaut 30.11. | Export-Abgleich DEV (16/16 Formeln) und Builder (scrPruefer, btnKoPruefer, Daten, R1, R2); Tests DEV 1–7 und Builder 1–6 von Josias ok | Abschluss mit Unterschrift im Testlauf (UnterschriftName = gewählter Prüfer) |
 | 35 Mangel/offen unterscheidbar | DEV | ✅ eingebaut und getestet 01.12. | Generator 0 Fehler, Mutation 13/13 + 9/9; Josias getestet: funktioniert | – |
 | 34 Fix Unterschrift | DEV | ✅ eingebaut und getestet 01.12. | Test T1–T4 von Josias bestanden (kein × mehr, Knopf gesperrt bis gezeichnet, Löschen sperrt wieder) | – |
-| 33 Lange Texte | DEV | ⏳ gebaut 01.12. (Einsetz-Chat), nicht eingebaut | Generator 0 Fehler, Mutation 13/13 + 9/9, Logik 124/0; selbst geprüft, keine unabhängige Prüfung | Einbau 23 Properties, Test T1–T7 |
+| 33 Lange Texte | DEV | ✅ eingebaut und getestet 01.12. | Generator 0 Fehler, Mutation 13/13 + 9/9, Logik 124/0; Josias: Fragen wachsen (AutoHeight greift), Rundgangname zweizeilig passt | – |
 | 32 Tagesrundgang Teil B | DEV | 🟡 eingebaut 01.12., Tests offen | Studio 0 Fehler nach dem Einsetzen | Test V1 (Ablauf springt selbst bis Startseite), T1–T10, Wochen-Flow (Teil C, Josias), Export-Abgleich |
 | 31 Tagesrundgang Teil A | DEV | 🟡 eingebaut 01.12., Tests offen | Vorher-Fassungen (15/16 gleich, 1 = Standardwert) vor dem Einbau mit Export 30.11. verglichen; Studio 0 Fehler nach Datenquelle-Aktualisieren | Tests T1–T12 (v.a. T9 = Praxistest Paket 28, T11 Löschrecht Gerätekonto), Export-Abgleich |
 | 30 Vorschau weg | Builder | ✅ eingebaut 30.11., Export 01.12. abgeglichen | Export-Abgleich: 13 Steuerelemente weg, galPr.Height/Y, lblPrLeer.Y, lblPrTitel.Y gleich | Test T1–T4 (Josias) |
@@ -37,8 +37,9 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 
 ---
 
-## 01.12.2026 · Paket 33 Lange Texte gebaut (⏳)
+## 01.12.2026 · Paket 33 Lange Texte (✅)
 
+- **Eingebaut und von Josias getestet: passt.** Beim Einbau zuerst nur `lblRgName.Height` gesetzt → Name lief in die Statuszeile; nach dem Setzen aller fünf Startseiten-Werte (TemplateSize 172, lblRgName Y 8 / Height 62, lblRgStatus.Y 72, conRgBalken.Y 108) in Ordnung. `btnKaIO.OnSelect` war versehentlich überschrieben und wurde mit der Soll-Formel wiederhergestellt.
 - Wunsch Josias: Frage und Hinweis in der Prüfpunktkarte sollen mitwachsen, Hinweise mehrzeilig, Rundgangname auf der Startseite nicht abgeschnitten. Entscheidungen: Name 2 Zeilen (alle Karten +20 px), Frage/Hinweis wachsen (`AutoHeight`).
 - Vom Einsetz-Chat im Generator gebaut (`baukasten.py` paket33, `doc_paket33.py` → `pakete/PAKET_33_LANGE_TEXTE.md`). Alle 15 Stellen mit fester Basis `54 + If(ThisItem.Hinweis <> "", 24, 0)` ersetzt durch `(22 + Max(32, lblKaFrage.Height) + If(ThisItem.Hinweis <> "", Max(24, lblKaHinweis.Height), 0))`; Generator prüft, dass keine alte Basis übrig ist.
 - Keine unabhängige Prüfung (Nutzungsguthaben). UNSICHER: `AutoHeight` am klassischen Label in variabler Galerie.
