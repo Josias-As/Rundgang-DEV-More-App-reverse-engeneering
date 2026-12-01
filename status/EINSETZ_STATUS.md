@@ -11,8 +11,18 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 | Paket | App | Stand | Geprüft durch | Offen |
 |---|---|---|---|---|
 | 28 Prüferauswahl | DEV + Builder | ✅ eingebaut 30.11. | Export-Abgleich DEV (16/16 Formeln) und Builder (scrPruefer, btnKoPruefer, Daten, R1, R2); Tests DEV 1–7 und Builder 1–6 von Josias ok | Abschluss mit Unterschrift im Testlauf (UnterschriftName = gewählter Prüfer) |
+| 31 Tagesrundgang Teil A | DEV | 🟡 eingebaut 01.12., Tests offen | Vorher-Fassungen (15/16 gleich, 1 = Standardwert) vor dem Einbau mit Export 30.11. verglichen; Studio 0 Fehler nach Datenquelle-Aktualisieren | Tests T1–T12 (v.a. T9 = Praxistest Paket 28, T11 Löschrecht Gerätekonto), Export-Abgleich |
 | 30 Vorschau weg | Builder | ✅ eingebaut 30.11., Export 01.12. abgeglichen | Export-Abgleich: 13 Steuerelemente weg, galPr.Height/Y, lblPrLeer.Y, lblPrTitel.Y gleich | Test T1–T4 (Josias) |
 | 29 Mängel im Builder | Builder | 🟡 eingebaut 30.11., Export 01.12. abgeglichen, 2 Lagewerte falsch | scrMaengel 1218 Werte gleich; Abweichungen: galMg.Y 193 statt 248 (Zeile überdeckt Kacheln, Studio verschiebt Galerien beim Einfügen, E-05), txtMgSuche.X 1046 statt 1094 (überlappt ddMgRg) | Josias setzt beide Werte, Test T1–T15 |
+
+---
+
+## 01.12.2026 · Paket 31 Tagesrundgang Teil A (🟡)
+
+- SharePoint (Skript, Ausgabe geprüft): `RG_Durchfuehrungen.Fertig` (Ja/Nein, Standard Nein) und `AusgelassenGrund` (Text). `Status` ist dort eine **Textspalte**, `Ausgelassen` ist also ohne Änderung speicherbar.
+- DEV: `App.Formulas` (+`stAusgelassen`), `App.OnStart` (+`varAuslass…`), `btnRgAuslassen` (in `conRgKarte`), `conAuslassen` (`scrStart`), `btnRuFertig` (`conRuFuss`), `galStartRundgaenge.Items/TemplateSize`, `lblStartListeTitel.Text`, `lblRgStatus.Text/Color`, `btnRgAktion.Text/Fill/Color/Visible`, `btnRuAbschluss.X/Width/Size/Text/Fill`.
+- **Vorfall:** Nach dem Einsetzen 20 Fehler (`Fertig`/`AusgelassenGrund` unbekannt), weil Studio die neuen Spalten nicht kannte. Behoben durch Aktualisieren der Datenquelle `RG_Durchfuehrungen` und Neuladen von Studio. **Merke:** Nach neuen SharePoint-Spalten immer Datenquelle aktualisieren und Studio neu laden, bevor Formeln eingesetzt werden.
+- Noch nicht per Export abgeglichen, Tests offen.
 
 ---
 
