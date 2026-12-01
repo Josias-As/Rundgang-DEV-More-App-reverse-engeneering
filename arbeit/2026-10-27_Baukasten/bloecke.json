@@ -1917,6 +1917,19 @@
     "tmrRuTag",
     "tmrPrTag"
    ]
+  },
+  {
+   "nr": 33,
+   "props": [
+    {
+     "key": "penTagUnterschrift.ShowControls",
+     "schritt": "33.1",
+     "vorher": "true",
+     "nachher": "false",
+     "standard": true
+    }
+   ],
+   "neu": []
   }
  ],
  "neue_controls": {
@@ -4131,7 +4144,8 @@
     "OnSelect": "Set(varTagDa, true)",
     "Width": "Parent.Width - 40",
     "X": "20",
-    "Y": "370"
+    "Y": "370",
+    "ShowControls": "false"
    }
   },
   "lblTagName": {

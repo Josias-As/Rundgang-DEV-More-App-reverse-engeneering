@@ -2170,6 +2170,14 @@ def paket32(st):
     return p
 
 
+
+# ---------------------------------------------------------------- Paket 33 (Fix: kein Tagesabschluss ohne Unterschrift)
+def paket33(st):
+    p = {"nr": 33, "props": [], "neu": []}
+    standard_ersetzen(st, p, "33.1", "penTagUnterschrift.ShowControls", "true", "false")
+    return p
+
+
 def pruefe_p28(props):
     """Prüfer-Stellen ohne User(), Admin weiter am Konto, kein Zurücksetzen nach dem Abschluss, A20 (Name UND Email), Connector-Name (A16)."""
     pr = []
@@ -2198,7 +2206,7 @@ def pruefe_p28(props):
     return pr
 
 
-PAKETE = [paket1, paket2, paket3, paket4, paket5, paket6, paket7, paket8, paket9, paket10, paket19, paket20, paket21, paket22, paket12, paket16, paket14, paket17, paket13, paket23, paket18, paket11, paket25, paket24, paket26, paket28, paket31, paket32]
+PAKETE = [paket1, paket2, paket3, paket4, paket5, paket6, paket7, paket8, paket9, paket10, paket19, paket20, paket21, paket22, paket12, paket16, paket14, paket17, paket13, paket23, paket18, paket11, paket25, paket24, paket26, paket28, paket31, paket32, paket33]
 
 
 # ---------------------------------------------------------------- Prüfungen
