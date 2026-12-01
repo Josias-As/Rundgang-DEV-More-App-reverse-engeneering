@@ -11,7 +11,7 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 | Paket | App | Stand | Geprüft durch | Offen |
 |---|---|---|---|---|
 | 28 Prüferauswahl | DEV + Builder | ✅ eingebaut 30.11. | Export-Abgleich DEV (16/16 Formeln) und Builder (scrPruefer, btnKoPruefer, Daten, R1, R2); Tests DEV 1–7 und Builder 1–6 von Josias ok | Abschluss mit Unterschrift im Testlauf (UnterschriftName = gewählter Prüfer) |
-| 35 Mangel/offen unterscheidbar | DEV | ⏳ gebaut 01.12. (Einsetz-Chat), nicht eingebaut | Generator 0 Fehler, Mutation 13/13 + 9/9; selbst geprüft | Einbau (1 YAML, 2 Properties), Test T1–T6 |
+| 35 Mangel/offen unterscheidbar | DEV | ✅ eingebaut und getestet 01.12. | Generator 0 Fehler, Mutation 13/13 + 9/9; Josias getestet: funktioniert | – |
 | 34 Fix Unterschrift | DEV | ✅ eingebaut und getestet 01.12. | Test T1–T4 von Josias bestanden (kein × mehr, Knopf gesperrt bis gezeichnet, Löschen sperrt wieder) | – |
 | 33 Lange Texte | DEV | ⏳ gebaut 01.12. (Einsetz-Chat), nicht eingebaut | Generator 0 Fehler, Mutation 13/13 + 9/9, Logik 124/0; selbst geprüft, keine unabhängige Prüfung | Einbau 23 Properties, Test T1–T7 |
 | 32 Tagesrundgang Teil B | DEV | 🟡 eingebaut 01.12., Tests offen | Studio 0 Fehler nach dem Einsetzen | Test V1 (Ablauf springt selbst bis Startseite), T1–T10, Wochen-Flow (Teil C, Josias), Export-Abgleich |
@@ -21,8 +21,9 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 
 ---
 
-## 01.12.2026 · Paket 35 Mangel und offener Punkt unterscheidbar gebaut (⏳)
+## 01.12.2026 · Paket 35 Mangel und offener Punkt unterscheidbar (✅)
 
+- **Eingebaut und von Josias getestet: funktioniert.** Änderung auf Wunsch: bei Mängeln **kein** Schild, nur offene Punkte zeigen „!  Noch offen: …“ (Mangel nur roter Rahmen, offen dicker Rahmen + Schild).
 - Wunsch Josias: Mängel und offene Punkte sahen gleich aus. Zwischenschritte im Chat (orange Rahmen, dann dicker Rahmen) verworfen bzw. übernommen. Recherche: Zustand nicht nur über Farbe/Rahmen, sondern mit Text. Entscheidung: Stufe B.
 - Gebaut: Schild `lblKaStatus` unten in der Karte (`●  Mangel` hellrot / `!  Noch offen: <Grund aus fnFehltGrund>` rot gefüllt, erst nach dem ersten Speichern-Versuch), `conKaKarte.BorderThickness` (offen 4, Mangel 2, sonst 1), `conKaKarte.Height` (+36 bei Schild). `BorderColor` bleibt die Fassung vor dem Chat.
 - Selbst geprüft, keine unabhängige Prüfung. UNSICHER: `PaddingLeft` am klassischen Label, `Self.Text` in Visible/Fill.
