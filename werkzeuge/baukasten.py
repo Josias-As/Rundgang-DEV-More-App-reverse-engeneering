@@ -2157,7 +2157,9 @@ def paket32(st):
     def abschluss(t):
         t = rep(t, "Set(varUnterschriftUrl, If(IsError(aRG_Foto_hochladen.Run({contentBytes: penRuUnterschrift.Image, name: datei}, datei, ordner, varDurchID, 0, varDurch.TestDatensatz)), \"\", fnSpUrl(\"RG_Fotos\", ordner & \"/\" & datei)))",
                 "If(!varTagSig, Set(varUnterschriftUrl, If(IsError(aRG_Foto_hochladen.Run({contentBytes: penRuUnterschrift.Image, name: datei}, datei, ordner, varDurchID, 0, varDurch.TestDatensatz)), \"\", fnSpUrl(\"RG_Fotos\", ordner & \"/\" & datei))))")
-        return t
+        return t + (";\nIf(varTagSig && varTagErwartet = varDurchID && varDurch.Status <> stAbgeschlossen,\n"
+                    "    Set(varTagSig, false);\n    Set(varTagErwartet, 0);\n"
+                    "    Notify(\"Tagesabschluss angehalten bei „\" & varDurch.RundgangName & \"“. Bitte zur Startseite und „Tag abschließen fortsetzen ›“.\", NotificationType.Warning)\n)")
     aendern(st, p, "32.4", "btnRuAbschluss.OnSelect", abschluss)
     aendern(st, p, "32.4", "btnRuUOk.OnSelect", lambda t: rep(t, "If(varUnterschriftDa && !varIsLoading,\n", "If(varUnterschriftDa && !varIsLoading,\n    Set(varTagSig, false);\n"))
     # Protokoll: weiter im Tagesablauf

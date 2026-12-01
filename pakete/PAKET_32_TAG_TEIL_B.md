@@ -8,10 +8,11 @@ Stand 01.12.2026. Erzeugt mit `werkzeuge/baukasten.py` (paket32) und `werkzeuge/
 - **Fenster „Tag abschließen“:** Liste der Rundgänge (✓ fertig / ⊘ ausgelassen mit Grund), Hinweis, **eine Unterschrift**, Knopf „Unterschreiben und Tag abschließen“.
 - **Ablauf danach (automatisch, Rundgang für Rundgang):** die bestehende Abschluss-Logik (Mängel anlegen, Status „Abgeschlossen“, Unterschrift in `RG_Unterschriften`) → Einzel-PDF ins Archiv (wie bisher) → nächster Rundgang. Am Ende ein **Gesamt-PDF „Tagesbericht …“** (Deckblatt mit Übersicht, Ausgelassenen und Unterschrift, danach alle Protokolle) im Tagesordner; Link in **`RG_Tage.GesamtUrl`**.
 - **Fortsetzbar:** Bricht der Ablauf ab (Verbindung, Fehler, Zurück, Neustart), steht eine Meldung da bzw. ist der Ablauf beendet. Auf der Startseite heißt der Knopf dann **„Tag abschließen fortsetzen ›“** (auch wenn schon alle Rundgänge abgeschlossen sind); er macht dort weiter, schon Abgeschlossenes wird nicht doppelt angelegt, der Gesamtbericht enthält alle. Während des Ablaufs ist der Bildschirm gesperrt (Ladefenster).
+- **Grenze:** Der Archiv-Flow `RG_Protokoll_archivieren` gibt keine Antwort zurück. Die App erkennt nur, wenn er sich nicht starten lässt (ausgeschaltet, Verbindung). Scheitert er später in Power Automate, steht der Link trotzdem in der Liste und zeigt ins Leere. Deshalb in T6 die Dateien im Ordner prüfen und in Power Automate den Ausführungsverlauf ansehen.
 - **Erneuter Abschluss** (z. B. später noch ein Rundgang fertig): neuer Gesamtbericht, `GesendetAm` wird geleert, damit die Wochenmail ihn wieder mitnimmt.
 - **„Einzeln abschließen“ ist weg** (der Knopf bleibt unsichtbar für den Ablauf). „Rundgang fertig“ über die ganze Breite.
 - **Mails:** Heute verschickt kein Flow eine Mail je Rundgang (Protokoll-Mail wurde nie gebaut, belegt). Die **Wochenmail an Eduard** ist Teil C unten (Flow, baut Josias).
-- Umfang: 1 Liste, 14 Properties, neue Steuerelemente `btnStartTag`, `conTag` (mit Stifteingabe), `tmrRuTag`, `tmrPrTag`. Generator 0 Fehler, Mutation 13/13 + 9/9. Unabhängig geprüft in zwei Runden (`arbeit/2026-11-30_Tagesrundgang/pruefung_paket32.md`, `pruefung_paket32_2.md`). **Nicht in Studio getestet.**
+- Umfang: 1 Liste, 14 Properties, neue Steuerelemente `btnStartTag`, `conTag` (mit Stifteingabe), `tmrRuTag`, `tmrPrTag`. Generator 0 Fehler, Mutation 13/13 + 9/9. Unabhängig geprüft in zwei Runden (`arbeit/2026-11-30_Tagesrundgang/pruefung_paket32.md`, `pruefung_paket32_2.md`, Befunde eingearbeitet) → **zum Einfügen freigegeben. Nicht in Studio getestet.**
 
 ## Einsetzen – Rundgang DEV
 
@@ -19,7 +20,7 @@ Stand 01.12.2026. Erzeugt mit `werkzeuge/baukasten.py` (paket32) und `werkzeuge/
 
 1. **Neue SharePoint-Liste `RG_Tage`** mit Spalten: `TagText` (Text), `PrueferName` (Text), `PrueferEmail` (Text), `Status` (Text), `UnterschriftName` (Text), `UnterschriftZeit` (Datum und Uhrzeit), `GesamtUrl` (Mehrere Textzeilen), `AnzahlMaengel` (Zahl), `Ausgelassen` (Mehrere Textzeilen, nur Text), `GesendetAm` (Datum und Uhrzeit), `TestDatensatz` (Ja/Nein, Standard Nein). `Title` bleibt.
 2. Rundgang DEV: Daten → Daten hinzufügen → SharePoint → IMS+ → **`RG_Tage`**.
-3. **Test V1 nach dem Einsetzen (vor allen anderen Tests):** einen Testrundgang „fertig“ machen, auf der Startseite „Tag abschließen“, unterschreiben. Die App muss selbst zu „Rundgang“ → „Protokoll“ springen. Bleibt sie auf „Rundgang“ stehen: Stand notieren und dem Analyse-Chat melden (`Select` auf einen unsichtbaren Knopf ist in der App belegt: `scrStart.OnVisible` ruft so `btnStartTagLaden` auf).
+3. **Test V1 nach dem Einsetzen (vor allen anderen Tests):** einen Testrundgang „fertig“ machen, auf der Startseite „Tag abschließen“, unterschreiben. Die App muss selbst zu „Rundgang“ → „Protokoll“ springen, das Ladefenster auf „Rundgang“ verschwindet nach höchstens 2 s. Bleibt sie mit Ladefenster auf „Rundgang“ stehen: App schließen (beendet den Ablauf), `conRuLaden.Visible` auf die Vorher-Fassung `varIsLoading || varWeiter` zurücksetzen, Stand notieren und dem Analyse-Chat melden (`Select` auf einen unsichtbaren Knopf ist in der App belegt: `scrStart.OnVisible` ruft so `btnStartTagLaden` auf).
 **Reihenfolge:** A3 `App.OnStart` zuerst (danach OnStart ausführen), dann die YAML-Blöcke A2 (`btnStartTag` und `conTag` auf `scrStart`, `tmrRuTag` auf `scrRundgang`, `tmrPrTag` in `conPrKopf`), dann der Rest von A3. Vorher kurz rot: `varTag…`, `colTagHeute`, `colTagHtml`.
 
 ### A2.1 – neues Steuerelement `btnStartTag`
@@ -751,15 +752,25 @@ If(!varIsLoading && Now() >= varSperreBis;
         Set(varSperreBis; DateAdd(Now(); 2; TimeUnit.Seconds));;
         Set(varIsLoading; false)
     )
+);;
+If(varTagSig && varTagErwartet = varDurchID && varDurch.Status <> stAbgeschlossen;
+    Set(varTagSig; false);;
+    Set(varTagErwartet; 0);;
+    Notify("Tagesabschluss angehalten bei „" & varDurch.RundgangName & "“. Bitte zur Startseite und „Tag abschließen fortsetzen ›“."; NotificationType.Warning)
 )
 ```
 
 ```diff
 - Set(varUnterschriftUrl; If(IsError(aRG_Foto_hochladen.Run({contentBytes: penRuUnterschrift.Image; name: datei}; datei; ordner; varDurchID; 0; varDurch.T …
 + If(!varTagSig; Set(varUnterschriftUrl; If(IsError(aRG_Foto_hochladen.Run({contentBytes: penRuUnterschrift.Image; name: datei}; datei; ordner; varDurchID …
++);;
++If(varTagSig && varTagErwartet = varDurchID && varDurch.Status <> stAbgeschlossen;
++    Set(varTagSig; false);;
++    Set(varTagErwartet; 0);;
++    Notify("Tagesabschluss angehalten bei „" & varDurch.RundgangName & "“. Bitte zur Startseite und „Tag abschließen fortsetzen ›“."; NotificationType.Warning)
 ```
 
-**Kurz erklärt:** Einzige Änderung: Im Tagesablauf (`varTagSig`) wird die Unterschrift nicht erneut hochgeladen – es gilt die eine Unterschrift vom Tagesende. Sonst unverändert (Mängel, Status, `RG_Unterschriften`).
+**Kurz erklärt:** Einzige Änderung: Im Tagesablauf (`varTagSig`) wird die Unterschrift nicht erneut hochgeladen – es gilt die eine Unterschrift vom Tagesende. Am Ende neu: Klappt der Abschluss im Tagesablauf nicht, wird der Ablauf beendet und es erscheint „Tagesabschluss angehalten … fortsetzen“. Sonst unverändert (Mängel, Status, `RG_Unterschriften`).
 
 **Nachprüfen:** endet auf `)`
 
@@ -854,8 +865,8 @@ Offen bei Josias/Eduard: Wochentag und ob zusätzlich Mails je Tag gewünscht si
 | T3 | Knopf → Fenster | Liste: „✓ … – n Kategorien“, „⊘ … – ausgelassen: Grund“; „Unterschreiben …“ gesperrt bis gezeichnet |
 | T4 | unterschreiben → „Unterschreiben und Tag abschließen“ | App wechselt selbst Rundgang → Protokoll → (nächster) → Startseite; Meldung „Tag abgeschlossen · …“ |
 | T5 | SharePoint prüfen | Durchführung `Abgeschlossen`, Mängel angelegt, `RG_Unterschriften` je Rundgang, Einzel-PDF im Tagesordner, beim Rundgang mit einer **n.i.O.-Antwort** (vorher in T1 eintragen) ein Mangel in `RG_Maengel`, `RG_Tage`-Zeile `Abgeschlossen` mit `GesamtUrl`, `Ausgelassen` = „Name: Grund“ |
-| T6 | Startseite: „✓ Tag abgeschlossen · Bericht öffnen ›“ | Gesamt-PDF: Deckblatt (Übersicht, Ausgelassene, Unterschrift), dann jedes Protokoll auf eigener Seite |
-| T7 | Flow `RG_Protokoll_archivieren` in Power Automate **ausschalten**, Tag mit 2 fertigen Rundgängen abschließen | Meldung „angehalten … nicht archiviert“; Startseite: „Tag abschließen fortsetzen ›“. Flow einschalten, fortsetzen, unterschreiben → läuft durch, keine doppelten Mängel, Gesamtbericht mit beiden |
+| T6 | Startseite: „✓ Tag abgeschlossen · Bericht öffnen ›“ | Gesamt-PDF: Deckblatt (Übersicht, Ausgelassene, Unterschrift), dann jedes Protokoll auf eigener Seite; im Tagesordner liegen alle Einzel-PDFs und der Tagesbericht; Power Automate: alle Läufe von `RG_Protokoll_archivieren` erfolgreich |
+| T7 | Flow `RG_Protokoll_archivieren` in Power Automate **ausschalten**, Tag mit 2 fertigen Rundgängen abschließen | Meldung „Tagesabschluss angehalten …“ (entweder sofort „nicht archiviert“ oder nach einigen Sekunden; beides richtig); Startseite: „Tag abschließen fortsetzen ›“. Flow einschalten, fortsetzen, unterschreiben → läuft durch, keine doppelten Mängel, Gesamtbericht mit beiden |
 | T7b | Während des Ablaufs (Ladefenster) nichts antippbar; App mitten im Ablauf schließen und neu öffnen | Ablauf beendet; Knopf „Tag abschließen fortsetzen ›“ oder „Tag abschließen ✓“; fortsetzen läuft durch |
 | T7c | Danach einen schon abgeschlossenen Rundgang von Hand öffnen → „Protokoll“ → zurück | nichts läuft von selbst weiter, keine Meldung „Tag …“ |
 | T7d | Tag, an dem alle Rundgänge ausgelassen sind | kein Knopf „Tag abschließen“ (offene Frage an Josias, siehe unten) |
