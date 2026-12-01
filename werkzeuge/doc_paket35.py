@@ -27,12 +27,12 @@ def main():
          "- Umfang: 1 neues Steuerelement, %d Properties. Generator 0 Fehler. **Selbst geprüft, keine unabhängige Prüfung** (Nutzungsguthaben). Nicht in Studio getestet." % na,
          "- **UNSICHER:** `PaddingLeft` am klassischen Label und `Self.Text` in `Visible`/`Fill` – üblich, hier bisher nicht benutzt. Meldet Studio „Unknown property“, die Zeile im YAML weglassen.", ""] + za + [
          "## Test", "", "| # | Schritt | erwartet |", "|---|---|---|",
-         "| T1 | Punkt auf n.i.O., Kommentar ausgefüllt | unten hellrotes Schild kein Schild, Rahmen rot normal |",
+         "| T1 | Punkt auf n.i.O., Kommentar ausgefüllt | kein Schild, Rahmen rot normal |",
          "| T2 | Punkt auf n.i.O., Kommentar leer → Speichern | Schild rot „!  Noch offen: Kommentar fehlt“, Rahmen dick |",
          "| T3 | Anderer Pflichtpunkt unbeantwortet → Speichern | „!  Noch offen: Antwort fehlt“, dicker Rahmen |",
-         "| T4 | Kommentar nachtragen | Schild wechselt zu kein Schild, Rahmen normal |",
+         "| T4 | Kommentar nachtragen | Schild verschwindet, Rahmen rot normal |",
          "| T5 | i.O.-Punkt | kein Schild, Karte wie vorher |",
-         "| T6 | Kategorie im Archiv/nur Ansicht öffnen | Mängel mit kein Schild, keine „Noch offen“-Schilder |", "",
+         "| T6 | Kategorie im Archiv/nur Ansicht öffnen | kein Schild, keine „Noch offen“-Schilder |", "",
          "## Rückweg", "", "`lblKaStatus` löschen, Vorher-Fassungen aus dem Anhang einsetzen.", "",
          "## Anhang – Vorher-Fassungen", ""] + anh
     open(os.path.join(doc_app89.AUS, "PAKET_35_MANGEL_OFFEN.md"), "w", encoding="utf-8").write("\n".join(z) + "\n")

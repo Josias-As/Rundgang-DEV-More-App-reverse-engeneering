@@ -87,12 +87,12 @@ If(varZeigeFehlend && fnFehlt(ThisItem.Typ; ThisItem.Pflicht; ThisItem.Bewertung
 
 | # | Schritt | erwartet |
 |---|---|---|
-| T1 | Punkt auf n.i.O., Kommentar ausgefüllt | unten hellrotes Schild kein Schild, Rahmen rot normal |
+| T1 | Punkt auf n.i.O., Kommentar ausgefüllt | kein Schild, Rahmen rot normal |
 | T2 | Punkt auf n.i.O., Kommentar leer → Speichern | Schild rot „!  Noch offen: Kommentar fehlt“, Rahmen dick |
 | T3 | Anderer Pflichtpunkt unbeantwortet → Speichern | „!  Noch offen: Antwort fehlt“, dicker Rahmen |
-| T4 | Kommentar nachtragen | Schild wechselt zu kein Schild, Rahmen normal |
+| T4 | Kommentar nachtragen | Schild verschwindet, Rahmen rot normal |
 | T5 | i.O.-Punkt | kein Schild, Karte wie vorher |
-| T6 | Kategorie im Archiv/nur Ansicht öffnen | Mängel mit kein Schild, keine „Noch offen“-Schilder |
+| T6 | Kategorie im Archiv/nur Ansicht öffnen | kein Schild, keine „Noch offen“-Schilder |
 
 ## Rückweg
 
