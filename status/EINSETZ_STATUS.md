@@ -17,7 +17,15 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 | 32 Tagesrundgang Teil B | DEV | 🟡 eingebaut 01.12., Tests offen | Studio 0 Fehler nach dem Einsetzen | Test V1 (Ablauf springt selbst bis Startseite), T1–T10, Wochen-Flow (Teil C, Josias), Export-Abgleich |
 | 31 Tagesrundgang Teil A | DEV | 🟡 eingebaut 01.12., Tests offen | Vorher-Fassungen (15/16 gleich, 1 = Standardwert) vor dem Einbau mit Export 30.11. verglichen; Studio 0 Fehler nach Datenquelle-Aktualisieren | Tests T1–T12 (v.a. T9 = Praxistest Paket 28, T11 Löschrecht Gerätekonto), Export-Abgleich |
 | 30 Vorschau weg | Builder | ✅ eingebaut 30.11., Export 01.12. abgeglichen | Export-Abgleich: 13 Steuerelemente weg, galPr.Height/Y, lblPrLeer.Y, lblPrTitel.Y gleich | Test T1–T4 (Josias) |
-| 29 Mängel im Builder | Builder | 🟡 eingebaut 30.11., Export 01.12. abgeglichen, 2 Lagewerte falsch | scrMaengel 1218 Werte gleich; Abweichungen: galMg.Y 193 statt 248 (Zeile überdeckt Kacheln, Studio verschiebt Galerien beim Einfügen, E-05), txtMgSuche.X 1046 statt 1094 (überlappt ddMgRg) | Josias setzt beide Werte, Test T1–T15 |
+| 29 Mängel im Builder | Builder | ✅ Export 04.12. abgeglichen (galMg.Y korrigiert; nur txtMgSuche.X 1046 statt 1094 offen, kosmetisch) | scrMaengel 1218 Werte gleich; Abweichungen: galMg.Y 193 statt 248 (Zeile überdeckt Kacheln, Studio verschiebt Galerien beim Einfügen, E-05), txtMgSuche.X 1046 statt 1094 (überlappt ddMgRg) | Josias setzt beide Werte, Test T1–T15 |
+
+---
+
+## 07.12.2026 · Builder-Export 04.12. abgeglichen; Brandschutz erweitert (🟡)
+
+- Export `RundgangBuilder04.12.26`: scrMaengel 1219 Werte gleich, einzige Abweichung `txtMgSuche.X` 1046 (Soll 1094, Suchfeld überlappt Rundgang-Auswahl leicht); `galMg.Y` 248 ✓; `scrPruefer` 0 Abweichungen (galPfSuche.Y 204 ✓); Paket 30 ✓.
+- Brandschutzrundgang: neue Kategorie 120 „Regale und Sprinkler (TP2, Wareneingang)“ mit 7 Prüfpunkten im **Entwurf Fassung 2** angelegt (Details `arbeit/2026-11-13_Rundgang_Plan/ANGELEGT.md`). Offen: Josias prüft im Builder und aktiviert; vorher klären, ob „Kontrolle Gehörschutzboxen“ (fehlt im Entwurf) wegfallen soll.
+- DEV-Export nach Paket 31–35 steht weiter aus.
 
 ---
 
