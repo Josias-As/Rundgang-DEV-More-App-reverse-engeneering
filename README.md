@@ -1,5 +1,7 @@
 # Rundgang-App (Rundgang DEV + Rundgang Builder)
 
+> **Claude-Code-Sitzung ohne Projektanweisung?** Deine Anweisung steht in `Josias-As/Universal` → [`claude-code/ANWEISUNG.md`](https://github.com/Josias-As/Universal/blob/main/claude-code/ANWEISUNG.md). Zuerst alle fünf Repos verbinden: `Universal`, `Rundgang-DEV-More-App-reverse-engeneering`, `tischbuchung-app`, `lieferantenreklas-planung`, `IMS-werkzeuge` (alle unter `Josias-As`).
+
 Nachbau der MoreApp-Rundgänge (Haustechnik, Infrastruktur, Legionellen-Prävention, Gefahrstoffschränke, Brandschutz) als Power-Apps-Canvas-Apps für Technoform, eingebunden in die SharePoint-Website IMS+.
 - **Rundgang DEV:** Tablet hochkant, Prüfer arbeiten Rundgänge ab (Fotos, Mängel, Unterschrift, Tagesabschluss, PDF).
 - **Rundgang Builder:** PC, Rundgänge, Kategorien und Prüfpunkte pflegen (Fassungen, Vorlagen, Kontakte, Zugangscodes, Mängel).
