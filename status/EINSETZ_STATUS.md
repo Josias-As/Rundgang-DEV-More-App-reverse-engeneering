@@ -21,6 +21,16 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 
 ---
 
+## 08.12.2026 · Neue Wünsche von Josias (⏳ offen, noch nicht geplant)
+
+1. **Hinweis-Punkt ohne Antwort** („Hinweis + Mängel, nicht auswählbarer Hinweis“) – genaue Bedeutung wird geklärt.
+2. **Mängel als Aufgabe per Teams oder Mail**, erledigbar von einer anderen Person (Rückschreiben nach `RG_Maengel`).
+3. **Label in der Mängelansicht** (Builder) – was genau, wird geklärt.
+4. **Zurücksetzen-Knopf für Tests** in der Rundgang-App (nur Testläufe, nur Admin) – bisher per Konsolen-Skript (Einsetz-Chat 08.12.).
+5. **Notizen** – wo und wofür, wird geklärt.
+
+---
+
 ## 07.12.2026 · Builder-Export 04.12. abgeglichen; Brandschutz erweitert (🟡)
 
 - Export `RundgangBuilder04.12.26`: scrMaengel 1219 Werte gleich, einzige Abweichung `txtMgSuche.X` 1046 (Soll 1094, Suchfeld überlappt Rundgang-Auswahl leicht); `galMg.Y` 248 ✓; `scrPruefer` 0 Abweichungen (galPfSuche.Y 204 ✓); Paket 30 ✓.
