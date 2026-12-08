@@ -1,5 +1,10 @@
 # CLAUDE.md – Rundgang-App (Power Apps Canvas, SharePoint IMS+)
 
+> **Verbund (zuerst lesen):** Dieses Repo gehört zu Josias' Claude-Verbund. Wissenszentrale ist `Josias-As/Universal`.
+> Claude-Code-Sitzung → `Universal/claude-code/START.md`. claude.ai-Chat → `Universal/START_HIER.md`. Zweitkonto → `Universal/vorlagen/STARTPROMPT_ZWEITKONTO.md`.
+> Fehlt `Universal` im Arbeitsordner: `add_repo` Josias-As/Universal (push) oder `git clone https://github.com/Josias-As/Universal.git`.
+> Vor jeder Fehlersuche `Universal/wissen/PROBLEME.md` lesen, nach jeder Lösung dort eintragen. Stand: `Universal/projekte/rundgang/STATUS.md`. Wer baut gerade: `Universal/register/CHATS.md`.
+
 Stand: 27.10.2026. Kennzeichnung: **belegt** (Export/Dokument), **gemessen**, **geschlussfolgert**, **UNSICHER**.
 
 ## 1. Rahmen
