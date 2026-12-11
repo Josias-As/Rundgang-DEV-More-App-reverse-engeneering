@@ -21,6 +21,14 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 
 ---
 
+## 11.12.2026 · Heizungspumpe 1,5 bar; Prüfpunkt-Liste für die Routenplanung
+
+- Infrastrukturrundgang › Infrastrukturraum › ONI Kühlanlage › „Druck Heizungspumpe (WR6) PCC71“: Grenze **min. 2,0 → 1,5 bar** (Text und `MinWert`), in der aktiven Fassung (ID 498, sofort wirksam) und in Franziskas Entwurf F2 (ID 854). Auf Wunsch von Josias.
+- Excel `arbeit/2026-12-11_Routenplanung/Pruefpunkte_alle_Rundgaenge_2026-12-11.xlsx`: alle 206 aktiven Prüfpunkte der Rundgänge 5–9 (live aus SharePoint, aktive Fassungen, App-Reihenfolge), Blatt „Baum“ (Rundgang › Kategorie › Abschnitt › Prüfpunkt, aufklappbar) und „Liste“ (flach, mit Filter). Für Peters Routenplanung (Variante „Route durch das Unternehmen“).
+- Offene Entwürfe: Infrastruktur F2 (Franziska), Brandschutz F2 (Josias, neue Regal-Kategorie), Haustechnik F3 und Gefahrstoffschränke F2 (Eduard).
+
+---
+
 ## 08.12.2026 · Neue Wünsche von Josias (⏳ offen, noch nicht geplant)
 
 1. **Hinweis-Punkt ohne Antwort** („Hinweis + Mängel, nicht auswählbarer Hinweis“) – genaue Bedeutung wird geklärt.
