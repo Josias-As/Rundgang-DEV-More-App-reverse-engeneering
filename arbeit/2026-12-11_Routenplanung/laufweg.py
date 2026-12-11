@@ -48,7 +48,7 @@ for f in ["infrastruktur", "brandschutz", "haustechnik", "legionellen", "gefahrs
             shot.setdefault((r, row[3]), []).append({"A": row[4], "P": row[5].strip(), "Tage": tage})
 
 # --- Live-Stand (baum.txt)
-live = {}; R = K = A = None
+live = {}; R = K = A = None; zaehl = 0
 for line in open(BAUM, encoding="utf-8"):
     line = line.rstrip("\n")
     if not line.strip(): continue
@@ -56,7 +56,7 @@ for line in open(BAUM, encoding="utf-8"):
     if t == "R": R = LIVE_R[name]
     elif t == "K": K = name; A = ""; live.setdefault((R, K), [])
     elif t == "A": A = name
-    elif t == "P": live[(R, K)].append({"A": A, "P": name})
+    elif t == "P": zaehl += 1; live[(R, K)].append({"A": A, "P": name, "n": zaehl})
 
 zeilen = []; stat = {}
 def add(z):
@@ -73,7 +73,7 @@ for nr, (raum, uf, r, k, sich) in enumerate(LAUF, 1):
         if op == "equal":
             for i, j in zip(range(i1, i2), range(j1, j2)):
                 add(dict(Nr=nr, Raum=raum, UF=uf, R=r, K=k, A=S[i]["A"], P=S[i]["P"], Tage=S[i]["Tage"],
-                         Abgleich="gleich", Heute=L[j]["P"], Sich=sich))
+                         Abgleich="gleich", Heute=L[j]["P"], Sich=sich, LP=L[j]))
             continue
         si = list(range(i1, i2)); lj = list(range(j1, j2))
         # paarweise nach Ähnlichkeit zuordnen
@@ -91,13 +91,13 @@ for nr, (raum, uf, r, k, sich) in enumerate(LAUF, 1):
                 j = paare[i]
                 was = "Text geändert" if norm(S[i]["P"]) != norm(L[j]["P"]) else "Abschnitt geändert"
                 add(dict(Nr=nr, Raum=raum, UF=uf, R=r, K=k, A=S[i]["A"], P=S[i]["P"], Tage=S[i]["Tage"],
-                         Abgleich=was, Heute=(L[j]["A"] + " › " if L[j]["A"] else "") + L[j]["P"], Sich=sich))
+                         Abgleich=was, Heute=(L[j]["A"] + " › " if L[j]["A"] else "") + L[j]["P"], Sich=sich, LP=L[j]))
             else:
                 add(dict(Nr=nr, Raum=raum, UF=uf, R=r, K=k, A=S[i]["A"], P=S[i]["P"], Tage=S[i]["Tage"],
-                         Abgleich="fehlt in App", Heute="", Sich=sich))
+                         Abgleich="fehlt in App", Heute="", Sich=sich, LP=None))
         for j in rest_l:
             add(dict(Nr=nr, Raum=raum, UF=uf, R=r, K=k, A=L[j]["A"], P="", Tage="",
-                     Abgleich="nur in App (neu)", Heute=L[j]["P"], Sich=sich))
+                     Abgleich="nur in App (neu)", Heute=L[j]["P"], Sich=sich, LP=L[j]))
 
 ueber = [k for k in list(live) + list(shot) if k not in benutzt]
 print("nicht zugeordnet:", ueber)
@@ -117,3 +117,13 @@ with open(OUT, "w", encoding="utf-8") as fh:
 for z in zeilen:
     if z["Abgleich"] != "gleich":
         print(z["Nr"], z["R"], "|", z["K"], "|", z["A"], "|", z["P"], "=>", z["Abgleich"], "|", z["Heute"])
+
+# --- Abgabe-Fassung für Peter: nur Punkte, die es heute gibt, mit heutigen Namen, in MoreApp-Laufweg-Reihenfolge
+TAGE = {"Mo": "Mo", "Mo/Di/Mi": "Mo–Mi", "Mi": "Mi", "Mi (nur PDF 28.10.)": "Mi"}
+abg = [z for z in zeilen if z["LP"] is not None]
+assert len(abg) == zaehl and len({z["LP"]["n"] for z in abg}) == zaehl, (len(abg), zaehl)
+with open(sys.argv[3], "w", encoding="utf-8") as fh:
+    for z in abg:
+        uf = z["UF"] if z["Nr"] != 19 else "Bemerkungen am Ende des Rundgangs"
+        fh.write("\t".join(str(x) for x in [z["Nr"], z["Raum"], uf, z["R"], z["K"], z["LP"]["A"] if z["Nr"] != 19 else "", z["LP"]["P"], TAGE.get(z["Tage"], ""), z["LP"]["n"]]) + "\n")
+print("Abgabe-Zeilen:", len(abg))

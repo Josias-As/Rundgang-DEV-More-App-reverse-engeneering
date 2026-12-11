@@ -21,6 +21,13 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 
 ---
 
+## 11.12.2026 · Abgabe-Datei für Peter (Routenplanung)
+
+- Datei: `arbeit/2026-12-11_Routenplanung/Pruefpunkte_Rundgaenge_TGI_MMS_2026-12-11.xlsx` – eine Datei mit Info, „Stand heute (Baum)“, „Stand heute (Liste)“ (= Rohliste, unverändert, nur Nr.-Spalte ergänzt) und „Laufweg-Vorschlag“ (dieselben 206 Punkte mit heutigen Namen in MoreApp-Laufweg-Reihenfolge, Spalten „Neuer Raum / Neue Reihenfolge / Bemerkung“ zum Ausfüllen).
+- Geprüft (gemessen, `pruef_abgabe.ps1`): 206 verschiedene Nr. im Laufweg-Blatt, Rundgang/Kategorie/Abschnitt/Prüfpunkt je Nr. identisch zur Liste, 0 Abweichungen. Ansicht per Bild-Export kontrolliert.
+- Die Prüf-Fassung mit Screenshot-Texten und Abgleich (`Laufweg_MoreApp_Screenshots_2026-12-11.xlsx`) bleibt als interne Arbeitsdatei.
+- Offen für Josias/Eduard: 3 Haustechnik-Punkte aus MoreApp seit F2 (30.11.) nicht mehr in der App (Reinigungsstand Büro EG/1. OG, Ordnung und Sauberkeit Küchenbereich 1. OG).
+
 ## 11.12.2026 · Laufweg-Liste aus den MoreApp-Screenshots
 
 - Wunsch Josias: Liste auf Basis der Screenshot-Rohdaten, sortiert wie im alten MoreApp-Formular (Laufweg statt Rundgang), geprüft.
