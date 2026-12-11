@@ -1,0 +1,274 @@
+R	Infrastrukturrundgang TGI MMS
+K	Batterieraum
+P	Kontrolle ob Störungsfrei
+K	Infrastrukturraum
+P	Sichtprüfung Heizungsanlage
+P	Zählerstand Wasseruhr
+P	Druckmanometer Heizung (schwarz, 1,5 bis 2,0 bar)
+A	Kompressor 3
+P	Betriebsdruck
+P	Betriebsstunden
+P	Temperatur
+P	Kontrolle Druckluftfilter (Störungsfrei)
+A	Kompressor 2
+P	Betriebsdruck
+P	Betriebsstunden
+P	Temperatur
+P	Kontrolle Druckluftfilter (Störungsfrei)
+A	Kompressor 1
+P	Betriebsdruck
+P	Betriebsstunden
+P	Temperatur
+P	Kontrolle Druckluftfilter (Störungsfrei)
+A	Kältetrockner 1
+P	Sichtprüfung Betriebszustand (im Grünen Bereich)
+A	Kältetrockner 2
+P	Sichtprüfung Betriebszustand (im Grünen Bereich)
+A	Wasseraufbereitung (Jansen)
+P	Kontrolle Vorrat Biozid
+P	Kontrolle Vorrat Korrosionsschutz
+P	Kontrolle Wasseraufbereitung (Störungsfrei)
+A	Öwamat
+P	Kontrolle Wasserqualität Öwamat (mit Teststreifen)
+A	ONI Kühlanlage
+P	Kontrolle Ordnung und Sauberkeit
+P	Druck Heizungspumpe (WR6) PCC71 (min. 1,5 bar)
+P	Kontrolle Siebkorbfilter 1 (ab 0,5 bar Reinigung)
+P	Kontrolle Siebkorbfilter 2 (ab 0,5 bar Reinigung)
+P	Kontrolle Verschmutzung Pumpen (Lüfterräder)
+P	Kontrolle Schrägsitzfilter
+P	Kontrolle Luftfilter Schaltschrank
+P	Zählerstand Wasseruhr über Tank
+A	Kältemaschine 1 (Außenbereich/ Display im Infrastrukturraum)
+P	Kontrolle Kühllamellen
+P	Wassertemperatur (Ausgang)
+P	Betriebsstunden C1
+P	Betriebsstunden C2
+P	Kontrolle Störungsanzeige
+A	Kältemaschine 2 (Außenbereich)
+P	Kontrolle Kühllamellen
+P	Wassertemperatur (Ausgang)
+P	Betriebsstunden A1
+P	Betriebsstunden B1/ C1
+P	Kontrolle Störungsanzeige
+A	Kältemaschine 3 (Außenbereich/ Display im Infrastrukturraum)
+P	Kontrolle Kühllamellen
+P	Wassertemperatur (Ausgang)
+P	Betriebsstunden A1
+P	Betriebsstunden B1/ C1
+P	Kontrolle Störungsanzeige
+K	Produktionshalle
+P	Sichtprüfung Tor 1 (Funktion, Piktogramm)
+A	AV
+P	Sichtprüfung Aktivkohlefilter / Gefahrstoffschränke
+A	Regalanlagen
+P	Sichtprüfung Regalanlagen
+A	Haftungskabine
+P	Temperatur Klimaanlage (Sollzustand 21,0 °C - 25,0 °C)
+A	Analysebüro
+P	Sichtprüfung Stickstoffflasche
+P	Füllung Stickstoffflasche
+P	Temperatur Klimaanlage
+A	Messraum
+P	Temperatur Klimaanlage (Sollzustand 19,0 °C - 24,0 °C)
+A	Wareneingangsbüro
+P	Temperatur Klimaanlage
+A	Allgemein
+P	Zählerstand Gaszähler S1
+P	Zählerstand Gaszähler S2
+P	Zählerstand Gaszähler S3
+P	Zählerstand Gaszähler S4
+P	Zählerstand Gaszähler S5
+P	Zählerstand Gaszähler S6
+P	Zählerstand Gaszähler S7
+P	Zählerstand Gaszähler S8
+P	Sichtprüfung Tor 2 (Funktion, Piktogramm)
+P	Sichtprüfung Tor 3 (Funktion, Piktogramm)
+P	Sichtprüfung Tor 4 (Funktion, Piktogramm)
+P	Sichtprüfung Tor 5 (Funktion, Piktogramm)
+A	Warenausgangsbüro
+P	Temperatur Klimaanlage
+A	Allgemein
+P	Sichtprüfung Tor 6 (Funktion, Piktogramm)
+P	cos φ Wert Kompensationsanlage (Normalbereich cos φ > 0,90)
+P	Sichtprüfung Filtervlies Kompensationsanlage (Reinigung nur durch eingewiesenes Fachpersonal)
+P	Zählerstand Hauptverteilung 1
+P	Zählerstand Hauptverteilung 2
+P	Zählerstand Hauptverteilung 3
+P	Zählerstand Hauptverteilung 4
+P	Sichtprüfung Elektronische Dachfenstersteuerung/ Lichtschalter
+K	Büro 1. OG
+P	Temperatur Serverraum (Sollzustand 18,0 °C - 21,0 °C)
+A	Abschluss
+P	Bemerkungen
+R	Brandschutzrundgang TGI MMS
+K	Brandmeldezentrale (BMZ)
+P	Sichtprüfung ob frei zugänglich, ÜE eingeschaltet
+K	Infrastrukturraum/ Produktionshalle
+P	Sichtprüfung Feuerlöscher
+P	Druckgasflaschen und Behälter für brennbare Flüssigkeiten an den vorgeschriebenen Orten
+P	Brennbare Abfälle und selbstentzündliche Stoffe (Späne, Verpackung, Lappen, etc.) vorschriftsmäßig aufbewahrt
+K	Produktionshalle
+A	Sanitärräume (Herren WC)
+P	Kontrolle Ordnung und Sauberkeit Herren WC
+P	Kontrolle Füllstand Seifenspender Herren WC (ggf. nachfüllen)
+P	Kontrolle Füllstand Handtuchpapierspender Herren WC (ggf. nachfüllen)
+A	Sanitärräume (Damen WC)
+P	Kontrolle Ordnung und Sauberkeit Damen WC
+P	Kontrolle Füllstand Seifenspender Damen WC (ggf. nachfüllen)
+P	Kontrolle Füllstand Handtuchpapierspender Damen WC (ggf. nachfüllen)
+P	Kontrolle Temperatur aller Durchlauferhitzer (mind. 60 °C)
+A	Außenbereich
+P	Kontrolle Ordnung und Sauberkeit (Wareneingang)
+P	Kontrolle Aschenbecher/ Beleuchtung (Wareneingang)
+P	Kontrolle der Wartungsaufkleber an allen Abfallcontainern immer bei Austausch: Presscontainer nach UVV freigeprüft, Container/Mulden nach BGR186 freigeprüft
+P	Kontrolle der Sicherung gegen Einschalten der Selbstpresscontainer (Schlüssel (w.v.) abgezogen, Not-Aus-Schalter gedrückt)
+A	AV
+P	Kontrolle Ordnung und Sauberkeit
+A	Analysebüro
+P	Kontrolle Ordnung und Sauberkeit
+A	Allgemein
+P	Sichtprüfung Regal-Liftsystem
+P	Sichtprüfung Hochregale
+P	Kontrolle destilliertes Wasser (Staplerstation)
+P	Kontrolle allgemeine Deckenbeleuchtung
+P	Kontrolle Erste-Hilfe-Kästen / Pflasterboxen
+P	Kontrolle Gehörschutzboxen
+A	Außenbereich
+P	Kontrolle Aschenbecher/ Beleuchtung (Tor 2)
+P	Kontrolle Ordnung und Sauberkeit (Containerbereich)
+P	Kontrolle Beleuchtung (Tor 3)
+P	Kontrolle Beleuchtung (Tor 4)
+P	Kontrolle Aschenbecher/ Beleuchtung (Tor 5)
+P	Kontrolle Beleuchtung (Tor 6)
+P	Kontrolle Ordnung und Sauberkeit (Warenausgang)
+A	Konfektion
+P	Kontrolle Ordnung und Sauberkeit
+A	Messstation
+P	Kontrolle Funktion Staubsauger
+A	Küchenbereich
+P	Kontrolle Ordnung und Sauberkeit
+K	Brandschutz
+P	Feuerschutzabschlüsse (BS-Türen, BS-Tore) geschlossen, bzw. ordnungsgemäß aufgestellt, nicht blockiert, nicht beschädigt und leichtgängig
+P	Feuerlöscheinrichtungen zugänglich
+P	Lagergut und Abfall im Abstand von den Außenwänden abgestellt (5 m), Aufgrund der baulichen Gegebenheiten kann die 5 Meter Vorgabe nicht eingehalten werden
+P	Druckgasflaschen und Behälter für brennbare Flüssigkeiten an den vorgeschriebenen Orten
+P	Brennbare Abfälle und selbstentzündliche Stoffe (Späne, Verpackungen, Lappen, etc.) vorschriftsmäßig aufbewahrt
+P	Fluchtwege frei begehbar, Sicherheitsflächen frei
+P	Zufahrt, Aufstell- und Begehungsflächen für die Feuerwehr frei
+P	Ausreichende Sicherheitsabstände zwischen brennbaren Stoffen und Zündquellen, wie Öfen, Feuerungen, Wärmestrahlern, Gabelstaplerladestationen, Trockenanlagen und sonstigen aufgeheizten Einrichtungen vorhanden
+P	Kontrolle ob das Rauchverbot entsprechend eingehalten wird
+P	Keine brennenden Kerzen, brennbare Dekorationen, Heiz-, oder Elektrogeräte vorhanden - ggf. entfernen
+P	Keine Verschmutzungen hinter und unter Brandschutztüren/ -toren
+P	Serverraum (keine Brandlasten vorhanden, ggf. entfernen)
+A	Abschluss
+P	Bemerkungen
+R	Haustechnikrundgang TGI MMS
+K	Grünflächen, Parkplätze (vor Bürogebäude)
+P	Kontrolle Ordnung und Sauberkeit
+P	Kontrolle Toreinfahrt
+P	Sichtprüfung Feuerwehrtresor
+P	Sichtprüfung Gegensprechanlage
+P	Kontrolle Torausfahrt
+P	Reinigung Straßeneinläufe
+P	Reinigung Straßeneinlaufrinnen
+K	Eingangsbereich/ Treppenhaus
+P	Kontrolle Ordnung und Sauberkeit
+P	Sichtprüfung Beleuchtung, elektrische Bauteile (Beschädigung, Verschmutzung)
+P	Sichtprüfung Türen, Fenster (Beschädigung, Verschmutzung)
+P	Sichtprüfung Wände, Decken, Böden (Beschädigung, Verschmutzung)
+P	Sichtprüfung Inventar, Büromöbel, etc. (Beschädigung, Verschmutzung)
+P	Sichtprüfung Heizung, Lüftung, Klima (Beschädigung, Verschmutzung, Wartung)
+K	Infrastrukturraum
+P	Kontrolle Ordnung und Sauberkeit
+P	Sichtprüfung Beleuchtung, elektrische Bauteile (Beschädigung, Verschmutzung)
+P	Sichtprüfung Türen, Fenster (Beschädigung, Verschmutzung)
+P	Sichtprüfung Wände, Decken, Böden (Beschädigung, Verschmutzung)
+P	Sichtprüfung Inventar, Büromöbel, etc. (Beschädigung, Verschmutzung)
+P	Sichtprüfung Heizung, Lüftung, Klima (Beschädigung, Verschmutzung, Wartung)
+K	Büro EG
+P	Kontrolle Ordnung und Sauberkeit
+P	Sichtprüfung Beleuchtung, elektrische Bauteile (Beschädigung, Verschmutzung)
+P	Sichtprüfung Türen, Fenster, Sonnenschutz (Beschädigung, Verschmutzung)
+P	Sichtprüfung Wände, Decken, Böden (Beschädigung, Verschmutzung)
+P	Sichtprüfung Inventar, Büromöbel, etc. (Beschädigung, Verschmutzung)
+P	Sichtprüfung Heizung, Lüftung, Klima (Beschädigung, Verschmutzung, Wartung)
+P	Kontrolle Kopierpapier (min. 1 Karton)
+P	Sichtprüfung Leerung der Mülleimer
+K	Büro 1. OG
+A	Allgemein
+P	Kontrolle Ordnung und Sauberkeit
+P	Sichtprüfung Beleuchtung, elektrische Bauteile (Beschädigung, Verschmutzung)
+P	Sichtprüfung Türen, Fenster, Sonnenschutz (Beschädigung, Verschmutzung)
+P	Sichtprüfung Wände, Decken, Böden (Beschädigung, Verschmutzung)
+P	Sichtprüfung Inventar, Büromöbel, etc. (Beschädigung, Verschmutzung)
+P	Sichtprüfung Heizung, Lüftung, Klima (Beschädigung, Verschmutzung, Wartung)
+P	Kontrolle Kopierpapier (min. 1 Karton)
+P	Sichtprüfung Leerung der Mülleimer
+A	Besuchertoiletten (Herren WC)
+P	Kontrolle Ordnung und Sauberkeit Herren WC
+P	Kontrolle Füllstand Seifenspender Herren WC (ggf. nachfüllen)
+P	Kontrolle Füllstand Handtuchpapierspender Herren WC (ggf. nachfüllen)
+P	Kontrolle Temperatur aller Durchlauferhitzer (mind. 60 °C)
+A	Besuchertoiletten (Damen WC)
+P	Kontrolle Ordnung und Sauberkeit Damen WC
+P	Kontrolle Füllstand Seifenspender Damen WC (ggf. nachfüllen)
+P	Kontrolle Füllstand Handtuchpapierspender Damen WC (ggf. nachfüllen)
+K	Sozialräume
+A	Allgemein
+P	Kontrolle Ordnung und Sauberkeit
+P	Sichtprüfung Beleuchtung, elektrische Bauteile (Beschädigung, Verschmutzung)
+P	Sichtprüfung Türen, Fenster (Beschädigung, Verschmutzung)
+P	Sichtprüfung Wände, Decken, Böden (Beschädigung, Verschmutzung)
+P	Sichtprüfung Inventar, Büromöbel, etc. (Beschädigung, Verschmutzung)
+P	Sichtprüfung Heizung, Lüftung, Klima (Beschädigung, Verschmutzung, Wartung)
+A	Herren WC
+P	Kontrolle Ordnung und Sauberkeit Herren WC
+P	Kontrolle Füllstand Seifenspender Herren WC (ggf. nachfüllen)
+P	Kontrolle Füllstand Handtuchpapierspender Herren WC (ggf. nachfüllen)
+P	Kontrolle Temperatur aller Durchlauferhitzer (mind. 60 °C)
+A	Damen WC
+P	Kontrolle Ordnung und Sauberkeit Damen WC
+P	Kontrolle Füllstand Seifenspender Damen WC (ggf. nachfüllen)
+P	Kontrolle Füllstand Handtuchpapierspender Damen WC (ggf. nachfüllen)
+P	Kontrolle Temperatur aller Durchlauferhitzer (mind. 60 °C)
+P	Kontrolle Abluftanlage
+K	Allgemein
+A	Spülen der Trinkwasserleitungen (ca. 1-2 Minuten pro Entnahmestelle)
+P	EG Behinderten WC HWB
+P	EG Halle Damen WC HWB
+P	EG Halle Herren WC HWB
+P	EG Küche Spüle
+P	1. OG Damen WC HWB rechts
+P	1. OG Besucher WC HWB
+P	1. OG Herren Dusche links Mischarmatur (Einfluss des Duschschlauchs)
+P	1. OG Herren Dusche 4. HWB von links
+P	1. OG Herren WC HWB rechts
+P	1. OG Küche Spüle
+P	Rücksprache mit Kunde, ob Reinigungszustand zufriedenstellend! (Wenn nicht, nähere Dokumentation auf Mängelprotokoll)
+K	Sammelstation für Altöl und Gefahrstoffe
+P	Sichtkontrolle der Auffangwannen/ Auffangtassen nach AwSV
+P	Kontrolle der Beschaffenheit auf Dichtheit
+P	Kontrolle der Beschaffenheit auf Standfestigkeit
+P	Kontrolle der Beschaffenheit auf Verschmutzung (Verschmutzungen sofort entfernen lassen!)
+A	Abschluss
+P	Bemerkungen
+R	Legionellen Prävention TGI MMS
+K	Legionellen Prävention
+P	1. OG Damenumkleide Dusche (10 Minuten Wasser mit mind. 60 °C durchlaufen lassen)
+P	1. OG Damenumkleide HWB links (10 Minuten Wasser mit mind. 60 °C durchlaufen lassen)
+A	Abschluss
+P	Bemerkungen
+R	Sichtprüfung Gefahrstoffschränke TGI MMS
+K	Gefahrstoffschränke
+A	Gefahrstoffschrank Nr. 01 Service Nr./ Barcode: 106304
+P	Sichtprüfung Außen (Beschädigung, Verschmutzung)
+P	Sichtprüfung Innen (beschädigte Gefäße, Beschädigung, Verschmutzung)
+A	Gefahrstoffschrank Nr. 02 Service Nr./ Barcode: 106303
+P	Sichtprüfung Außen (Beschädigung, Verschmutzung)
+P	Sichtprüfung Innen (beschädigte Gefäße, Beschädigung, Verschmutzung)
+A	Gefahrstoffschrank Nr. 03 Service Nr./ Barcode: 106305
+P	Sichtprüfung Außen (Beschädigung, Verschmutzung)
+P	Sichtprüfung Innen (beschädigte Gefäße, Beschädigung, Verschmutzung)
+A	Abschluss
+P	Bemerkungen

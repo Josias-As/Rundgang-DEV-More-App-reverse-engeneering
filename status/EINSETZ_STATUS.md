@@ -21,6 +21,15 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 
 ---
 
+## 11.12.2026 · Laufweg-Liste aus den MoreApp-Screenshots
+
+- Wunsch Josias: Liste auf Basis der Screenshot-Rohdaten, sortiert wie im alten MoreApp-Formular (Laufweg statt Rundgang), geprüft.
+- Datei: `arbeit/2026-12-11_Routenplanung/Laufweg_MoreApp_Screenshots_2026-12-11.xlsx` (Blätter Laufweg = Baum Raum › Station › Abschnitt › Prüfpunkt, Liste = flach mit Filter, Hinweise).
+- Grundlage: `arbeit/2026-11-10_Bildanalyse/04_rundgang_*.csv` (204 Fragen) + Reihenfolge der Unterformulare aus `01_inventar.md`/`02_struktur_*.md`. 18 Stationen; Station 17 (Legionellen) Position UNSICHER.
+- Abgleich mit live (aktive Fassungen, Stand 11.12.; gemessen): 193 gleich, 2 Text geändert (Heizungspumpe 1,5 bar, „Kühllamellen“), 6 Abschnitt geändert (Kältemaschine 1 Tippfehler, WZB→AV), 3 fehlen in der App (Haustechnik Büro EG/1. OG „Kontrolle Reinigungsstand“ ×2, Küchenbereich „Kontrolle Ordnung und Sauberkeit“ – in F1 drin, seit F2 vom 30.11. nicht mehr), 5 nur in App (Abschluss „Bemerkungen“ je Rundgang).
+- Skripte: `laufweg.py` (Abgleich), `excel_laufweg.ps1` (Excel per COM), Live-Stand `live_stand_2026-12-11_baum.txt`.
+- Keine Änderung an Apps oder SharePoint.
+
 ## 11.12.2026 · Heizungspumpe 1,5 bar; Prüfpunkt-Liste für die Routenplanung
 
 - Infrastrukturrundgang › Infrastrukturraum › ONI Kühlanlage › „Druck Heizungspumpe (WR6) PCC71“: Grenze **min. 2,0 → 1,5 bar** (Text und `MinWert`), in der aktiven Fassung (ID 498, sofort wirksam) und in Franziskas Entwurf F2 (ID 854). Auf Wunsch von Josias.
