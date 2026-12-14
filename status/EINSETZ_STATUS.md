@@ -10,7 +10,7 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 
 | Paket | App | Stand | Geprüft durch | Offen |
 |---|---|---|---|---|
-| 41 Mängel als Teams-Aufgabe | SP + Builder + Flow | 🟡 SP + Builder eingesetzt 14.12., ⏳ Flow noch nicht gebaut (Anleitung P41_Flow.html) | – | Test T1–T10 im Testmodus, danach `Testempfaenger` leeren, Export-Abgleich |
+| 41 Mängel als Teams-Aufgabe | SP + Builder + Flow | 🟡 SP + Builder + Flow eingesetzt 14.12.; T1–T3 (Karte, Erledigt) ✅ gemessen | – | Test T1–T10 im Testmodus, danach `Testempfaenger` leeren, Export-Abgleich |
 | 39 Route Daten + Builder | SP + Builder | 🟡 eingesetzt 14.12., Startbefüllung ✅ gemessen (397/397) | REST-Nachlesen | Test T1–T11, Export-Abgleich |
 | 37 Test-Zurücksetzen | DEV | 🟡 eingesetzt 14.12., Test offen (T3, T5–T7) | – | T6 Papierkorb, T7 Löschrecht Gerätekonto |
 | 38 Hinweistexte | SP + DEV + Builder | 🟡 eingesetzt 14.12., Test offen | – | Test T1–T9, Export-Abgleich |
@@ -29,7 +29,10 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 ## 14.12.2026 · Paket 41 Mängel als Teams-Aufgabe: SP + Builder eingesetzt (🟡), Flow offen (⏳)
 
 - Über Kopierseite `arbeit/2026-12-14_Abschlussplan/P41_Einsetzen.html` (17 Blöcke): 5 Spalten `RG_Maengel`, `btnMgDAufgabe`, `conMgAuf` (Personensuche), Josias „next“. Korrektur: Flow war damit **nicht** gebaut → eigene Schritt-für-Schritt-Seite `P41_Flow.html` (35 Blöcke, alle Ausdrücke wörtlich aus dem Paket geprüft).
-- Offen: Tests T1–T10, danach `Testempfaenger` leeren; Export-Abgleich gegen `bloecke.json`.
+- **Test 14.12. (gemessen):** Karte vom Flowbot kam an (Frage, Ort, Kommentar, Frist richtig), genau ein Lauf. Antwort „Erledigt“ → Mangel 16 (TestDatensatz) per REST nachgelesen: Status Erledigt, ErledigtAm 14.12., ErledigtVon/-Email gesetzt, AufgabeAntwort „Erledigt (…, 14.12.2026 15:20)“, AufgabeKarteAm = AufgabeGesendetAm.
+- Antwortpfade jetzt **belegt** aus dem Lauf: `responder.displayName`, `responder.email`, `responder.userPrincipalName`, `data.aktion`. `data.kommentar` fehlt, wenn das Feld leer bleibt (coalesce fängt das ab).
+- Kleinigkeit: einzelner „-“ wird in Teams zum Aufzählungspunkt „◦“ (Fotos/Frist leer) → in `KarteJSON` durch „keine“ ersetzen.
+- Offen: restliche Tests, danach `Testempfaenger` leeren; Export-Abgleich gegen `bloecke.json`.
 - Damit sind alle geplanten Pakete 36–39 und 41 eingesetzt; P40 (Route-Ansicht DEV) nach Go-live.
 
 ## 14.12.2026 · Paket 39: Startbefüllung Route per REST (✅ gemessen)
