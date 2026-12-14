@@ -10,7 +10,7 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 
 | Paket | App | Stand | Geprüft durch | Offen |
 |---|---|---|---|---|
-| 41 Mängel als Teams-Aufgabe | SP + Builder + Flow | 🟡 eingesetzt 14.12. (Josias „next“), Test offen | – | Test T1–T10 im Testmodus, danach `Testempfaenger` leeren, Export-Abgleich |
+| 41 Mängel als Teams-Aufgabe | SP + Builder + Flow | 🟡 SP + Builder eingesetzt 14.12., ⏳ Flow noch nicht gebaut (Anleitung P41_Flow.html) | – | Test T1–T10 im Testmodus, danach `Testempfaenger` leeren, Export-Abgleich |
 | 39 Route Daten + Builder | SP + Builder | 🟡 eingesetzt 14.12., Startbefüllung ✅ gemessen (397/397) | REST-Nachlesen | Test T1–T11, Export-Abgleich |
 | 37 Test-Zurücksetzen | DEV | 🟡 eingesetzt 14.12., Test offen (T3, T5–T7) | – | T6 Papierkorb, T7 Löschrecht Gerätekonto |
 | 38 Hinweistexte | SP + DEV + Builder | 🟡 eingesetzt 14.12., Test offen | – | Test T1–T9, Export-Abgleich |
@@ -26,9 +26,9 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 
 ---
 
-## 14.12.2026 · Paket 41 Mängel als Teams-Aufgabe eingesetzt (🟡)
+## 14.12.2026 · Paket 41 Mängel als Teams-Aufgabe: SP + Builder eingesetzt (🟡), Flow offen (⏳)
 
-- Über Kopierseite `arbeit/2026-12-14_Abschlussplan/P41_Einsetzen.html` (17 Blöcke): 5 Spalten `RG_Maengel`, `btnMgDAufgabe`, `conMgAuf` (Personensuche), Flow mit Adaptive Card (Testmodus über `Testempfaenger`). Josias „next“.
+- Über Kopierseite `arbeit/2026-12-14_Abschlussplan/P41_Einsetzen.html` (17 Blöcke): 5 Spalten `RG_Maengel`, `btnMgDAufgabe`, `conMgAuf` (Personensuche), Josias „next“. Korrektur: Flow war damit **nicht** gebaut → eigene Schritt-für-Schritt-Seite `P41_Flow.html` (35 Blöcke, alle Ausdrücke wörtlich aus dem Paket geprüft).
 - Offen: Tests T1–T10, danach `Testempfaenger` leeren; Export-Abgleich gegen `bloecke.json`.
 - Damit sind alle geplanten Pakete 36–39 und 41 eingesetzt; P40 (Route-Ansicht DEV) nach Go-live.
 
