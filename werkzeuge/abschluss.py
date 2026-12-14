@@ -88,7 +88,110 @@ def zeilen_check():
     return aus
 
 
-PAKETE = [paket36]
+# ---------------------------------------------------------------- Paket 37 Test-Zurücksetzen
+# Vorlage: arbeit/2026-12-14_Abschlussplan/vorlage_test_zuruecksetzen.js (Einsetz-Chat 08.12.)
+P37_LADEN = '''Set(varTrTag, Text(Today(), "yyyy-mm-dd"));
+    Concurrent(Refresh(RG_Durchfuehrungen), Refresh(RG_KategorieErgebnisse), Refresh(RG_Maengel), Refresh(RG_Unterschriften), Refresh(RG_Tage));
+    Concurrent(
+        ClearCollect(colTrDurch, ShowColumns(Filter(RG_Durchfuehrungen, TagText = varTrTag), ID, RundgangName, Status, TestDatensatz)),
+        ClearCollect(colTrErg, ShowColumns(Filter(RG_KategorieErgebnisse, TagText = varTrTag), ID, TestDatensatz)),
+        ClearCollect(colTrTage, ShowColumns(Filter(RG_Tage, TagText = varTrTag), ID, TestDatensatz)),
+        ClearCollect(colTrMg, ShowColumns(Filter(RG_Maengel, DurchfuehrungID = -1), ID, TestDatensatz)),
+        ClearCollect(colTrUs, ShowColumns(Filter(RG_Unterschriften, DurchfuehrungID = -1), ID))
+    );
+    ForAll(colTrDurch As d,
+        Collect(colTrMg, ShowColumns(Filter(RG_Maengel, DurchfuehrungID = d.ID), ID, TestDatensatz));
+        Collect(colTrUs, ShowColumns(Filter(RG_Unterschriften, DurchfuehrungID = d.ID), ID))
+    );'''
+P37_FREMD = ('(CountRows(Filter(colTrDurch, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrErg, !Coalesce(TestDatensatz, false))) + '
+             'CountRows(Filter(colTrMg, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrTage, !Coalesce(TestDatensatz, false))))')
+P37_SIG = ('CountRows(colTrDurch) & "/" & CountRows(colTrErg) & "/" & CountRows(colTrMg) & "/" & CountRows(colTrUs) & "/" & CountRows(colTrTage) & "/" & '
+           'Concat(colTrDurch, ID, ",")')
+P37_REST = '''Set(varTrRest,
+            !IsBlank(LookUp(RG_Durchfuehrungen, TagText = varTrTag).ID) ||
+            !IsBlank(LookUp(RG_KategorieErgebnisse, TagText = varTrTag).ID) ||
+            !IsBlank(LookUp(RG_Tage, TagText = varTrTag).ID) ||
+            !IsEmpty(Filter(ForAll(colTrMg As m, {w: !IsBlank(LookUp(RG_Maengel, ID = m.ID).ID)}), w)) ||
+            !IsEmpty(Filter(ForAll(colTrUs As u, {w: !IsBlank(LookUp(RG_Unterschriften, ID = u.ID).ID)}), w))
+        );'''
+
+
+def paket37(dev, bld):
+    pd, pb = neu(37), neu(37)
+    oeffnen = ('If(!varIsLoading && varIstAdmin && Now() >= varSperreBis,\n'
+               '    Set(varSperreBis, DateAdd(Now(), 1, TimeUnit.Seconds));\n'
+               '    Set(varIsLoading, true);\n'
+               '    ' + P37_LADEN + '\n'
+               '    Set(varTrSig, ' + P37_SIG + ');\n'
+               '    Set(varIsLoading, false);\n'
+               '    Set(varTrOffen, true)\n'
+               ')')
+    neues_control(dev, pd, "btnStartTestReset", "scrStart", "Classic/Button@2.2.0", b._knopf(
+        "sekundaer", Text='"🧪 Testläufe heute zurücksetzen"', Size="12", X="Parent.Width - 344", Y="104", Width="320", Height="36",
+        Visible="varIstAdmin", DisplayMode="If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)", OnSelect=oeffnen))
+    neues_control(dev, pd, "conTr", "scrStart", "GroupContainer@1.5.0", {
+        "Fill": "RGBA(0, 0, 0, 0.45)", "Width": "Parent.Width", "Height": "Parent.Height", "Visible": "varTrOffen"})
+    neues_control(dev, pd, "btnTrSperre", "conTr", "Classic/Button@2.2.0", {
+        "Text": '""', "Fill": "RGBA(0, 0, 0, 0)", "HoverFill": "RGBA(0, 0, 0, 0)", "PressedFill": "RGBA(0, 0, 0, 0)",
+        "BorderThickness": "0", "Width": "Parent.Width", "Height": "Parent.Height"})
+    neues_control(dev, pd, "conTrKarte", "conTr", "GroupContainer@1.5.0", {
+        "Fill": "clrKarte", "X": "48", "Y": "(Parent.Height - Self.Height) / 2", "Width": "Parent.Width - 96", "Height": "520",
+        "RadiusTopLeft": "16", "RadiusTopRight": "16", "RadiusBottomLeft": "16", "RadiusBottomRight": "16"})
+    neues_control(dev, pd, "lblTrTitel", "conTrKarte", "Label@2.5.1", b._label(
+        Text='"Testläufe heute zurücksetzen"', Color="clrPrimaer", FontWeight="FontWeight.Semibold", Size="19",
+        X="20", Y="14", Width="Parent.Width - 40", Height="40"))
+    text = ('If(IsEmpty(colTrDurch),\n'
+            '    "Für heute (" & Text(Today(), "dd.mm.yyyy") & ") gibt es keinen Lauf. Nichts zu tun.",\n'
+            '    ' + P37_FREMD + ' > 0,\n'
+            '    "Abbruch – heute gibt es Daten, die keine Testdaten sind. Es wird nichts gelöscht." & Char(10) & Char(10) & '
+            'Concat(Filter(colTrDurch, !Coalesce(TestDatensatz, false)), "• " & RundgangName & " (" & Status & ")", Char(10)),\n'
+            '    "Heute (" & Text(Today(), "dd.mm.yyyy") & "): " & CountRows(colTrDurch) & " Läufe, " & CountRows(colTrErg) & " Kategorien, " & '
+            'CountRows(colTrMg) & " Mängel, " & CountRows(colTrUs) & " Unterschriften, " & CountRows(colTrTage) & " Tagesabschluss." & Char(10) & '
+            '"Alles in den SharePoint-Papierkorb legen? Fotos und PDFs in den Bibliotheken bleiben." & Char(10) & Char(10) & '
+            'Concat(colTrDurch, "• " & RundgangName & " (" & Status & ")", Char(10))\n'
+            ')')
+    neues_control(dev, pd, "lblTrText", "conTrKarte", "Label@2.5.1", b._label(
+        Text=text, Color="clrTextGrau", X="20", Y="58", Width="Parent.Width - 40", Height="Parent.Height - 158",
+        VerticalAlign="VerticalAlign.Top", Overflow="Overflow.Scroll"))
+    neues_control(dev, pd, "btnTrNein", "conTrKarte", "Classic/Button@2.2.0", b._knopf(
+        "sekundaer", Text='"Abbrechen"', X="20", Y="Parent.Height - 80", Width="180", Height="56",
+        DisplayMode="If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)", OnSelect="Set(varTrOffen, false)"))
+    ja = ('If(!varIsLoading && Now() >= varSperreBis && varIstAdmin,\n'
+          '    Set(varSperreBis, DateAdd(Now(), 2, TimeUnit.Seconds));\n'
+          '    Set(varIsLoading, true);\n'
+          '    Set(varTrSigAlt, varTrSig);\n'
+          '    ' + P37_LADEN + '\n'
+          '    Set(varTrSig, ' + P37_SIG + ');\n'
+          '    If(IsEmpty(colTrDurch) || ' + P37_FREMD + ' > 0 || varTrSig <> varTrSigAlt,\n'
+          '        Notify("Der Stand hat sich geändert – nichts gelöscht. Bitte die Zahlen prüfen und erneut bestätigen.", NotificationType.Warning),\n'
+          '        ForAll(colTrUs As u, Remove(RG_Unterschriften, LookUp(RG_Unterschriften, ID = u.ID)));\n'
+          '        ForAll(colTrMg As m, Remove(RG_Maengel, LookUp(RG_Maengel, ID = m.ID)));\n'
+          '        ForAll(colTrTage As t, Remove(RG_Tage, LookUp(RG_Tage, ID = t.ID)));\n'
+          '        ForAll(colTrErg As e, Remove(RG_KategorieErgebnisse, LookUp(RG_KategorieErgebnisse, ID = e.ID)));\n'
+          '        ForAll(colTrDurch As d, Remove(RG_Durchfuehrungen, LookUp(RG_Durchfuehrungen, ID = d.ID)));\n'
+          '        Concurrent(Refresh(RG_Durchfuehrungen), Refresh(RG_KategorieErgebnisse), Refresh(RG_Maengel), Refresh(RG_Unterschriften), Refresh(RG_Tage));\n'
+          '        ' + P37_REST + '\n'
+          '        If(varTrRest,\n'
+          '            Notify("Nicht alles gelöscht. Löschrecht des Kontos prüfen oder später erneut versuchen.", NotificationType.Error),\n'
+          '            Notify("Fertig – " & CountRows(colTrDurch) & " Testläufe im Papierkorb.", NotificationType.Success);\n'
+          '            Set(varTrOffen, false)\n'
+          '        )\n'
+          '    );\n'
+          '    Set(varIsLoading, false);\n'
+          '    Select(btnStartTagLaden)\n'
+          ')')
+    neues_control(dev, pd, "btnTrJa", "conTrKarte", "Classic/Button@2.2.0", b._knopf(
+        "primaer", Text='"In den Papierkorb"', X="Parent.Width - 300", Y="Parent.Height - 80", Width="280", Height="56",
+        DisplayMode="If(varIsLoading || IsEmpty(colTrDurch) || " + P37_FREMD + " > 0, DisplayMode.Disabled, DisplayMode.Edit)",
+        OnSelect=ja))
+    TEXTE.extend([("btnStartTestReset", "🧪 Testläufe heute zurücksetzen", 12, 320, 1, 24),
+                  ("lblTrTitel", "Testläufe heute zurücksetzen", 19, 632, 1, 10),
+                  ("btnTrJa", "In den Papierkorb", 15, 280, 1, 24),
+                  ("btnTrNein", "Abbrechen", 15, 180, 1, 24)])
+    return pd, pb
+
+
+PAKETE = [paket36, paket37]
 
 
 def main():
@@ -138,6 +241,12 @@ def extra_pruefungen(dev, bld):
     if "lblKaAbschnitt.Height" not in dev.props["conKaKarte.Y"]:
         z.append("  FEHLER conKaKarte.Y liest die echte Höhe des Abschnitts nicht")
         f += 1
+    z.append("  Textbreiten neuer Texte (Breite minus Innenabstand):")
+    for n, t, s, w, zl, pad in TEXTE:
+        px = b.textbreite(t, s)
+        ok = px <= (w - pad) * zl
+        z.append("    %-6s %-20s %r Size %d: %.0f px von %d" % ("ok" if ok else "FEHLER", n, t, s, px, (w - pad) * zl))
+        f += 0 if ok else 1
     z.append("  Zeilen-Schätzung mit echten Namen (Stand 11.12.):")
     for n, t, s, w, noetig, passt in zeilen_check():
         z.append("    %-28s Size %2d, %3d px: %d Zeile(n) nötig, Platz %s  %r" % (n, s, w, noetig, "wächst mit" if passt == 99 else passt, t[:70]))

@@ -8,6 +8,116 @@
   lblRuKatZustand.Y                ok
   lblKaKritFrage.Overflow          ok
   lblKaRueckFrage.Overflow         ok
+== Paket 37: 0 Properties, neue Steuerelemente: btnStartTestReset, conTr, btnTrSperre, conTrKarte, lblTrTitel, lblTrText, btnTrNein, btnTrJa
+  btnStartTestReset.BorderColor    ok
+  btnStartTestReset.BorderThickness ok
+  btnStartTestReset.Color          ok
+  btnStartTestReset.Fill           ok
+  btnStartTestReset.HoverFill      ok
+  btnStartTestReset.PressedFill    ok
+  btnStartTestReset.HoverColor     ok
+  btnStartTestReset.PressedColor   ok
+  btnStartTestReset.Font           ok
+  btnStartTestReset.RadiusBottomLeft ok
+  btnStartTestReset.RadiusBottomRight ok
+  btnStartTestReset.RadiusTopLeft  ok
+  btnStartTestReset.RadiusTopRight ok
+  btnStartTestReset.DisabledFill   ok
+  btnStartTestReset.DisabledColor  ok
+  btnStartTestReset.DisabledBorderColor ok
+  btnStartTestReset.Text           ok
+  btnStartTestReset.Size           ok
+  btnStartTestReset.X              ok
+  btnStartTestReset.Y              ok
+  btnStartTestReset.Width          ok
+  btnStartTestReset.Height         ok
+  btnStartTestReset.Visible        ok
+  btnStartTestReset.DisplayMode    ok
+  btnStartTestReset.OnSelect       ok
+  conTr.Fill                       ok
+  conTr.Width                      ok
+  conTr.Height                     ok
+  conTr.Visible                    ok
+  btnTrSperre.Text                 ok
+  btnTrSperre.Fill                 ok
+  btnTrSperre.HoverFill            ok
+  btnTrSperre.PressedFill          ok
+  btnTrSperre.BorderThickness      ok
+  btnTrSperre.Width                ok
+  btnTrSperre.Height               ok
+  conTrKarte.Fill                  ok
+  conTrKarte.X                     ok
+  conTrKarte.Y                     ok
+  conTrKarte.Width                 ok
+  conTrKarte.Height                ok
+  conTrKarte.RadiusTopLeft         ok
+  conTrKarte.RadiusTopRight        ok
+  conTrKarte.RadiusBottomLeft      ok
+  conTrKarte.RadiusBottomRight     ok
+  lblTrTitel.Font                  ok
+  lblTrTitel.Color                 ok
+  lblTrTitel.Size                  ok
+  lblTrTitel.Text                  ok
+  lblTrTitel.FontWeight            ok
+  lblTrTitel.X                     ok
+  lblTrTitel.Y                     ok
+  lblTrTitel.Width                 ok
+  lblTrTitel.Height                ok
+  lblTrText.Font                   ok
+  lblTrText.Color                  ok
+  lblTrText.Size                   ok
+  lblTrText.Text                   ok
+  lblTrText.X                      ok
+  lblTrText.Y                      ok
+  lblTrText.Width                  ok
+  lblTrText.Height                 ok
+  lblTrText.VerticalAlign          ok
+  lblTrText.Overflow               ok
+  btnTrNein.BorderColor            ok
+  btnTrNein.BorderThickness        ok
+  btnTrNein.Color                  ok
+  btnTrNein.Fill                   ok
+  btnTrNein.HoverFill              ok
+  btnTrNein.PressedFill            ok
+  btnTrNein.HoverColor             ok
+  btnTrNein.PressedColor           ok
+  btnTrNein.Font                   ok
+  btnTrNein.RadiusBottomLeft       ok
+  btnTrNein.RadiusBottomRight      ok
+  btnTrNein.RadiusTopLeft          ok
+  btnTrNein.RadiusTopRight         ok
+  btnTrNein.DisabledFill           ok
+  btnTrNein.DisabledColor          ok
+  btnTrNein.DisabledBorderColor    ok
+  btnTrNein.Text                   ok
+  btnTrNein.X                      ok
+  btnTrNein.Y                      ok
+  btnTrNein.Width                  ok
+  btnTrNein.Height                 ok
+  btnTrNein.DisplayMode            ok
+  btnTrNein.OnSelect               ok
+  btnTrJa.BorderThickness          ok
+  btnTrJa.Color                    ok
+  btnTrJa.Fill                     ok
+  btnTrJa.HoverFill                ok
+  btnTrJa.PressedFill              ok
+  btnTrJa.HoverColor               ok
+  btnTrJa.PressedColor             ok
+  btnTrJa.Font                     ok
+  btnTrJa.RadiusBottomLeft         ok
+  btnTrJa.RadiusBottomRight        ok
+  btnTrJa.RadiusTopLeft            ok
+  btnTrJa.RadiusTopRight           ok
+  btnTrJa.DisabledFill             ok
+  btnTrJa.DisabledColor            ok
+  btnTrJa.DisabledBorderColor      ok
+  btnTrJa.Text                     ok
+  btnTrJa.X                        ok
+  btnTrJa.Y                        ok
+  btnTrJa.Width                    ok
+  btnTrJa.Height                   ok
+  btnTrJa.DisplayMode              ok
+  btnTrJa.OnSelect                 ok
 Aufrufe fnFehlt im Endstand: btnKaSpeichern.OnSelect, conKaKarte.BorderColor, conKaKarte.BorderThickness, lblKaFehlend.Text, lblKaFehlendAnzahl.Text
 ### Builder
 == Paket 36: 12 Properties, neue Steuerelemente: -
@@ -25,6 +135,11 @@ Aufrufe fnFehlt im Endstand: btnKaSpeichern.OnSelect, conKaKarte.BorderColor, co
   lblMgOrt.Text                    ok
 Aufrufe fnFehlt im Endstand: 
 ### Zusatzprüfungen
+  Textbreiten neuer Texte (Breite minus Innenabstand):
+    ok     btnStartTestReset    '🧪 Testläufe heute zurücksetzen' Size 12: 234 px von 296
+    ok     lblTrTitel           'Testläufe heute zurücksetzen' Size 19: 332 px von 622
+    ok     btnTrJa              'In den Papierkorb' Size 15: 154 px von 256
+    ok     btnTrNein            'Abbrechen' Size 15: 94 px von 156
   Zeilen-Schätzung mit echten Namen (Stand 11.12.):
     lblKaAbschnitt (DEV)         Size 17, 712 px: 2 Zeile(n) nötig, Platz wächst mit  'Spülen der Trinkwasserleitungen (ca. 1-2 Minuten pro Entnahmestelle)'
     lblRuKatName (DEV)           Size 16, 460 px: 2 Zeile(n) nötig, Platz 2  '12. Grünflächen, Parkplätze (vor Bürogebäude)'

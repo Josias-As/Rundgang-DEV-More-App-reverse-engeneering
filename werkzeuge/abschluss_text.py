@@ -57,3 +57,52 @@ PAKETE[36] = {
     ],
     "rueck": ["Vorher-Fassungen aus dem Anhang einsetzen (Standardwerte: `AutoHeight` false, `Overflow` Hidden, `PaddingTop/Bottom` 5)."],
 }
+
+PAKETE[37] = {
+    "titel": "Testläufe heute zurücksetzen (Startseite DEV)",
+    "datei": "PAKET_37_TEST_ZURUECKSETZEN.md",
+    "nach": "36",
+    "pruefung": "Unabhängige Prüfung: nicht gemacht (nur nach Rückfrage).",
+    "kurz": [
+        "- Neuer Knopf **„🧪 Testläufe heute zurücksetzen“** oben rechts auf der Startseite (Zeile „Tag“), **nur für Admins** (`varIstAdmin`, Liste `cfgAdmins`).",
+        "- Antippen liest frisch: alle Läufe von **heute** (`TagText`), deren Kategorien, Mängel, Unterschriften und den Tagesabschluss. Ein Fenster zeigt die Zahlen je Liste und die Läufe.",
+        "- **Abbruch**, sobald ein Lauf, eine Kategorie, ein Mangel oder ein Tagesabschluss **nicht** `TestDatensatz = true` ist: Das Fenster nennt die Läufe, der Knopf „In den Papierkorb“ ist gesperrt.",
+        "- „In den Papierkorb“ liest noch einmal frisch und löscht nur, wenn sich nichts geändert hat (gleiche Zahlen und gleiche Lauf-IDs). Reihenfolge wie im Konsolen-Skript: Unterschriften, Mängel, Tagesabschluss, Kategorien, Läufe. Gelöscht wird genau nach den gezeigten IDs.",
+        "- Danach Nachlese: Bleibt irgendetwas übrig (z. B. fehlendes Löschrecht), kommt eine rote Meldung und das Fenster bleibt offen. Die Startseite lädt den Tag neu (`btnStartTagLaden`).",
+        "- **Nicht** gelöscht werden Fotos und PDFs in den Bibliotheken (wie im Konsolen-Skript).",
+        "- `Remove` legt SharePoint-Elemente in den Papierkorb (**UNSICHER, Test T6 belegt es**). Das Löschrecht des Gerätekontos ist noch offen (T11 aus Paket 31) → Test T7.",
+    ],
+    "sp": [
+        "Keine neue Spalte. **Rechte prüfen:** Das Konto, mit dem das Tablet angemeldet ist, braucht in `RG_Durchfuehrungen`, `RG_KategorieErgebnisse`, `RG_Maengel`, `RG_Unterschriften` und `RG_Tage` mindestens **Mitwirken** (enthält Löschen). Der Knopf erscheint aber nur, wenn dieses Konto in `cfgAdmins` steht.",
+    ],
+    "schritte": [
+        ("dev", "Knopf auf der Startseite", ["#btnStartTestReset"]),
+        ("dev", "Bestätigungsfenster", ["#conTr"]),
+    ],
+    "nach_neu": {
+        "btnStartTestReset": ["**Kurz erklärt:** Sichtbar nur für Admins. Liest die heutigen Daten frisch und öffnet das Fenster. Er liegt rechts neben „Tag“ über der Tagesauswahl.", "",
+                              "**Nachprüfen:** `Visible` = `varIstAdmin`; `OnSelect` endet auf `Set(varTrOffen; true))`.", ""],
+        "conTr": ["**Kurz erklärt:** Abgedunkelter Hintergrund (sperrt die Startseite) und Karte mit Titel, Zahlen, „Abbrechen“ und „In den Papierkorb“. Liegt über allem, weil es zuletzt eingefügt wird.", "",
+                  "**Nachprüfen:** `conTr.Visible` = `varTrOffen`; `btnTrJa.OnSelect` endet auf `Select(btnStartTagLaden))`; `lblTrText.Overflow` = `Overflow.Scroll`.", ""],
+    },
+    "erkl": {},
+    "tests": [
+        ("T1", "Mit einem Konto, das **nicht** in `cfgAdmins` steht, Startseite öffnen", "kein Knopf „Testläufe heute zurücksetzen“"),
+        ("T2", "Admin, heute kein Lauf → Knopf", "Fenster: „gibt es keinen Lauf. Nichts zu tun.“, „In den Papierkorb“ gesperrt"),
+        ("T3", "Admin: zwei **Testrundgänge** starten, einen mit Mangel (n.i.O.) abschließen, Knopf", "Fenster zeigt 2 Läufe, passende Zahl Kategorien/Mängel/Unterschriften, Liste der Läufe"),
+        ("T4", "„Abbrechen“", "Fenster zu, nichts gelöscht"),
+        ("T5", "erneut Knopf → „In den Papierkorb“", "grüne Meldung „Fertig – 2 Testläufe im Papierkorb“, Startseite zeigt beide Rundgänge wieder als offen"),
+        ("T6", "SharePoint → Website-Papierkorb", "die Elemente aus T5 liegen dort; eins **wiederherstellen** klappt (danach wieder löschen)"),
+        ("T7", "T3+T5 mit dem **Gerätekonto** des Tablets (in `cfgAdmins` eintragen oder Josias' Konto testweise ohne Löschrecht)", "mit Recht: wie T5. Ohne Löschrecht: rote Meldung „Nicht alles gelöscht …“, Fenster bleibt offen, nichts halb Gelöschtes ohne Meldung"),
+        ("T8", "Einen **echten** Rundgang (kein Testrundgang) heute starten, Knopf", "Fenster „Abbruch – … keine Testdaten …“ mit dem Namen, Papierkorb-Knopf gesperrt"),
+        ("T9", "Fenster offen lassen, auf einem zweiten Gerät einen weiteren Testlauf starten, dann „In den Papierkorb“", "gelbe Meldung „Der Stand hat sich geändert – nichts gelöscht“, Zahlen im Fenster jetzt neu; zweites Tippen löscht"),
+        ("T10", "„In den Papierkorb“ zweimal schnell tippen", "nur ein Löschlauf (Sperre), keine Fehlermeldung"),
+    ],
+    "nachpruef": [
+        "- In `scrStart` gibt es oben **`btnStartTestReset`** und als letztes Element **`conTr`** mit `btnTrSperre`, `conTrKarte` (darin `lblTrTitel`, `lblTrText`, `btnTrNein`, `btnTrJa`).",
+        "- Formelleiste zeigt `;` (deutsch). Keine roten Fehler in den beiden `OnSelect`.",
+        "- `btnTrJa.DisplayMode` enthält `IsEmpty(colTrDurch)` und `> 0`.",
+        "- App-Prüfung: höchstens Delegationshinweise zu `ForAll`/`LookUp` (klein, unkritisch).",
+    ],
+    "rueck": ["`btnStartTestReset` und `conTr` löschen. Sonst wurde nichts geändert."],
+}

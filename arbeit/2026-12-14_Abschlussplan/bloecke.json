@@ -143,9 +143,190 @@
     "neu": [],
     "sp": []
    }
+  },
+  {
+   "dev": {
+    "nr": 37,
+    "props": [],
+    "neu": [
+     "btnStartTestReset",
+     "conTr",
+     "btnTrSperre",
+     "conTrKarte",
+     "lblTrTitel",
+     "lblTrText",
+     "btnTrNein",
+     "btnTrJa"
+    ],
+    "sp": []
+   },
+   "bld": {
+    "nr": 37,
+    "props": [],
+    "neu": [],
+    "sp": []
+   }
   }
  ],
- "neu_dev": {},
+ "neu_dev": {
+  "btnStartTestReset": {
+   "eltern": "scrStart",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderColor": "clrPrimaer",
+    "BorderThickness": "1",
+    "Color": "clrPrimaer",
+    "Fill": "clrKarte",
+    "HoverFill": "clrPrimaerHell",
+    "PressedFill": "clrPrimaerHell",
+    "HoverColor": "clrPrimaer",
+    "PressedColor": "clrPrimaer",
+    "Font": "Font.'Segoe UI'",
+    "RadiusBottomLeft": "8",
+    "RadiusBottomRight": "8",
+    "RadiusTopLeft": "8",
+    "RadiusTopRight": "8",
+    "DisabledFill": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "Text": "\"🧪 Testläufe heute zurücksetzen\"",
+    "Size": "12",
+    "X": "Parent.Width - 344",
+    "Y": "104",
+    "Width": "320",
+    "Height": "36",
+    "Visible": "varIstAdmin",
+    "DisplayMode": "If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
+    "OnSelect": "If(!varIsLoading && varIstAdmin && Now() >= varSperreBis,\n    Set(varSperreBis, DateAdd(Now(), 1, TimeUnit.Seconds));\n    Set(varIsLoading, true);\n    Set(varTrTag, Text(Today(), \"yyyy-mm-dd\"));\n    Concurrent(Refresh(RG_Durchfuehrungen), Refresh(RG_KategorieErgebnisse), Refresh(RG_Maengel), Refresh(RG_Unterschriften), Refresh(RG_Tage));\n    Concurrent(\n        ClearCollect(colTrDurch, ShowColumns(Filter(RG_Durchfuehrungen, TagText = varTrTag), ID, RundgangName, Status, TestDatensatz)),\n        ClearCollect(colTrErg, ShowColumns(Filter(RG_KategorieErgebnisse, TagText = varTrTag), ID, TestDatensatz)),\n        ClearCollect(colTrTage, ShowColumns(Filter(RG_Tage, TagText = varTrTag), ID, TestDatensatz)),\n        ClearCollect(colTrMg, ShowColumns(Filter(RG_Maengel, DurchfuehrungID = -1), ID, TestDatensatz)),\n        ClearCollect(colTrUs, ShowColumns(Filter(RG_Unterschriften, DurchfuehrungID = -1), ID))\n    );\n    ForAll(colTrDurch As d,\n        Collect(colTrMg, ShowColumns(Filter(RG_Maengel, DurchfuehrungID = d.ID), ID, TestDatensatz));\n        Collect(colTrUs, ShowColumns(Filter(RG_Unterschriften, DurchfuehrungID = d.ID), ID))\n    );\n    Set(varTrSig, CountRows(colTrDurch) & \"/\" & CountRows(colTrErg) & \"/\" & CountRows(colTrMg) & \"/\" & CountRows(colTrUs) & \"/\" & CountRows(colTrTage) & \"/\" & Concat(colTrDurch, ID, \",\"));\n    Set(varIsLoading, false);\n    Set(varTrOffen, true)\n)"
+   }
+  },
+  "conTr": {
+   "eltern": "scrStart",
+   "typ": "GroupContainer@1.5.0",
+   "props": {
+    "Fill": "RGBA(0, 0, 0, 0.45)",
+    "Width": "Parent.Width",
+    "Height": "Parent.Height",
+    "Visible": "varTrOffen"
+   }
+  },
+  "btnTrSperre": {
+   "eltern": "conTr",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "Text": "\"\"",
+    "Fill": "RGBA(0, 0, 0, 0)",
+    "HoverFill": "RGBA(0, 0, 0, 0)",
+    "PressedFill": "RGBA(0, 0, 0, 0)",
+    "BorderThickness": "0",
+    "Width": "Parent.Width",
+    "Height": "Parent.Height"
+   }
+  },
+  "conTrKarte": {
+   "eltern": "conTr",
+   "typ": "GroupContainer@1.5.0",
+   "props": {
+    "Fill": "clrKarte",
+    "X": "48",
+    "Y": "(Parent.Height - Self.Height) / 2",
+    "Width": "Parent.Width - 96",
+    "Height": "520",
+    "RadiusTopLeft": "16",
+    "RadiusTopRight": "16",
+    "RadiusBottomLeft": "16",
+    "RadiusBottomRight": "16"
+   }
+  },
+  "lblTrTitel": {
+   "eltern": "conTrKarte",
+   "typ": "Label@2.5.1",
+   "props": {
+    "Font": "Font.'Segoe UI'",
+    "Color": "clrPrimaer",
+    "Size": "19",
+    "Text": "\"Testläufe heute zurücksetzen\"",
+    "FontWeight": "FontWeight.Semibold",
+    "X": "20",
+    "Y": "14",
+    "Width": "Parent.Width - 40",
+    "Height": "40"
+   }
+  },
+  "lblTrText": {
+   "eltern": "conTrKarte",
+   "typ": "Label@2.5.1",
+   "props": {
+    "Font": "Font.'Segoe UI'",
+    "Color": "clrTextGrau",
+    "Size": "14",
+    "Text": "If(IsEmpty(colTrDurch),\n    \"Für heute (\" & Text(Today(), \"dd.mm.yyyy\") & \") gibt es keinen Lauf. Nichts zu tun.\",\n    (CountRows(Filter(colTrDurch, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrErg, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrMg, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrTage, !Coalesce(TestDatensatz, false)))) > 0,\n    \"Abbruch – heute gibt es Daten, die keine Testdaten sind. Es wird nichts gelöscht.\" & Char(10) & Char(10) & Concat(Filter(colTrDurch, !Coalesce(TestDatensatz, false)), \"• \" & RundgangName & \" (\" & Status & \")\", Char(10)),\n    \"Heute (\" & Text(Today(), \"dd.mm.yyyy\") & \"): \" & CountRows(colTrDurch) & \" Läufe, \" & CountRows(colTrErg) & \" Kategorien, \" & CountRows(colTrMg) & \" Mängel, \" & CountRows(colTrUs) & \" Unterschriften, \" & CountRows(colTrTage) & \" Tagesabschluss.\" & Char(10) & \"Alles in den SharePoint-Papierkorb legen? Fotos und PDFs in den Bibliotheken bleiben.\" & Char(10) & Char(10) & Concat(colTrDurch, \"• \" & RundgangName & \" (\" & Status & \")\", Char(10))\n)",
+    "X": "20",
+    "Y": "58",
+    "Width": "Parent.Width - 40",
+    "Height": "Parent.Height - 158",
+    "VerticalAlign": "VerticalAlign.Top",
+    "Overflow": "Overflow.Scroll"
+   }
+  },
+  "btnTrNein": {
+   "eltern": "conTrKarte",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderColor": "clrPrimaer",
+    "BorderThickness": "1",
+    "Color": "clrPrimaer",
+    "Fill": "clrKarte",
+    "HoverFill": "clrPrimaerHell",
+    "PressedFill": "clrPrimaerHell",
+    "HoverColor": "clrPrimaer",
+    "PressedColor": "clrPrimaer",
+    "Font": "Font.'Segoe UI'",
+    "RadiusBottomLeft": "8",
+    "RadiusBottomRight": "8",
+    "RadiusTopLeft": "8",
+    "RadiusTopRight": "8",
+    "DisabledFill": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "Text": "\"Abbrechen\"",
+    "X": "20",
+    "Y": "Parent.Height - 80",
+    "Width": "180",
+    "Height": "56",
+    "DisplayMode": "If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
+    "OnSelect": "Set(varTrOffen, false)"
+   }
+  },
+  "btnTrJa": {
+   "eltern": "conTrKarte",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderThickness": "0",
+    "Color": "Color.White",
+    "Fill": "clrPrimaer",
+    "HoverFill": "ColorFade(clrPrimaer, -20%)",
+    "PressedFill": "ColorFade(clrPrimaer, -35%)",
+    "HoverColor": "Color.White",
+    "PressedColor": "Color.White",
+    "Font": "Font.'Segoe UI'",
+    "RadiusBottomLeft": "8",
+    "RadiusBottomRight": "8",
+    "RadiusTopLeft": "8",
+    "RadiusTopRight": "8",
+    "DisabledFill": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "Text": "\"In den Papierkorb\"",
+    "X": "Parent.Width - 300",
+    "Y": "Parent.Height - 80",
+    "Width": "280",
+    "Height": "56",
+    "DisplayMode": "If(varIsLoading || IsEmpty(colTrDurch) || (CountRows(Filter(colTrDurch, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrErg, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrMg, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrTage, !Coalesce(TestDatensatz, false)))) > 0, DisplayMode.Disabled, DisplayMode.Edit)",
+    "OnSelect": "If(!varIsLoading && Now() >= varSperreBis && varIstAdmin,\n    Set(varSperreBis, DateAdd(Now(), 2, TimeUnit.Seconds));\n    Set(varIsLoading, true);\n    Set(varTrSigAlt, varTrSig);\n    Set(varTrTag, Text(Today(), \"yyyy-mm-dd\"));\n    Concurrent(Refresh(RG_Durchfuehrungen), Refresh(RG_KategorieErgebnisse), Refresh(RG_Maengel), Refresh(RG_Unterschriften), Refresh(RG_Tage));\n    Concurrent(\n        ClearCollect(colTrDurch, ShowColumns(Filter(RG_Durchfuehrungen, TagText = varTrTag), ID, RundgangName, Status, TestDatensatz)),\n        ClearCollect(colTrErg, ShowColumns(Filter(RG_KategorieErgebnisse, TagText = varTrTag), ID, TestDatensatz)),\n        ClearCollect(colTrTage, ShowColumns(Filter(RG_Tage, TagText = varTrTag), ID, TestDatensatz)),\n        ClearCollect(colTrMg, ShowColumns(Filter(RG_Maengel, DurchfuehrungID = -1), ID, TestDatensatz)),\n        ClearCollect(colTrUs, ShowColumns(Filter(RG_Unterschriften, DurchfuehrungID = -1), ID))\n    );\n    ForAll(colTrDurch As d,\n        Collect(colTrMg, ShowColumns(Filter(RG_Maengel, DurchfuehrungID = d.ID), ID, TestDatensatz));\n        Collect(colTrUs, ShowColumns(Filter(RG_Unterschriften, DurchfuehrungID = d.ID), ID))\n    );\n    Set(varTrSig, CountRows(colTrDurch) & \"/\" & CountRows(colTrErg) & \"/\" & CountRows(colTrMg) & \"/\" & CountRows(colTrUs) & \"/\" & CountRows(colTrTage) & \"/\" & Concat(colTrDurch, ID, \",\"));\n    If(IsEmpty(colTrDurch) || (CountRows(Filter(colTrDurch, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrErg, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrMg, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrTage, !Coalesce(TestDatensatz, false)))) > 0 || varTrSig <> varTrSigAlt,\n        Notify(\"Der Stand hat sich geändert – nichts gelöscht. Bitte die Zahlen prüfen und erneut bestätigen.\", NotificationType.Warning),\n        ForAll(colTrUs As u, Remove(RG_Unterschriften, LookUp(RG_Unterschriften, ID = u.ID)));\n        ForAll(colTrMg As m, Remove(RG_Maengel, LookUp(RG_Maengel, ID = m.ID)));\n        ForAll(colTrTage As t, Remove(RG_Tage, LookUp(RG_Tage, ID = t.ID)));\n        ForAll(colTrErg As e, Remove(RG_KategorieErgebnisse, LookUp(RG_KategorieErgebnisse, ID = e.ID)));\n        ForAll(colTrDurch As d, Remove(RG_Durchfuehrungen, LookUp(RG_Durchfuehrungen, ID = d.ID)));\n        Concurrent(Refresh(RG_Durchfuehrungen), Refresh(RG_KategorieErgebnisse), Refresh(RG_Maengel), Refresh(RG_Unterschriften), Refresh(RG_Tage));\n        Set(varTrRest,\n            !IsBlank(LookUp(RG_Durchfuehrungen, TagText = varTrTag).ID) ||\n            !IsBlank(LookUp(RG_KategorieErgebnisse, TagText = varTrTag).ID) ||\n            !IsBlank(LookUp(RG_Tage, TagText = varTrTag).ID) ||\n            !IsEmpty(Filter(ForAll(colTrMg As m, {w: !IsBlank(LookUp(RG_Maengel, ID = m.ID).ID)}), w)) ||\n            !IsEmpty(Filter(ForAll(colTrUs As u, {w: !IsBlank(LookUp(RG_Unterschriften, ID = u.ID).ID)}), w))\n        );\n        If(varTrRest,\n            Notify(\"Nicht alles gelöscht. Löschrecht des Kontos prüfen oder später erneut versuchen.\", NotificationType.Error),\n            Notify(\"Fertig – \" & CountRows(colTrDurch) & \" Testläufe im Papierkorb.\", NotificationType.Success);\n            Set(varTrOffen, false)\n        )\n    );\n    Set(varIsLoading, false);\n    Select(btnStartTagLaden)\n)"
+   }
+  }
+ },
  "neu_bld": {},
  "eltern_dev": {
   "conArKopf": "scrArchiv",
@@ -362,7 +543,15 @@
   "lblTagName": "conTagKarte",
   "btnTagLoeschen": "conTagKarte",
   "btnTagAbbrechen": "conTagKarte",
-  "btnTagOk": "conTagKarte"
+  "btnTagOk": "conTagKarte",
+  "btnStartTestReset": "scrStart",
+  "conTr": "scrStart",
+  "btnTrSperre": "conTr",
+  "conTrKarte": "conTr",
+  "lblTrTitel": "conTrKarte",
+  "lblTrText": "conTrKarte",
+  "btnTrNein": "conTrKarte",
+  "btnTrJa": "conTrKarte"
  },
  "eltern_bld": {
   "Label1": "Screen1",
