@@ -12,7 +12,7 @@ Stand 14.12.2026. Erzeugt mit `werkzeuge/abschluss.py` und `werkzeuge/doc_abschl
 - **Testmodus:** Im Flow steht die Variable `Testempfaenger`. Ist sie gefüllt (Josias' Adresse), gehen **alle** Karten nur an diese Adresse. Leer = Echtbetrieb.
 - Der Flow läuft mit Josias' Verbindungen. Die zuständige Person braucht **keine** App- und keine Listenrechte, nur Teams.
 - Vorhandene P29-Felder werden weiter benutzt (`ErledigtVon`, `ErledigtVonEmail`, `ErledigtKommentar`, `ErledigtAm`), es werden keine doppelt angelegt. Neu sind 5 Spalten.
-- Umfang: Rundgang DEV 0 Properties, Builder 0 Properties, neu `btnMgDAufgabe`, `conMgAuf`, `btnMgAufSperre`, `conMgAufKarte`, `lblMgAufTitel`, `lblMgAufFrage`, `lblMgAufStand`, `lblMgAufSuchT`, `txtMgAufSuche`, `galMgAufSuche`, `btnMgAufTreffer`, `lblMgAufWahl`, `btnMgAufNein`, `btnMgAufJa`. Generator 0 Fehler. Mutationstest 10/10 (`werkzeuge/mutation_abschluss.py`). Unabhängige Prüfung: nicht gemacht (nur nach Rückfrage). **Nicht in Studio getestet.**
+- Umfang: Rundgang DEV 0 Properties, Builder 0 Properties, neu `btnMgDAufgabe`, `conMgAuf`, `btnMgAufSperre`, `conMgAufKarte`, `lblMgAufTitel`, `lblMgAufFrage`, `lblMgAufStand`, `lblMgAufSuchT`, `txtMgAufSuche`, `galMgAufSuche`, `btnMgAufTreffer`, `lblMgAufWahl`, `btnMgAufNein`, `btnMgAufJa`. Generator 0 Fehler. Mutationstest 10/10 (`werkzeuge/mutation_abschluss.py`). Unabhängig geprüft (`arbeit/2026-12-14_Abschlussplan/pruefung_unabhaengig_37_41.md`, Befunde eingearbeitet) → **zum Einfügen freigegeben**. **Nicht in Studio getestet.**
 
 ## Schritt 1 – SharePoint und Daten (zuerst)
 
@@ -299,7 +299,10 @@ Danach im **Builder**: Daten → `RG_Maengel` → **Aktualisieren**. Die DEV-App
                             m.Status.Value = mgErledigt,
                             Notify("Der Mangel ist schon erledigt. Es wurde nichts gesendet.", NotificationType.Warning),
                             If(IsError(Patch(RG_Maengel, m, {ZustaendigName: varMgAufPerson.Name, ZustaendigEmail: varMgAufPerson.Email, AufgabeGesendetAm: t, AufgabeAntwort: "", Status: {Value: mgInArbeit}, Frist: If(IsBlank(m.Frist), DateAdd(Today(), 7, TimeUnit.Days), m.Frist), Verantwortlich: If(Trim(Coalesce(m.Verantwortlich, "")) = "", varMgAufPerson.Name, m.Verantwortlich)})), Set(varPatchFehler, true));
-                            If(!varPatchFehler && LookUp(RG_Maengel, ID = varMgID).ZustaendigEmail = varMgAufPerson.Email, Set(varMgAufOk, true), Set(varPatchFehler, true))
+                            Refresh(RG_Maengel);
+                            With({n: LookUp(RG_Maengel, ID = varMgID)},
+                                If(!varPatchFehler && n.ZustaendigEmail = varMgAufPerson.Email && !IsBlank(n.AufgabeGesendetAm) && Abs(DateDiff(n.AufgabeGesendetAm, t, TimeUnit.Seconds)) <= 1, Set(varMgAufOk, true), Set(varPatchFehler, true))
+                            )
                         )
                     );
                     Patch(colMg, LookUp(colMg, ID = varMgID), LookUp(RG_Maengel, ID = varMgID));
@@ -338,16 +341,17 @@ Neuer **automatisierter Cloud-Flow**. Die Namen der Schritte genau so umbenennen
 2. **Variable initialisieren** `Testempfaenger` (Zeichenfolge), Wert = **Josias' Adresse** (Testmodus). Für den Echtbetrieb leeren.
 3. **Element aktualisieren** (Name `Merken`): Liste `RG_Maengel`, ID = Auslöser-ID, Titel = Auslöser-Titel, `AufgabeKarteAm` = Ausdruck `triggerOutputs()?['body/AufgabeGesendetAm']`. Alle anderen Felder leer lassen (bleiben unverändert).
 4. **Verfassen** (Name `KarteJSON`), Eingabe = der JSON-Text unten (die `@{…}`-Stellen sind Ausdrücke. Werden sie als Text eingefügt, beim Einfügen in die Codeansicht wechseln oder die Felder einzeln über „Ausdruck“ setzen). „Verfassen“ macht aus Anführungszeichen in Fragen und Kommentaren gültiges JSON.
-5. Teams **„Adaptive Karte in einem Chat oder Kanal posten und auf eine Antwort warten“** (Name `Karte`): Posten als **Flowbot**, Posten in **Chat mit Flowbot**, Empfänger = Ausdruck `if(empty(variables('Testempfaenger')), triggerOutputs()?['body/ZustaendigEmail'], variables('Testempfaenger'))`, Nachricht = Ausdruck `string(outputs('KarteJSON'))`, Aktualisierungsnachricht = `Danke, ist im Rundgang eingetragen.`
+5. Teams **„Adaptive Karte in einem Chat oder Kanal posten und auf eine Antwort warten“** (Name `Karte`): Posten als **Flowbot**, Posten in **Chat mit Flowbot**, Empfänger = Ausdruck `if(empty(variables('Testempfaenger')), triggerOutputs()?['body/ZustaendigEmail'], variables('Testempfaenger'))`, Nachricht = Ausdruck `string(outputs('KarteJSON'))`, Aktualisierungsnachricht = `Danke, Antwort ist angekommen.`, **Zeitlimit** (Einstellungen der Aktion) z. B. `P14D`
 6. **Element abrufen** (Name `Jetzt`): Liste `RG_Maengel`, ID = Auslöser-ID.
 7. **Bedingung** (Name `NochAktuell`), beide müssen gelten:
    - `body('Jetzt')?['AufgabeGesendetAm']` **ist gleich** `triggerOutputs()?['body/AufgabeGesendetAm']` (sonst wurde inzwischen neu gesendet → diese Antwort verfällt)
    - `body('Jetzt')?['Status']?['Value']` **ist ungleich** `Erledigt`
    **Wenn nein:** nichts tun.
    **Wenn ja:** zweite **Bedingung** `body('Karte')?['data']?['aktion']` **ist gleich** `erledigt`:
-   - **Ja → Element aktualisieren**: ID = Auslöser-ID, Titel = Auslöser-Titel, Status Value = `Erledigt` (benutzerdefinierter Wert), `ErledigtAm` = `formatDateTime(utcNow(), 'yyyy-MM-dd')`, `ErledigtVon` = `body('Karte')?['responder']?['displayName']`, `ErledigtVonEmail` = `toLower(body('Karte')?['responder']?['userPrincipalName'])`, `ErledigtKommentar` = `body('Karte')?['data']?['kommentar']`, `AufgabeAntwort` = `concat('Erledigt (', body('Karte')?['responder']?['displayName'], ', ', convertFromUtc(utcNow(), 'W. Europe Standard Time', 'dd.MM.yyyy HH:mm'), ')')`
+   - **Ja → Element aktualisieren**: ID = Auslöser-ID, Titel = Auslöser-Titel, Status Value = `Erledigt` (benutzerdefinierter Wert), `ErledigtAm` = `convertFromUtc(utcNow(), 'W. Europe Standard Time', 'yyyy-MM-dd')`, `ErledigtVon` = `body('Karte')?['responder']?['displayName']`, `ErledigtVonEmail` = `toLower(coalesce(body('Karte')?['responder']?['email'], body('Karte')?['responder']?['userPrincipalName']))`, `ErledigtKommentar` = `body('Karte')?['data']?['kommentar']`, `AufgabeAntwort` = `concat('Erledigt (', body('Karte')?['responder']?['displayName'], ', ', convertFromUtc(utcNow(), 'W. Europe Standard Time', 'dd.MM.yyyy HH:mm'), ')')`
    - **Nein → Element aktualisieren**: ID, Titel wie oben, Status Value = `Offen`, `AufgabeAntwort` = `concat('Geht nicht (', body('Karte')?['responder']?['displayName'], ', ', convertFromUtc(utcNow(), 'W. Europe Standard Time', 'dd.MM.yyyy HH:mm'), '): ', coalesce(body('Karte')?['data']?['kommentar'], '-'))`
-8. Speichern. **UNSICHER:** Die Felder `responder/displayName`, `responder/userPrincipalName` und `data/…` der Antwort stammen aus der Dokumentation, nicht aus einem Lauf hier. Beim ersten Test im Ausführungsverlauf die Ausgabe von `Karte` ansehen (T3) und die Pfade bei Bedarf anpassen.
+8. Hinweise: Bleibt eine Karte unbeantwortet, endet der Lauf nach dem Zeitlimit, der Mangel bleibt „In Arbeit“ (im Builder neu senden oder von Hand erledigen). Löscht Paket 37 einen Test-Mangel mit wartender Karte, schlägt dieser Lauf beim Rückschreiben fehl (kein Schaden). Schlägt `Merken` fehl, kommt keine Karte → im Ausführungsverlauf sichtbar, erneut senden.
+9. Speichern. **UNSICHER:** Die Felder `responder/displayName`, `responder/userPrincipalName` und `data/…` der Antwort stammen aus der Dokumentation, nicht aus einem Lauf hier. Beim ersten Test im Ausführungsverlauf die Ausgabe von `Karte` ansehen (T3) und die Pfade bei Bedarf anpassen. Ebenso beim ersten echten Versand prüfen, ob der Empfänger über die Mail-Adresse (`Mail`) gefunden wird.
 
 **JSON für `KarteJSON`:**
 
@@ -385,7 +389,7 @@ Neuer **automatisierter Cloud-Flow**. Die Namen der Schritte genau so umbenennen
 | T3 | Teams öffnen (1–2 Min.) | Karte vom Flowbot mit Frage, Ort, Fotos-Link; im Flow-Verlauf: `Merken` lief, Auslöser genau **einmal** |
 | T4 | Auf der Karte Kommentar „Test ok“ + „Erledigt“, im Builder „↻ Neu laden“ | Status Erledigt, Erledigt von = Josias, Kommentar „Test ok“, Fenster zeigt „Antwort: Erledigt (…)“ |
 | T5 | Zweiten Test-Mangel senden, auf der Karte „Geht nicht“ mit Grund | Status wieder „Offen“, Antwort „Geht nicht (…): Grund“ |
-| T6 | Dritten Test-Mangel zweimal hintereinander senden („Erneut senden“), auf der **ersten** Karte „Erledigt“ | nichts ändert sich (veraltete Karte). Auf der **zweiten** Karte „Erledigt“ → erledigt |
+| T6 | Dritten Test-Mangel senden, **warten bis die erste Karte in Teams da ist**, dann „Erneut senden“; nach der zweiten Karte auf der **ersten** „Erledigt“ | nichts ändert sich (veraltete Karte). Auf der **zweiten** Karte „Erledigt“ → erledigt |
 | T7 | Test-Mangel senden, im Builder auf „Erledigt“ setzen, dann auf der Karte „Geht nicht“ | Status bleibt Erledigt, nichts überschrieben |
 | T8 | Erledigten Mangel öffnen | „👥 …“-Knopf gesperrt |
 | T9 | Testmodus: Mangel an eine andere Person senden | Karte kommt trotzdem nur bei Josias an |

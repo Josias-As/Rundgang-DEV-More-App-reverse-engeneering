@@ -7,11 +7,12 @@ Stand 14.12.2026. Erzeugt mit `werkzeuge/abschluss.py` und `werkzeuge/doc_abschl
 - Neuer Knopf **„🧪 Testläufe heute zurücksetzen“** oben rechts auf der Startseite (Zeile „Tag“), **nur für Admins** (`varIstAdmin`, Liste `cfgAdmins`).
 - Antippen liest frisch: alle Läufe von **heute** (`TagText`), deren Kategorien, Mängel, Unterschriften und den Tagesabschluss. Ein Fenster zeigt die Zahlen je Liste und die Läufe.
 - **Abbruch**, sobald ein Lauf, eine Kategorie, ein Mangel oder ein Tagesabschluss **nicht** `TestDatensatz = true` ist: Das Fenster nennt die Läufe, der Knopf „In den Papierkorb“ ist gesperrt.
-- „In den Papierkorb“ liest noch einmal frisch und löscht nur, wenn sich nichts geändert hat (gleiche Zahlen und gleiche Lauf-IDs). Reihenfolge wie im Konsolen-Skript: Unterschriften, Mängel, Tagesabschluss, Kategorien, Läufe. Gelöscht wird genau nach den gezeigten IDs.
-- Danach Nachlese: Bleibt irgendetwas übrig (z. B. fehlendes Löschrecht), kommt eine rote Meldung und das Fenster bleibt offen. Die Startseite lädt den Tag neu (`btnStartTagLaden`).
+- „In den Papierkorb“ liest noch einmal frisch und löscht nur, wenn sich nichts geändert hat (gleiche Zahlen und gleiche Lauf-IDs). Reihenfolge wie im Konsolen-Skript: Unterschriften, Mängel, Tagesabschluss, Kategorien, Läufe. Gelöscht wird nur, wenn alle IDs (Läufe, Kategorien, Mängel, Unterschriften, Tagesabschluss) gleich geblieben sind, und genau diese.
+- Danach Nachlese: Bleibt eine der gelöschten IDs übrig (z. B. fehlendes Löschrecht), kommt eine rote Meldung und das Fenster bleibt offen. Die Startseite lädt den Tag neu (`btnStartTagLaden`).
 - **Nicht** gelöscht werden Fotos und PDFs in den Bibliotheken (wie im Konsolen-Skript).
+- Gilt nur für **heute** (`Today()`), nicht für den oben gewählten Tag. Reste ohne Lauf (Kategorien/Tagesabschluss) werden mit erfasst. Der Knopf ist ausgeblendet, solange ein Fenster der Startseite offen ist (Prüferwahl, Auslassen, Tag abschließen).
 - `Remove` legt SharePoint-Elemente in den Papierkorb (**UNSICHER, Test T6 belegt es**). Das Löschrecht des Gerätekontos ist noch offen (T11 aus Paket 31) → Test T7.
-- Umfang: Rundgang DEV 0 Properties, neu `btnStartTestReset`, `conTr`, `btnTrSperre`, `conTrKarte`, `lblTrTitel`, `lblTrText`, `btnTrNein`, `btnTrJa`, Builder 0 Properties. Generator 0 Fehler. Mutationstest 10/10 (`werkzeuge/mutation_abschluss.py`). Unabhängige Prüfung: nicht gemacht (nur nach Rückfrage). **Nicht in Studio getestet.**
+- Umfang: Rundgang DEV 0 Properties, neu `btnStartTestReset`, `conTr`, `btnTrSperre`, `conTrKarte`, `lblTrTitel`, `lblTrText`, `btnTrNein`, `btnTrJa`, Builder 0 Properties. Generator 0 Fehler. Mutationstest 10/10 (`werkzeuge/mutation_abschluss.py`). Unabhängig geprüft (`arbeit/2026-12-14_Abschlussplan/pruefung_unabhaengig_37_41.md`, Befunde eingearbeitet) → **zum Einfügen freigegeben**. **Nicht in Studio getestet.**
 
 ## Schritt 1 – SharePoint und Daten (zuerst)
 
@@ -56,7 +57,7 @@ Keine neue Spalte. **Rechte prüfen:** Das Konto, mit dem das Tablet angemeldet 
                 Collect(colTrMg, ShowColumns(Filter(RG_Maengel, DurchfuehrungID = d.ID), ID, TestDatensatz));
                 Collect(colTrUs, ShowColumns(Filter(RG_Unterschriften, DurchfuehrungID = d.ID), ID))
             );
-            Set(varTrSig, CountRows(colTrDurch) & "/" & CountRows(colTrErg) & "/" & CountRows(colTrMg) & "/" & CountRows(colTrUs) & "/" & CountRows(colTrTage) & "/" & Concat(colTrDurch, ID, ","));
+            Set(varTrSig, CountRows(colTrDurch) & "/" & CountRows(colTrErg) & "/" & CountRows(colTrMg) & "/" & CountRows(colTrUs) & "/" & CountRows(colTrTage) & "/" & Concat(colTrDurch, ID, ",") & "/" & Concat(colTrErg, ID, ",") & "/" & Concat(colTrMg, ID, ",") & "/" & Concat(colTrUs, ID, ",") & "/" & Concat(colTrTage, ID, ","));
             Set(varIsLoading, false);
             Set(varTrOffen, true)
         )
@@ -68,7 +69,7 @@ Keine neue Spalte. **Rechte prüfen:** Das Konto, mit dem das Tablet angemeldet 
       RadiusTopRight: =8
       Size: =12
       Text: ="🧪 Testläufe heute zurücksetzen"
-      Visible: =varIstAdmin
+      Visible: =varIstAdmin && !varTagOffen && !varAuslassOffen && !conPwWahl.Visible
       Width: =320
       X: =Parent.Width - 344
       Y: =104
@@ -139,8 +140,8 @@ Keine neue Spalte. **Rechte prüfen:** Das Konto, mit dem das Tablet angemeldet 
               Overflow: =Overflow.Scroll
               Size: =14
               Text: |-
-                =If(IsEmpty(colTrDurch),
-                    "Für heute (" & Text(Today(), "dd.mm.yyyy") & ") gibt es keinen Lauf. Nichts zu tun.",
+                =If((IsEmpty(colTrDurch) && IsEmpty(colTrErg) && IsEmpty(colTrTage)),
+                    "Für heute (" & Text(Today(), "dd.mm.yyyy") & ") gibt es keine Testdaten. Nichts zu tun.",
                     (CountRows(Filter(colTrDurch, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrErg, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrMg, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrTage, !Coalesce(TestDatensatz, false)))) > 0,
                     "Abbruch – heute gibt es Daten, die keine Testdaten sind. Es wird nichts gelöscht." & Char(10) & Char(10) & Concat(Filter(colTrDurch, !Coalesce(TestDatensatz, false)), "• " & RundgangName & " (" & Status & ")", Char(10)),
                     "Heute (" & Text(Today(), "dd.mm.yyyy") & "): " & CountRows(colTrDurch) & " Läufe, " & CountRows(colTrErg) & " Kategorien, " & CountRows(colTrMg) & " Mängel, " & CountRows(colTrUs) & " Unterschriften, " & CountRows(colTrTage) & " Tagesabschluss." & Char(10) & "Alles in den SharePoint-Papierkorb legen? Fotos und PDFs in den Bibliotheken bleiben." & Char(10) & Char(10) & Concat(colTrDurch, "• " & RundgangName & " (" & Status & ")", Char(10))
@@ -183,7 +184,7 @@ Keine neue Spalte. **Rechte prüfen:** Das Konto, mit dem das Tablet angemeldet 
               DisabledBorderColor: =clrGesperrtHell
               DisabledColor: =clrGesperrt
               DisabledFill: =clrGesperrtHell
-              DisplayMode: =If(varIsLoading || IsEmpty(colTrDurch) || (CountRows(Filter(colTrDurch, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrErg, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrMg, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrTage, !Coalesce(TestDatensatz, false)))) > 0, DisplayMode.Disabled, DisplayMode.Edit)
+              DisplayMode: =If(varIsLoading || (IsEmpty(colTrDurch) && IsEmpty(colTrErg) && IsEmpty(colTrTage)) || (CountRows(Filter(colTrDurch, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrErg, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrMg, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrTage, !Coalesce(TestDatensatz, false)))) > 0, DisplayMode.Disabled, DisplayMode.Edit)
               Fill: =clrPrimaer
               Font: =Font.'Segoe UI'
               Height: =56
@@ -207,8 +208,8 @@ Keine neue Spalte. **Rechte prüfen:** Das Konto, mit dem das Tablet angemeldet 
                         Collect(colTrMg, ShowColumns(Filter(RG_Maengel, DurchfuehrungID = d.ID), ID, TestDatensatz));
                         Collect(colTrUs, ShowColumns(Filter(RG_Unterschriften, DurchfuehrungID = d.ID), ID))
                     );
-                    Set(varTrSig, CountRows(colTrDurch) & "/" & CountRows(colTrErg) & "/" & CountRows(colTrMg) & "/" & CountRows(colTrUs) & "/" & CountRows(colTrTage) & "/" & Concat(colTrDurch, ID, ","));
-                    If(IsEmpty(colTrDurch) || (CountRows(Filter(colTrDurch, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrErg, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrMg, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrTage, !Coalesce(TestDatensatz, false)))) > 0 || varTrSig <> varTrSigAlt,
+                    Set(varTrSig, CountRows(colTrDurch) & "/" & CountRows(colTrErg) & "/" & CountRows(colTrMg) & "/" & CountRows(colTrUs) & "/" & CountRows(colTrTage) & "/" & Concat(colTrDurch, ID, ",") & "/" & Concat(colTrErg, ID, ",") & "/" & Concat(colTrMg, ID, ",") & "/" & Concat(colTrUs, ID, ",") & "/" & Concat(colTrTage, ID, ","));
+                    If((IsEmpty(colTrDurch) && IsEmpty(colTrErg) && IsEmpty(colTrTage)) || (CountRows(Filter(colTrDurch, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrErg, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrMg, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrTage, !Coalesce(TestDatensatz, false)))) > 0 || varTrSig <> varTrSigAlt,
                         Notify("Der Stand hat sich geändert – nichts gelöscht. Bitte die Zahlen prüfen und erneut bestätigen.", NotificationType.Warning),
                         ForAll(colTrUs As u, Remove(RG_Unterschriften, LookUp(RG_Unterschriften, ID = u.ID)));
                         ForAll(colTrMg As m, Remove(RG_Maengel, LookUp(RG_Maengel, ID = m.ID)));
@@ -217,15 +218,15 @@ Keine neue Spalte. **Rechte prüfen:** Das Konto, mit dem das Tablet angemeldet 
                         ForAll(colTrDurch As d, Remove(RG_Durchfuehrungen, LookUp(RG_Durchfuehrungen, ID = d.ID)));
                         Concurrent(Refresh(RG_Durchfuehrungen), Refresh(RG_KategorieErgebnisse), Refresh(RG_Maengel), Refresh(RG_Unterschriften), Refresh(RG_Tage));
                         Set(varTrRest,
-                            !IsBlank(LookUp(RG_Durchfuehrungen, TagText = varTrTag).ID) ||
-                            !IsBlank(LookUp(RG_KategorieErgebnisse, TagText = varTrTag).ID) ||
-                            !IsBlank(LookUp(RG_Tage, TagText = varTrTag).ID) ||
+                            !IsEmpty(Filter(ForAll(colTrDurch As d, {w: !IsBlank(LookUp(RG_Durchfuehrungen, ID = d.ID).ID)}), w)) ||
+                            !IsEmpty(Filter(ForAll(colTrErg As e, {w: !IsBlank(LookUp(RG_KategorieErgebnisse, ID = e.ID).ID)}), w)) ||
+                            !IsEmpty(Filter(ForAll(colTrTage As t, {w: !IsBlank(LookUp(RG_Tage, ID = t.ID).ID)}), w)) ||
                             !IsEmpty(Filter(ForAll(colTrMg As m, {w: !IsBlank(LookUp(RG_Maengel, ID = m.ID).ID)}), w)) ||
                             !IsEmpty(Filter(ForAll(colTrUs As u, {w: !IsBlank(LookUp(RG_Unterschriften, ID = u.ID).ID)}), w))
                         );
                         If(varTrRest,
                             Notify("Nicht alles gelöscht. Löschrecht des Kontos prüfen oder später erneut versuchen.", NotificationType.Error),
-                            Notify("Fertig – " & CountRows(colTrDurch) & " Testläufe im Papierkorb.", NotificationType.Success);
+                            Notify("Fertig – " & CountRows(colTrDurch) & " Testläufe und ihre Daten im Papierkorb.", NotificationType.Success);
                             Set(varTrOffen, false)
                         )
                     );
@@ -254,11 +255,11 @@ Keine neue Spalte. **Rechte prüfen:** Das Konto, mit dem das Tablet angemeldet 
 |---|---|---|
 | T1 | Mit einem Konto, das **nicht** in `cfgAdmins` steht, Startseite öffnen | kein Knopf „Testläufe heute zurücksetzen“ |
 | T2 | Admin, heute kein Lauf → Knopf | Fenster: „gibt es keinen Lauf. Nichts zu tun.“, „In den Papierkorb“ gesperrt |
-| T3 | Admin: zwei **Testrundgänge** starten, einen mit Mangel (n.i.O.) abschließen, Knopf | Fenster zeigt 2 Läufe, passende Zahl Kategorien/Mängel/Unterschriften, Liste der Läufe |
+| T3 | An einem Tag, an dem **nur Testrundgänge** fällig sind (z. B. Haustechnik als Testrundgang): zwei Testrundgänge durchgehen, einen mit n.i.O., „Tag abschließen“ mit Unterschrift, dann Knopf | Fenster zeigt 2 Läufe, Kategorien, Mängel, Unterschrift(en), 1 Tagesabschluss, Liste der Läufe |
 | T4 | „Abbrechen“ | Fenster zu, nichts gelöscht |
 | T5 | erneut Knopf → „In den Papierkorb“ | grüne Meldung „Fertig – 2 Testläufe im Papierkorb“, Startseite zeigt beide Rundgänge wieder als offen |
 | T6 | SharePoint → Website-Papierkorb | die Elemente aus T5 liegen dort; eins **wiederherstellen** klappt (danach wieder löschen) |
-| T7 | T3+T5 mit dem **Gerätekonto** des Tablets (in `cfgAdmins` eintragen oder Josias' Konto testweise ohne Löschrecht) | mit Recht: wie T5. Ohne Löschrecht: rote Meldung „Nicht alles gelöscht …“, Fenster bleibt offen, nichts halb Gelöschtes ohne Meldung |
+| T7 | T3+T5 mit dem **Gerätekonto** des Tablets (dafür in `cfgAdmins` eintragen) | wie T5. Fehlt das Löschrecht: rote Meldung „Nicht alles gelöscht …“, Fenster bleibt offen |
 | T8 | Einen **echten** Rundgang (kein Testrundgang) heute starten, Knopf | Fenster „Abbruch – … keine Testdaten …“ mit dem Namen, Papierkorb-Knopf gesperrt |
 | T9 | Fenster offen lassen, auf einem zweiten Gerät einen weiteren Testlauf starten, dann „In den Papierkorb“ | gelbe Meldung „Der Stand hat sich geändert – nichts gelöscht“, Zahlen im Fenster jetzt neu; zweites Tippen löscht |
 | T10 | „In den Papierkorb“ zweimal schnell tippen | nur ein Löschlauf (Sperre), keine Fehlermeldung |

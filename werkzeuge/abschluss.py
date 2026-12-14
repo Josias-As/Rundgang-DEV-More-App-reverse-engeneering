@@ -106,11 +106,11 @@ P37_LADEN = '''Set(varTrTag, Text(Today(), "yyyy-mm-dd"));
 P37_FREMD = ('(CountRows(Filter(colTrDurch, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrErg, !Coalesce(TestDatensatz, false))) + '
              'CountRows(Filter(colTrMg, !Coalesce(TestDatensatz, false))) + CountRows(Filter(colTrTage, !Coalesce(TestDatensatz, false))))')
 P37_SIG = ('CountRows(colTrDurch) & "/" & CountRows(colTrErg) & "/" & CountRows(colTrMg) & "/" & CountRows(colTrUs) & "/" & CountRows(colTrTage) & "/" & '
-           'Concat(colTrDurch, ID, ",")')
+           'Concat(colTrDurch, ID, ",") & "/" & Concat(colTrErg, ID, ",") & "/" & Concat(colTrMg, ID, ",") & "/" & Concat(colTrUs, ID, ",") & "/" & Concat(colTrTage, ID, ",")')
 P37_REST = '''Set(varTrRest,
-            !IsBlank(LookUp(RG_Durchfuehrungen, TagText = varTrTag).ID) ||
-            !IsBlank(LookUp(RG_KategorieErgebnisse, TagText = varTrTag).ID) ||
-            !IsBlank(LookUp(RG_Tage, TagText = varTrTag).ID) ||
+            !IsEmpty(Filter(ForAll(colTrDurch As d, {w: !IsBlank(LookUp(RG_Durchfuehrungen, ID = d.ID).ID)}), w)) ||
+            !IsEmpty(Filter(ForAll(colTrErg As e, {w: !IsBlank(LookUp(RG_KategorieErgebnisse, ID = e.ID).ID)}), w)) ||
+            !IsEmpty(Filter(ForAll(colTrTage As t, {w: !IsBlank(LookUp(RG_Tage, ID = t.ID).ID)}), w)) ||
             !IsEmpty(Filter(ForAll(colTrMg As m, {w: !IsBlank(LookUp(RG_Maengel, ID = m.ID).ID)}), w)) ||
             !IsEmpty(Filter(ForAll(colTrUs As u, {w: !IsBlank(LookUp(RG_Unterschriften, ID = u.ID).ID)}), w))
         );'''
@@ -128,7 +128,7 @@ def paket37(dev, bld):
                ')')
     neues_control(dev, pd, "btnStartTestReset", "scrStart", "Classic/Button@2.2.0", b._knopf(
         "sekundaer", Text='"🧪 Testläufe heute zurücksetzen"', Size="12", X="Parent.Width - 344", Y="104", Width="320", Height="36",
-        Visible="varIstAdmin", DisplayMode="If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)", OnSelect=oeffnen))
+        Visible="varIstAdmin && !varTagOffen && !varAuslassOffen && !conPwWahl.Visible", DisplayMode="If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)", OnSelect=oeffnen))
     neues_control(dev, pd, "conTr", "scrStart", "GroupContainer@1.5.0", {
         "Fill": "RGBA(0, 0, 0, 0.45)", "Width": "Parent.Width", "Height": "Parent.Height", "Visible": "varTrOffen"})
     neues_control(dev, pd, "btnTrSperre", "conTr", "Classic/Button@2.2.0", {
@@ -140,8 +140,8 @@ def paket37(dev, bld):
     neues_control(dev, pd, "lblTrTitel", "conTrKarte", "Label@2.5.1", b._label(
         Text='"Testläufe heute zurücksetzen"', Color="clrPrimaer", FontWeight="FontWeight.Semibold", Size="19",
         X="20", Y="14", Width="Parent.Width - 40", Height="40"))
-    text = ('If(IsEmpty(colTrDurch),\n'
-            '    "Für heute (" & Text(Today(), "dd.mm.yyyy") & ") gibt es keinen Lauf. Nichts zu tun.",\n'
+    text = ('If((IsEmpty(colTrDurch) && IsEmpty(colTrErg) && IsEmpty(colTrTage)),\n'
+            '    "Für heute (" & Text(Today(), "dd.mm.yyyy") & ") gibt es keine Testdaten. Nichts zu tun.",\n'
             '    ' + P37_FREMD + ' > 0,\n'
             '    "Abbruch – heute gibt es Daten, die keine Testdaten sind. Es wird nichts gelöscht." & Char(10) & Char(10) & '
             'Concat(Filter(colTrDurch, !Coalesce(TestDatensatz, false)), "• " & RundgangName & " (" & Status & ")", Char(10)),\n'
@@ -162,7 +162,7 @@ def paket37(dev, bld):
           '    Set(varTrSigAlt, varTrSig);\n'
           '    ' + P37_LADEN + '\n'
           '    Set(varTrSig, ' + P37_SIG + ');\n'
-          '    If(IsEmpty(colTrDurch) || ' + P37_FREMD + ' > 0 || varTrSig <> varTrSigAlt,\n'
+          '    If((IsEmpty(colTrDurch) && IsEmpty(colTrErg) && IsEmpty(colTrTage)) || ' + P37_FREMD + ' > 0 || varTrSig <> varTrSigAlt,\n'
           '        Notify("Der Stand hat sich geändert – nichts gelöscht. Bitte die Zahlen prüfen und erneut bestätigen.", NotificationType.Warning),\n'
           '        ForAll(colTrUs As u, Remove(RG_Unterschriften, LookUp(RG_Unterschriften, ID = u.ID)));\n'
           '        ForAll(colTrMg As m, Remove(RG_Maengel, LookUp(RG_Maengel, ID = m.ID)));\n'
@@ -173,7 +173,7 @@ def paket37(dev, bld):
           '        ' + P37_REST + '\n'
           '        If(varTrRest,\n'
           '            Notify("Nicht alles gelöscht. Löschrecht des Kontos prüfen oder später erneut versuchen.", NotificationType.Error),\n'
-          '            Notify("Fertig – " & CountRows(colTrDurch) & " Testläufe im Papierkorb.", NotificationType.Success);\n'
+          '            Notify("Fertig – " & CountRows(colTrDurch) & " Testläufe und ihre Daten im Papierkorb.", NotificationType.Success);\n'
           '            Set(varTrOffen, false)\n'
           '        )\n'
           '    );\n'
@@ -182,7 +182,7 @@ def paket37(dev, bld):
           ')')
     neues_control(dev, pd, "btnTrJa", "conTrKarte", "Classic/Button@2.2.0", b._knopf(
         "primaer", Text='"In den Papierkorb"', X="Parent.Width - 300", Y="Parent.Height - 80", Width="280", Height="56",
-        DisplayMode="If(varIsLoading || IsEmpty(colTrDurch) || " + P37_FREMD + " > 0, DisplayMode.Disabled, DisplayMode.Edit)",
+        DisplayMode="If(varIsLoading || (IsEmpty(colTrDurch) && IsEmpty(colTrErg) && IsEmpty(colTrTage)) || " + P37_FREMD + " > 0, DisplayMode.Disabled, DisplayMode.Edit)",
         OnSelect=ja))
     TEXTE.extend([("btnStartTestReset", "🧪 Testläufe heute zurücksetzen", 12, 320, 1, 24),
                   ("lblTrTitel", "Testläufe heute zurücksetzen", 19, 632, 1, 10),
@@ -358,7 +358,10 @@ def paket41(dev, bld):
               '            If(IsError(Patch(RG_Maengel, m, {ZustaendigName: varMgAufPerson.Name, ZustaendigEmail: varMgAufPerson.Email, AufgabeGesendetAm: t, AufgabeAntwort: "", '
               'Status: {Value: mgInArbeit}, Frist: If(IsBlank(m.Frist), DateAdd(Today(), 7, TimeUnit.Days), m.Frist), '
               'Verantwortlich: If(Trim(Coalesce(m.Verantwortlich, "")) = "", varMgAufPerson.Name, m.Verantwortlich)})), Set(varPatchFehler, true));\n'
-              '            If(!varPatchFehler && LookUp(RG_Maengel, ID = varMgID).ZustaendigEmail = varMgAufPerson.Email, Set(varMgAufOk, true), Set(varPatchFehler, true))\n'
+              '            Refresh(RG_Maengel);\n'
+              '            With({n: LookUp(RG_Maengel, ID = varMgID)},\n'
+              '                If(!varPatchFehler && n.ZustaendigEmail = varMgAufPerson.Email && !IsBlank(n.AufgabeGesendetAm) && Abs(DateDiff(n.AufgabeGesendetAm, t, TimeUnit.Seconds)) <= 1, Set(varMgAufOk, true), Set(varPatchFehler, true))\n'
+              '            )\n'
               '        )\n'
               '    );\n'
               '    Patch(colMg, LookUp(colMg, ID = varMgID), LookUp(RG_Maengel, ID = varMgID));\n'
