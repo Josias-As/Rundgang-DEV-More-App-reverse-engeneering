@@ -21,6 +21,13 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 
 ---
 
+## 14.12.2026 · Abschlussplan: Aufträge Pakete 36–41 an den Analyse-Chat
+
+- Auftrag: `arbeit/2026-12-14_Abschlussplan/AUFTRAG_PAKETE_36-41.md` (Bilder in `bilder/`, Vorlage Test-Reset `vorlage_test_zuruecksetzen.js`).
+- Klärungen Josias 14.12.: Infrastrukturraum-Label = Abschnitt-Überschrift zu klein; Mängel-Label = `lblMgDFrage` im Builder-Detail; Hinweis-Wunsch = Hinweistexte änderbar; „Notizen“ = kein Paket.
+- Reihenfolge: 36 Lange Labels · 37 Test-Zurücksetzen · 38 Hinweistexte · 39 Route Daten+Builder · 40 Route-Ansicht DEV · 41 Mängel als Teams-Aufgabe · danach Inbetriebnahme.
+- Entscheidung Einsetz-Chat: Mängel-Aufgabe über Teams (Adaptive Card), Route mit Stationen + RoutenNr, Startreihenfolge = MoreApp-Laufweg.
+
 ## 11.12.2026 · Abgabe-Datei für Peter (Routenplanung)
 
 - Datei: `arbeit/2026-12-11_Routenplanung/Pruefpunkte_Rundgaenge_TGI_MMS_2026-12-11.xlsx` – eine Datei mit Info, „Stand heute (Baum)“, „Stand heute (Liste)“ (= Rohliste, unverändert, nur Nr.-Spalte ergänzt) und „Laufweg-Vorschlag“ (dieselben 206 Punkte mit heutigen Namen in MoreApp-Laufweg-Reihenfolge, Spalten „Neuer Raum / Neue Reihenfolge / Bemerkung“ zum Ausfüllen).
