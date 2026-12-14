@@ -1,0 +1,140 @@
+- conStartRoute:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      Height: =Parent.Height - 256 - If(conStartOffen.Visible, 96, 0)
+      Visible: =varTag = varHeute && !varListeZeigen && !IsEmpty(galStartRundgaenge.AllItems)
+      Width: =Parent.Width
+      Y: =256
+    Children:
+      - conSrKarte:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =clrRahmen
+            BorderThickness: =1
+            DropShadow: =DropShadow.Light
+            Fill: =clrKarte
+            Height: =96 + lblSrListe.Height + 16
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Width: =Parent.Width - 48
+            X: =24
+            Y: =8
+          Children:
+            - lblSrTitel:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =clrText
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =36
+                  Size: =20
+                  Text: ="🧭  Route heute"
+                  Width: =Parent.Width - 300
+                  X: =20
+                  Y: =14
+            - lblSrStand:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Right
+                  Color: =clrTextGrau
+                  Font: =Font.'Segoe UI'
+                  Height: =36
+                  Size: =15
+                  Text: =If(Sum(galStartRundgaenge.AllItems, Gesamt) = 0, "noch nicht gestartet", Sum(galStartRundgaenge.AllItems, Erledigt) & " von " & Sum(galStartRundgaenge.AllItems, Gesamt) & " Schritten erledigt")
+                  Width: =260
+                  X: =Parent.Width - 280
+                  Y: =14
+            - conSrBalken:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Fill: =clrPrimaerHell
+                  Height: =10
+                  RadiusBottomLeft: =5
+                  RadiusBottomRight: =5
+                  RadiusTopLeft: =5
+                  RadiusTopRight: =5
+                  Width: =Parent.Width - 40
+                  X: =20
+                  Y: =60
+                Children:
+                  - conSrBalkenWert:
+                      Control: GroupContainer@1.5.0
+                      Variant: ManualLayout
+                      Properties:
+                        Fill: =If(Sum(galStartRundgaenge.AllItems, Gesamt) > 0 && Sum(galStartRundgaenge.AllItems, Erledigt) >= Sum(galStartRundgaenge.AllItems, Gesamt), clrErfolg, clrPrimaer)
+                        Height: =Parent.Height
+                        RadiusBottomLeft: =5
+                        RadiusBottomRight: =5
+                        RadiusTopLeft: =5
+                        RadiusTopRight: =5
+                        Width: =Parent.Width * If(Sum(galStartRundgaenge.AllItems, Gesamt) > 0, Min(1, Sum(galStartRundgaenge.AllItems, Erledigt) / Sum(galStartRundgaenge.AllItems, Gesamt)), 0)
+            - lblSrListe:
+                Control: Label@2.5.1
+                Properties:
+                  AutoHeight: =true
+                  Color: =clrText
+                  Font: =Font.'Segoe UI'
+                  Height: =32
+                  Size: =15
+                  Text: =Concat(galStartRundgaenge.AllItems, Switch(Zustand, "fertig", "✓", "abgeschlossen", "✓", "ausgelassen", "–", "inarbeit", "◐", "○") & "   " & Title & Switch(Zustand, "inarbeit", "   ·  " & Erledigt & " von " & Gesamt, "ausgelassen", "   ·  ausgelassen", ""), Char(10))
+                  Width: =Parent.Width - 40
+                  X: =20
+                  Y: =88
+      - btnStartRouteGo:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =clrErfolg
+            BorderThickness: =If(!IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "offen" || Zustand = "inarbeit")), 0, btnStartTag.BorderThickness)
+            Color: =If(!IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "offen" || Zustand = "inarbeit")), Color.White, btnStartTag.Color)
+            DisabledBorderColor: =clrGesperrtHell
+            DisabledColor: =clrGesperrt
+            DisabledFill: =clrGesperrtHell
+            DisplayMode: =If(varIsLoading, DisplayMode.Disabled, !IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "offen" || Zustand = "inarbeit")), DisplayMode.Edit, btnStartTag.DisplayMode)
+            Fill: =If(!IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "offen" || Zustand = "inarbeit")), clrPrimaer, btnStartTag.Fill)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =88
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -15%)
+            OnSelect: =If(!IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "offen" || Zustand = "inarbeit")), Select(btnStartLaufweg), Select(btnStartTag))
+            PressedColor: =Self.Color
+            PressedFill: =ColorFade(Self.Fill, -30%)
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Size: =22
+            Text: =If(!IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "offen" || Zustand = "inarbeit")), If(Sum(galStartRundgaenge.AllItems, Gesamt) = 0, "Route starten  ›", "Route fortsetzen  ›"), btnStartTag.Text)
+            Width: =Parent.Width - 48
+            X: =24
+            Y: =conSrKarte.Y + conSrKarte.Height + 16
+      - btnStartEinzeln:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            Color: =clrPrimaer
+            DisabledColor: =clrGesperrt
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =RGBA(0, 0, 0, 0)
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverColor: =clrPrimaer
+            HoverFill: =clrPrimaerHell
+            OnSelect: =Set(varListeZeigen, true)
+            PressedColor: =clrPrimaer
+            PressedFill: =clrPrimaerHell
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =14
+            Text: ="Rundgang einzeln öffnen oder auslassen  ›"
+            Width: =Parent.Width - 48
+            X: =24
+            Y: =btnStartRouteGo.Y + btnStartRouteGo.Height + 8
