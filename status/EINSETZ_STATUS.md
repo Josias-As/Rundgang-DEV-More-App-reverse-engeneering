@@ -10,6 +10,8 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 
 | Paket | App | Stand | Geprüft durch | Offen |
 |---|---|---|---|---|
+| 41 Mängel als Teams-Aufgabe | SP + Builder + Flow | 🟡 eingesetzt 14.12. (Josias „next“), Test offen | – | Test T1–T10 im Testmodus, danach `Testempfaenger` leeren, Export-Abgleich |
+| 39 Route Daten + Builder | SP + Builder | 🟡 eingesetzt 14.12., Startbefüllung ✅ gemessen (397/397) | REST-Nachlesen | Test T1–T11, Export-Abgleich |
 | 37 Test-Zurücksetzen | DEV | 🟡 eingesetzt 14.12., Test offen (T3, T5–T7) | – | T6 Papierkorb, T7 Löschrecht Gerätekonto |
 | 38 Hinweistexte | SP + DEV + Builder | 🟡 eingesetzt 14.12., Test offen | – | Test T1–T9, Export-Abgleich |
 | 36 Lange Labels | DEV + Builder | 🟡 eingesetzt 14.12. (Josias „next“), Test offen | – | Test T1–T8, Export-Abgleich gegen bloecke.json |
@@ -23,6 +25,12 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 | 29 Mängel im Builder | Builder | ✅ Export 04.12. abgeglichen (galMg.Y korrigiert; nur txtMgSuche.X 1046 statt 1094 offen, kosmetisch) | scrMaengel 1218 Werte gleich; Abweichungen: galMg.Y 193 statt 248 (Zeile überdeckt Kacheln, Studio verschiebt Galerien beim Einfügen, E-05), txtMgSuche.X 1046 statt 1094 (überlappt ddMgRg) | Josias setzt beide Werte, Test T1–T15 |
 
 ---
+
+## 14.12.2026 · Paket 41 Mängel als Teams-Aufgabe eingesetzt (🟡)
+
+- Über Kopierseite `arbeit/2026-12-14_Abschlussplan/P41_Einsetzen.html` (17 Blöcke): 5 Spalten `RG_Maengel`, `btnMgDAufgabe`, `conMgAuf` (Personensuche), Flow mit Adaptive Card (Testmodus über `Testempfaenger`). Josias „next“.
+- Offen: Tests T1–T10, danach `Testempfaenger` leeren; Export-Abgleich gegen `bloecke.json`.
+- Damit sind alle geplanten Pakete 36–39 und 41 eingesetzt; P40 (Route-Ansicht DEV) nach Go-live.
 
 ## 14.12.2026 · Paket 39: Startbefüllung Route per REST (✅ gemessen)
 
