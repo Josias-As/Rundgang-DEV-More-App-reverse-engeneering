@@ -1,0 +1,435 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Paket 40 · Route Raum für Raum (Rundgang DEV)</title><style>
+body{font-family:Segoe UI,Arial,sans-serif;margin:24px auto;max-width:1100px;background:#f4f5f9;color:#1b1b2f}
+h1{color:#17148f;font-size:24px}h2{color:#17148f;font-size:19px;margin:0 0 8px}
+section{background:#fff;border-radius:10px;padding:16px 20px;margin:0 0 16px;box-shadow:0 1px 3px #0002}
+.txt{font-size:14px;line-height:1.5}.txt code{background:#eef;padding:1px 4px;border-radius:3px}
+.blk{margin:10px 0}.kopf{display:flex;gap:12px;align-items:center;font-weight:600;font-size:14px;margin-bottom:4px}
+.info{color:#777;font-weight:400}button{margin-left:auto;background:#17148f;color:#fff;border:0;border-radius:6px;padding:8px 18px;font-size:14px;cursor:pointer}
+button.ok{background:#1a7f37}textarea{width:100%;height:110px;font-family:Consolas,monospace;font-size:12px;border:1px solid #ccd;border-radius:6px;padding:8px;box-sizing:border-box;white-space:pre;background:#fafbff}
+</style></head><body><h1>Paket 40 · Route Raum für Raum (Rundgang DEV)</h1><section><h2>Worum es geht</h2><div class="txt"><p><b>Rundgang DEV.</b> Neuer Knopf <b>„🧭 Route gehen“</b> auf der Startseite. Er startet alle heute noch offenen Rundgänge und öffnet die Route: die Räume in Laufweg-Reihenfolge, in jedem Raum die fälligen Kategorien aller Rundgänge. „Speichern &amp; weiter“ springt zur nächsten Kategorie der Route. Am Ende „Fertige Rundgänge melden“, danach wie bisher „Tag abschließen“.</p><p>Speichern, Berichte und die Einzel-Rundgänge bleiben unverändert. Die bisherige Liste bleibt als Rückfall.</p><p><b>Reihenfolge einhalten:</b> 1 Daten → 2 Bildschirm → 3 Kategorie-Bildschirm → 4 Startseite.</p></div>
+</section>
+<section><h2>1 · 🟨 Daten (Rundgang DEV)</h2><div class="txt"><p>Links <b>Daten</b> (Zylinder):</p><ol><li><b>+ Daten hinzufügen</b> → SharePoint → Website <code>IMSKonzept</code> → Liste <b>RG_Stationen</b> anhaken → Verbinden.</li><li>Bei <b>RG_Pruefpunkte</b> → <b>…</b> → <b>Aktualisieren</b> (damit StationID und RoutenNr bekannt sind).</li></ol></div>
+</section>
+<section><h2>2 · 🟩 Neuer Bildschirm scrLaufweg</h2><div class="txt"><p>In der Strukturansicht <b>irgendeinen Bildschirm</b> markieren (z. B. <code>scrStart</code>) → <b>Strg+V</b>. Es entsteht <code>scrLaufweg</code>.</p><p>🟥 Danach prüfen: <code>galLwListe</code> Y = <code>136</code>, Height = <code>Parent.Height - 136 - 104</code> (Studio verschiebt Galerien manchmal). <code>conLwLaden</code> muss im Baum <b>ganz oben</b> unter scrLaufweg stehen (sonst Rechtsklick → Ganz nach oben). Rote Fehler zu <code>varRoute</code>/<code>scrKategorie</code> sind hier noch nicht zu erwarten.</p></div>
+<div class="blk"><div class="kopf"><span>scrLaufweg (YAML)</span><span class="info">17134 Zeichen</span><button onclick="kop(1,this)">Kopieren</button></div><textarea id="b1" readonly spellcheck="false">Screens:
+  scrLaufweg:
+    Properties:
+      Fill: =clrHintergrund
+      LoadingSpinner: =LoadingSpinner.Data
+      LoadingSpinnerColor: =clrPrimaer
+      OnVisible: |-
+        =Set(varIsLoading, true);
+        Set(varRoute, true);
+        Concurrent(Refresh(RG_Durchfuehrungen), Refresh(RG_KategorieErgebnisse), Refresh(RG_Stationen));
+        Concurrent(
+            ClearCollect(colLwDurch, Filter(RG_Durchfuehrungen, TagText = varTagText &amp;&amp; Status = stInArbeit)),
+            ClearCollect(colLwErg, ShowColumns(Filter(RG_KategorieErgebnisse, TagText = varTagText), DurchfuehrungID, KategorieID)),
+            ClearCollect(colLwSt, Filter(RG_Stationen, Aktiv = true)),
+            ClearCollect(colLwPP, ShowColumns(Filter(RG_Pruefpunkte, Aktiv = true &amp;&amp; StationID &gt; 0), KategorieID, StationID, RoutenNr))
+        );
+        IfError(
+            ClearCollect(colLwKat, Ungroup(ForAll(colLwDurch As d, {K: ForAll(Table(ParseJSON(d.KategorieListe)) As j, {DurchID: d.ID, RundgangName: d.RundgangName, KategorieID: Value(j.Value.KategorieID), Position: Value(j.Value.Position), BereichName: Text(j.Value.BereichName), KategorieName: Text(j.Value.KategorieName)})}), K)),
+            Clear(colLwKat);
+            Notify(&quot;Die Route konnte nicht vollständig geladen werden. Bitte zurück und erneut öffnen.&quot;, NotificationType.Error)
+        );
+        ClearCollect(colLwListe, ForAll(colLwKat As k,
+            With({s: LookUp(colLwSt As s0, s0.ID = Coalesce(LookUp(colLwPP As q, q.KategorieID = k.KategorieID).StationID, 0)), rn: Min(Filter(colLwPP As q2, q2.KategorieID = k.KategorieID), RoutenNr)},
+                {DurchID: k.DurchID, RundgangName: k.RundgangName, KategorieID: k.KategorieID, Position: k.Position, BereichName: k.BereichName, KategorieName: k.KategorieName,
+                 StationID: If(IsBlank(s.ID), 0, s.ID),
+                 StationName: If(IsBlank(s.ID), &quot;Zum Schluss (ohne Raum)&quot;, s.Title),
+                 StationHinweis: If(IsBlank(s.ID), &quot;&quot;, Coalesce(s.Hinweis, &quot;&quot;)),
+                 Sortier: If(IsBlank(s.ID), 99999, Coalesce(s.Reihenfolge, 9999)) * 100000 + Coalesce(rn, 999) * 100 + k.Position,
+                 Erledigt: !IsBlank(LookUp(colLwErg As e, e.DurchfuehrungID = k.DurchID &amp;&amp; e.KategorieID = k.KategorieID)),
+                 Kopf: false}
+            )
+        ));
+        ClearCollect(colLwKopf, ForAll(Distinct(colLwListe, StationID) As g, {StationID: g.Value, Erster: Min(Filter(colLwListe As r, r.StationID = g.Value), Sortier)}));
+        UpdateIf(colLwListe, Sortier = LookUp(colLwKopf As h, h.StationID = StationID).Erster, {Kopf: true});
+        Set(varLwNaechst, Min(Filter(colLwListe, !Erledigt), Sortier));
+        Set(varLwBereit, CountRows(Filter(colLwDurch As d1, !Coalesce(d1.Fertig, false) &amp;&amp; !IsEmpty(Filter(colLwListe As r1, r1.DurchID = d1.ID)) &amp;&amp; IsEmpty(Filter(colLwListe As r2, r2.DurchID = d1.ID &amp;&amp; !r2.Erledigt)))));
+        Set(varIsLoading, false);
+        If(varWeiter,
+            Set(varWeiter, false);
+            If(IsEmpty(Filter(colLwListe, !Erledigt)),
+                Notify(&quot;Route fertig: alle Kategorien gespeichert. Jetzt unten „Fertige Rundgänge melden“ tippen.&quot;, NotificationType.Success),
+                Set(varLwWahl, First(Sort(Filter(colLwListe, !Erledigt), Sortier)));
+                Set(varLwAuto, true)
+            )
+        )
+    Children:
+      - conLwKopf:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Fill: =clrPrimaer
+            Height: =136
+            Width: =Parent.Width
+          Children:
+            - btnLwZurueck:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Align: =Align.Left
+                  BorderThickness: =0
+                  Color: =Color.White
+                  DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+                  Fill: =RGBA(0, 0, 0, 0)
+                  Font: =Font.&#x27;Segoe UI&#x27;
+                  Height: =48
+                  HoverColor: =Color.White
+                  HoverFill: =RGBA(255, 255, 255, 0.12)
+                  OnSelect: |-
+                    =Set(varRoute, false);
+                    Navigate(scrStart, ScreenTransition.None)
+                  PressedColor: =Color.White
+                  PressedFill: =RGBA(255, 255, 255, 0.2)
+                  Text: =&quot;‹  Übersicht&quot;
+                  Width: =180
+                  X: =8
+                  Y: =8
+            - lblLwTitel:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =Color.White
+                  Font: =Font.&#x27;Segoe UI&#x27;
+                  FontWeight: =FontWeight.Semibold
+                  Size: =24
+                  Text: =&quot;🧭 Route heute&quot;
+                  Width: =Parent.Width - 48
+                  X: =24
+                  Y: =56
+            - lblLwUnter:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(255, 255, 255, 0.85)
+                  Font: =Font.&#x27;Segoe UI&#x27;
+                  Height: =28
+                  Size: =14
+                  Text: =CountRows(Filter(colLwListe, Erledigt)) &amp; &quot; von &quot; &amp; CountRows(colLwListe) &amp; &quot; Kategorien erledigt  ·  &quot; &amp; CountRows(colLwDurch) &amp; If(CountRows(colLwDurch) = 1, &quot; Rundgang&quot;, &quot; Rundgänge&quot;) &amp; &quot;  ·  Raum für Raum nach Laufweg&quot;
+                  Width: =Parent.Width - 48
+                  X: =24
+                  Y: =96
+      - galLwListe:
+          Control: Gallery@2.15.0
+          Variant: VariableHeight
+          Properties:
+            AccessibleLabel: =&quot;Route heute&quot;
+            Height: =Parent.Height - 136 - 104
+            Items: =Sort(colLwListe, Sortier)
+            ShowScrollbar: =false
+            TemplatePadding: =0
+            TemplateSize: =100
+            Width: =Parent.Width
+            Y: =136
+          Children:
+            - lblLwStation:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =clrPrimaer
+                  Font: =Font.&#x27;Segoe UI&#x27;
+                  FontWeight: =FontWeight.Semibold
+                  Height: =If(ThisItem.Kopf, 44, 0)
+                  Text: =Upper(ThisItem.StationName) &amp; If(ThisItem.StationHinweis &lt;&gt; &quot;&quot;, &quot;  ·  &quot; &amp; ThisItem.StationHinweis, &quot;&quot;)
+                  VerticalAlign: =VerticalAlign.Bottom
+                  Visible: =ThisItem.Kopf
+                  Width: =Parent.TemplateWidth - 56
+                  X: =28
+            - conLwKarte:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =If(ThisItem.Erledigt, clrErfolg, ThisItem.Sortier = varLwNaechst, clrPrimaer, clrRahmen)
+                  BorderThickness: =If(!ThisItem.Erledigt &amp;&amp; ThisItem.Sortier = varLwNaechst, 2, 1)
+                  DropShadow: =DropShadow.Light
+                  Fill: =clrKarte
+                  Height: =84
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  Width: =Parent.TemplateWidth - 48
+                  X: =24
+                  Y: =If(ThisItem.Kopf, 44, 0) + 8
+                Children:
+                  - lblLwSymbol:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        Color: =If(ThisItem.Erledigt, clrErfolg, ThisItem.Sortier = varLwNaechst, clrPrimaer, clrTextGrau)
+                        Font: =Font.&#x27;Segoe UI&#x27;
+                        Height: =Parent.Height
+                        Size: =22
+                        Text: =If(ThisItem.Erledigt, &quot;✓&quot;, ThisItem.Sortier = varLwNaechst, &quot;▶&quot;, &quot;○&quot;)
+                        Width: =48
+                        X: =8
+                  - lblLwKatName:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =clrText
+                        Font: =Font.&#x27;Segoe UI&#x27;
+                        FontWeight: =FontWeight.Semibold
+                        Height: =32
+                        Size: =18
+                        Text: =ThisItem.KategorieName
+                        Width: =Parent.Width - 260
+                        X: =60
+                        Y: =12
+                  - lblLwRundgang:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =clrTextGrau
+                        Font: =Font.&#x27;Segoe UI&#x27;
+                        Height: =26
+                        Text: =ThisItem.RundgangName &amp; &quot;  ·  &quot; &amp; If(ThisItem.Erledigt, &quot;Erledigt&quot;, ThisItem.Sortier = varLwNaechst, &quot;Als Nächstes&quot;, &quot;Offen&quot;)
+                        Width: =Parent.Width - 260
+                        X: =60
+                        Y: =44
+                  - btnLwKatOeffnen:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =clrPrimaer
+                        BorderThickness: =If(!ThisItem.Erledigt &amp;&amp; ThisItem.Sortier = varLwNaechst, 0, 2)
+                        Color: =If(!ThisItem.Erledigt &amp;&amp; ThisItem.Sortier = varLwNaechst, Color.White, clrPrimaer)
+                        DisabledBorderColor: =clrRahmen
+                        DisabledColor: =clrGesperrt
+                        DisabledFill: =clrGesperrtHell
+                        DisplayMode: =If(varIsLoading || varLwAuto, DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =If(!ThisItem.Erledigt &amp;&amp; ThisItem.Sortier = varLwNaechst, clrPrimaer, clrKarte)
+                        Font: =Font.&#x27;Segoe UI&#x27;
+                        Height: =52
+                        HoverColor: =Self.Color
+                        HoverFill: =If(!ThisItem.Erledigt &amp;&amp; ThisItem.Sortier = varLwNaechst, ColorFade(clrPrimaer, -20%), clrPrimaerHell)
+                        OnSelect: |-
+                          =If(!varIsLoading &amp;&amp; !varLwAuto,
+                              Set(varLwWahl, ThisItem);
+                              Set(varLwAuto, true)
+                          )
+                        PressedColor: =Color.White
+                        PressedFill: =ColorFade(clrPrimaer, -35%)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Text: =If(ThisItem.Erledigt, &quot;Bearbeiten&quot;, &quot;Öffnen&quot;)
+                        Width: =168
+                        X: =Parent.Width - 184
+                        Y: =(Parent.Height - 52) / 2
+            - lblLwAbstand:
+                Control: Label@2.5.1
+                Properties:
+                  Height: =8
+                  Text: =&quot;&quot;
+                  Width: =10
+                  Y: =If(ThisItem.Kopf, 44, 0) + 100
+      - lblLwLeer:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            Color: =clrTextGrau
+            Font: =Font.&#x27;Segoe UI&#x27;
+            Height: =60
+            Size: =16
+            Text: =&quot;Heute ist kein Rundgang in Arbeit.&quot;
+            Visible: =!varIsLoading &amp;&amp; IsEmpty(colLwListe)
+            Width: =Parent.Width - 48
+            X: =24
+            Y: =176
+      - conLwFuss:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =clrRahmen
+            BorderThickness: =1
+            Fill: =clrKarte
+            Height: =104
+            Width: =Parent.Width
+            Y: =Parent.Height - 104
+          Children:
+            - btnLwFertig:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =Color.White
+                  DisabledBorderColor: =clrGesperrtHell
+                  DisabledColor: =clrGesperrt
+                  DisabledFill: =clrGesperrtHell
+                  DisplayMode: =If(varIsLoading || varLwAuto || varLwBereit = 0, DisplayMode.Disabled, DisplayMode.Edit)
+                  Fill: =clrErfolg
+                  Font: =Font.&#x27;Segoe UI&#x27;
+                  Height: =64
+                  HoverColor: =Color.White
+                  HoverFill: =ColorFade(clrErfolg, -20%)
+                  OnSelect: |-
+                    =If(!varIsLoading &amp;&amp; Now() &gt;= varSperreBis &amp;&amp; varLwBereit &gt; 0,
+                        Set(varSperreBis, DateAdd(Now(), 2, TimeUnit.Seconds));
+                        Set(varIsLoading, true);
+                        Clear(colLwFehler);
+                        Concurrent(Refresh(RG_Durchfuehrungen), Refresh(RG_KategorieErgebnisse));
+                        ForAll(Filter(colLwDurch As d, !Coalesce(d.Fertig, false) &amp;&amp; !IsEmpty(Filter(colLwListe As r, r.DurchID = d.ID)) &amp;&amp; IsEmpty(Filter(colLwListe As r1, r1.DurchID = d.ID &amp;&amp; !r1.Erledigt))) As f,
+                            With({x: LookUp(RG_Durchfuehrungen, ID = f.ID)},
+                                If(IsBlank(x.ID) || x.Status &lt;&gt; stInArbeit || CountRows(Filter(RG_KategorieErgebnisse, DurchfuehrungID = f.ID)) &lt; x.AnzahlKategorien,
+                                    Collect(colLwFehler, {Name: f.RundgangName}),
+                                    IfError(Patch(RG_Durchfuehrungen, x, {Fertig: true}), Collect(colLwFehler, {Name: f.RundgangName}))
+                                )
+                            )
+                        );
+                        Set(varIsLoading, false);
+                        If(IsEmpty(colLwFehler),
+                            Notify(&quot;Rundgänge fertig gemeldet. Unterschrieben wird am Ende mit „Tag abschließen“.&quot;, NotificationType.Success);
+                            Set(varRoute, false);
+                            Navigate(scrStart, ScreenTransition.None),
+                            Notify(&quot;Nicht fertig gemeldet: &quot; &amp; Concat(colLwFehler, Name, &quot;, &quot;) &amp; &quot;. Bitte diesen Rundgang auf der Startseite öffnen und prüfen.&quot;, NotificationType.Error)
+                        )
+                    )
+                  PressedColor: =Color.White
+                  PressedFill: =ColorFade(clrErfolg, -35%)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =17
+                  Text: =If(varLwBereit &gt; 0, &quot;✓ Fertige Rundgänge melden (&quot; &amp; varLwBereit &amp; &quot;) · zur Tagesliste&quot;, IsEmpty(colLwListe), &quot;Keine Route für heute&quot;, &quot;Rundgänge fertig melden (noch &quot; &amp; CountRows(Filter(colLwListe, !Erledigt)) &amp; &quot; Kategorien offen)&quot;)
+                  Width: =Parent.Width - 48
+                  X: =24
+                  Y: =20
+      - btnLwOeffnen:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =10
+            OnSelect: |-
+              =Set(varDurchID, varLwWahl.DurchID);
+              Set(varDurch, LookUp(colLwDurch, ID = varLwWahl.DurchID));
+              Set(varRgID, varDurch.RundgangID);
+              Set(varSchluessel, varDurch.Title);
+              Set(varKatID, varLwWahl.KategorieID);
+              Set(varKatPos, varLwWahl.Position);
+              Set(varKatName, varLwWahl.KategorieName);
+              Set(varBereichName, varLwWahl.BereichName);
+              ClearCollect(colKatListe, ShowColumns(Filter(colLwListe, DurchID = varLwWahl.DurchID), KategorieID, Position, BereichName, KategorieName));
+              ClearCollect(colErledigt, ShowColumns(Filter(RG_KategorieErgebnisse, DurchfuehrungID = varDurchID), ID, KategorieID, AnzahlNIO, GespeichertAm, PrueferName));
+              Set(varRoute, true);
+              Navigate(scrKategorie, ScreenTransition.None)
+            Text: =&quot;öffnen&quot;
+            Visible: =false
+            Width: =10
+      - tmrLwWeiter:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =100
+            Height: =10
+            OnTimerEnd: |-
+              =Set(varLwAuto, false);
+              If(!IsBlank(varLwWahl.KategorieID), Select(btnLwOeffnen))
+            Start: =varLwAuto
+            Visible: =false
+            Width: =10
+      - conLwLaden:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Fill: =If(varLwAuto, RGBA(244, 245, 249, 1), RGBA(244, 245, 249, 0.75))
+            Height: =Parent.Height
+            Visible: =varIsLoading || varLwAuto
+            Width: =Parent.Width
+          Children:
+            - btnLwLadenSperre:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Fill: =RGBA(0, 0, 0, 0)
+                  Height: =Parent.Height
+                  HoverFill: =RGBA(0, 0, 0, 0)
+                  PressedFill: =RGBA(0, 0, 0, 0)
+                  Text: =&quot;&quot;
+                  Width: =Parent.Width
+            - lblLwLaden:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =clrPrimaer
+                  Font: =Font.&#x27;Segoe UI&#x27;
+                  FontWeight: =FontWeight.Semibold
+                  Size: =18
+                  Text: =If(varLwAuto, &quot;Kategorie wird geöffnet …&quot;, &quot;Route wird geladen …&quot;)
+                  Width: =Parent.Width
+                  Y: =(Parent.Height - 40) / 2
+</textarea></div>
+</section>
+<section><h2>3 · 🟦 scrKategorie · btnKaZurueck</h2><div class="txt"><p><code>btnKaZurueck</code> markieren → <b>OnSelect</b> komplett ersetzen, danach <b>Text</b> komplett ersetzen.</p></div>
+<div class="blk"><div class="kopf"><span>btnKaZurueck.OnSelect</span><span class="info">228 Zeichen</span><button onclick="kop(2,this)">Kopieren</button></div><textarea id="b2" readonly spellcheck="false">If(varGeaendert &amp;&amp; !varNurLesen &amp;&amp; !varZurueckFrage;
+    Set(varZurueckFrage; true);
+    Set(varZurueckFrage; false);;
+    If(varRoute; Navigate(scrLaufweg; ScreenTransition.None); Navigate(scrRundgang; ScreenTransition.None))
+)</textarea></div>
+<div class="blk"><div class="kopf"><span>btnKaZurueck.Text</span><span class="info">89 Zeichen</span><button onclick="kop(3,this)">Kopieren</button></div><textarea id="b3" readonly spellcheck="false">If(varZurueckFrage; &quot;‹  Verwerfen? Erneut tippen&quot;; varRoute; &quot;‹  Route&quot;; &quot;‹  Kategorien&quot;)</textarea></div>
+</section>
+<section><h2>3b · 🟦 scrKategorie · btnKaSpeichern</h2><div class="txt"><p><code>btnKaSpeichern</code> markieren.</p><ol><li><b>Text</b> komplett ersetzen (Block 1).</li><li><b>OnSelect</b>: nicht komplett ersetzen! In der Formel mit <b>Strg+F</b> nach Block 2 suchen (kommt genau <b>einmal</b> vor, ganz unten nach <code>Set(varWeiter; true);;</code>) und genau diese Stelle durch Block 3 ersetzen.</li></ol></div>
+<div class="blk"><div class="kopf"><span>btnKaSpeichern.Text</span><span class="info">260 Zeichen</span><button onclick="kop(4,this)">Kopieren</button></div><textarea id="b4" readonly spellcheck="false">If(Value(lblKaFehlendAnzahl.Text) &gt; 0; &quot;Offene Punkte ↓&quot;; varRoute; &quot;Speichern &amp; weiter&quot;; CountRows(Filter(colKatListe As k; k.KategorieID &lt;&gt; varKatID &amp;&amp; IsBlank(LookUp(colErledigt As e; e.KategorieID = k.KategorieID)))) &gt; 0; &quot;Speichern &amp; weiter&quot;; &quot;Speichern&quot;)</textarea></div>
+<div class="blk"><div class="kopf"><span>Suchen (OnSelect)</span><span class="info">44 Zeichen</span><button onclick="kop(5,this)">Kopieren</button></div><textarea id="b5" readonly spellcheck="false">Navigate(scrRundgang; ScreenTransition.None)</textarea></div>
+<div class="blk"><div class="kopf"><span>Ersetzen durch</span><span class="info">103 Zeichen</span><button onclick="kop(6,this)">Kopieren</button></div><textarea id="b6" readonly spellcheck="false">If(varRoute; Navigate(scrLaufweg; ScreenTransition.None); Navigate(scrRundgang; ScreenTransition.None))</textarea></div>
+</section>
+<section><h2>4 · 🟦🟩 scrStart</h2><div class="txt"><ol><li><code>scrStart</code> markieren → <b>OnVisible</b>: ganz an den <b>Anfang</b> der Formel klicken und Block 1 davor einfügen.</li><li><code>lblStartListeTitel</code> → <b>Width</b> = Block 2.</li><li><code>scrStart</code> markieren → <b>Strg+V</b> mit Block 3 (neuer Knopf links neben „🗂 Archiv“).</li></ol><p>🟥 Danach: keine roten Fehler in der App. Speichern.</p></div>
+<div class="blk"><div class="kopf"><span>scrStart.OnVisible (Anfang)</span><span class="info">23 Zeichen</span><button onclick="kop(7,this)">Kopieren</button></div><textarea id="b7" readonly spellcheck="false">Set(varRoute; false);; </textarea></div>
+<div class="blk"><div class="kopf"><span>lblStartListeTitel.Width</span><span class="info">18 Zeichen</span><button onclick="kop(8,this)">Kopieren</button></div><textarea id="b8" readonly spellcheck="false">Parent.Width - 432</textarea></div>
+<div class="blk"><div class="kopf"><span>btnStartLaufweg (YAML)</span><span class="info">3496 Zeichen</span><button onclick="kop(9,this)">Kopieren</button></div><textarea id="b9" readonly spellcheck="false">- btnStartLaufweg:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: =clrPrimaer
+      BorderThickness: =0
+      Color: =Color.White
+      DisabledBorderColor: =clrGesperrtHell
+      DisabledColor: =clrGesperrt
+      DisabledFill: =clrGesperrtHell
+      DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+      Fill: =clrPrimaer
+      Font: =Font.&#x27;Segoe UI&#x27;
+      HoverColor: =Color.White
+      HoverFill: =ColorFade(clrPrimaer, -20%)
+      OnSelect: |-
+        =If(Coalesce(varPruefer.Email, &quot;&quot;) = &quot;&quot; || Coalesce(varPruefer.Name, &quot;&quot;) = &quot;&quot;,
+            Set(varPrWahl, true),
+            !varIsLoading &amp;&amp; Now() &gt;= varSperreBis &amp;&amp; varTag = varHeute,
+            Set(varSperreBis, DateAdd(Now(), 2, TimeUnit.Seconds));
+            Set(varIsLoading, true);
+            Clear(colLwFehler);
+            Refresh(RG_Durchfuehrungen);
+            ForAll(Filter(galStartRundgaenge.AllItems, Zustand = &quot;offen&quot;) As r,
+                If(IsBlank(LookUp(RG_Durchfuehrungen, Title = &quot;R&quot; &amp; r.ID &amp; &quot;-&quot; &amp; varTagText)),
+                    With({b: Filter(RG_Bereiche, RundgangID = r.ID &amp;&amp; Aktiv = true), k1: Filter(RG_Kategorien, RundgangID = r.ID &amp;&amp; Aktiv = true), p1: ShowColumns(Filter(RG_Pruefpunkte, RundgangID = r.ID &amp;&amp; Aktiv = true), KategorieID)},
+                    With({k: If(IsEmpty(k1), Filter(RG_Kategorien, Aktiv = true), k1)},
+                    With({kk: Sort(AddColumns(Filter(k As kat, CountRows(Filter(b As be, be.ID = kat.BereichID)) &gt; 0 &amp;&amp; (IsEmpty(p1) || !IsBlank(LookUp(p1 As pp, pp.KategorieID = kat.ID)))), BReihe, LookUp(b As be2, be2.ID = BereichID).RgReihenfolge, BName, If(Coalesce(LookUp(b As be3, be3.ID = BereichID).Ausblenden, false), &quot;&quot;, LookUp(b As be4, be4.ID = BereichID).Title)), BReihe * 10000 + RgReihenfolge)},
+                        If(CountRows(kk) = 0,
+                            Collect(colLwFehler, {Name: r.Title}),
+                            IfError(
+                                Patch(RG_Durchfuehrungen, Defaults(RG_Durchfuehrungen), {Title: &quot;R&quot; &amp; r.ID &amp; &quot;-&quot; &amp; varTagText, RundgangID: r.ID, RundgangName: r.Title, TagText: varTagText, KW: ISOWeekNum(varTag), Wochentag: Weekday(varTag, StartOfWeek.Monday), Status: stInArbeit, AnzahlKategorien: CountRows(kk), KategorieListe: JSON(ForAll(Sequence(CountRows(kk)) As s, With({z: Index(kk, s.Value)}, {KategorieID: z.ID, Position: s.Value, BereichName: z.BName, KategorieName: z.Title})), JSONFormat.Compact), PrueferEmail: varPruefer.Email, PrueferName: varPruefer.Name, Geraetekonto: User().Email, StartZeit: Now(), TestDatensatz: Coalesce(r.Testrundgang, false)}),
+                                Collect(colLwFehler, {Name: r.Title})
+                            )
+                        )
+                    )
+                    )
+                    )
+                )
+            );
+            Set(varIsLoading, false);
+            If(!IsEmpty(colLwFehler), Notify(&quot;Nicht gestartet: &quot; &amp; Concat(colLwFehler, Name, &quot;, &quot;) &amp; &quot;. Bitte diese Rundgänge einzeln starten.&quot;, NotificationType.Error));
+            Navigate(scrLaufweg, ScreenTransition.None)
+        )
+      PressedColor: =Color.White
+      PressedFill: =ColorFade(clrPrimaer, -35%)
+      RadiusBottomLeft: =8
+      RadiusBottomRight: =8
+      RadiusTopLeft: =8
+      RadiusTopRight: =8
+      Text: =&quot;🧭 Route gehen&quot;
+      Visible: =varTag = varHeute &amp;&amp; !IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = &quot;offen&quot; || Zustand = &quot;inarbeit&quot;))
+      Width: =184
+      X: =Parent.Width - 408
+      Y: =216
+</textarea></div>
+</section>
+<section><h2>5 · 🟥 Test (Testrundgänge, Vorschau oder Tablet)</h2><div class="txt"><ol><li>Startseite: „🧭 Route gehen“ sichtbar (nur bei heute, wenn noch etwas offen ist).</li><li>Antippen → alle offenen Rundgänge stehen danach auf „In Arbeit“, Route-Seite zeigt Räume (Überschriften) in Laufweg-Reihenfolge, „Zum Schluss (ohne Raum)“ am Ende (u. a. Bemerkungen).</li><li>Erste Kategorie „Öffnen“ → Kategorie wie gewohnt, Zurück-Knopf heißt „‹ Route“ und führt zur Route.</li><li>Ausfüllen → „Speichern &amp; weiter“ → nächste Kategorie der Route öffnet sich (auch aus einem anderen Rundgang).</li><li>Zurück zur Route: gespeicherte Kategorie hat ✓, Zähler oben stimmt.</li><li>Über die normale Liste denselben Rundgang öffnen: dort ist die Kategorie auch erledigt (beide Wege mischbar).</li><li>Alle Kategorien eines Rundgangs fertig → unten „✓ Fertige Rundgänge melden (1)“ → zur Startseite, Rundgang „Fertig ✓“, „Tag abschließen“ wie bisher.</li></ol></div>
+</section><script>
+function kop(i,b){var t=document.getElementById('b'+i);t.focus();t.select();var ok=false;
+try{navigator.clipboard.writeText(t.value).then(function(){f(b)},function(){document.execCommand('copy');f(b)});ok=true}catch(e){}
+if(!ok){document.execCommand('copy');f(b)}}
+function f(b){b.textContent='Kopiert ✓';b.className='ok';setTimeout(function(){b.textContent='Kopieren';b.className=''},2500)}
+</script></body></html>

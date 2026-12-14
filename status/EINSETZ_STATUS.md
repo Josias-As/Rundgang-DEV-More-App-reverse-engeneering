@@ -10,6 +10,7 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 
 | Paket | App | Stand | Geprüft durch | Offen |
 |---|---|---|---|---|
+| 40 Route Raum für Raum | DEV | ⏳ gebaut 14.12. (Einsetz-Chat), Einsetzen läuft | Generator: YAML ok, Klammern ok | Einsetzen, Test 1–7, Export-Abgleich |
 | 41 Mängel als Teams-Aufgabe | SP + Builder + Flow | 🟡 SP + Builder + Flow eingesetzt 14.12.; Karte, Erledigt, Geht nicht ✅ gemessen; Fix „keine“ statt „-“ drin | – | Test T1–T10 im Testmodus, danach `Testempfaenger` leeren, Export-Abgleich |
 | 39 Route Daten + Builder | SP + Builder | 🟡 eingesetzt 14.12., Startbefüllung ✅ gemessen (397/397) | REST-Nachlesen | Test T1–T11, Export-Abgleich |
 | 37 Test-Zurücksetzen | DEV | 🟡 eingesetzt 14.12., Test offen (T3, T5–T7) | – | T6 Papierkorb, T7 Löschrecht Gerätekonto |
@@ -25,6 +26,12 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 | 29 Mängel im Builder | Builder | ✅ Export 04.12. abgeglichen (galMg.Y korrigiert; nur txtMgSuche.X 1046 statt 1094 offen, kosmetisch) | scrMaengel 1218 Werte gleich; Abweichungen: galMg.Y 193 statt 248 (Zeile überdeckt Kacheln, Studio verschiebt Galerien beim Einfügen, E-05), txtMgSuche.X 1046 statt 1094 (überlappt ddMgRg) | Josias setzt beide Werte, Test T1–T15 |
 
 ---
+
+## 14.12.2026 · Paket 40 Route Raum für Raum (DEV) gebaut
+
+- Josias wollte die Route jetzt („ist wichtig“). Frage beantwortet: **Raum für Raum** statt punktgenauer Mischung (die bräuchte Teil-Speichern).
+- Gemessen: alle Kategorien mit Station liegen in genau einer Station → Route auf Kategorie-Ebene ohne Änderung am Speichern.
+- Neu: `scrLaufweg` (Route), `btnStartLaufweg` (startet alle offenen Rundgänge des Tages), `scrKategorie` Zurück/Speichern führen bei `varRoute` zur Route. Paket `pakete/PAKET_40_ROUTE_DEV.md`, Kopierseite `arbeit/2026-12-14_Abschlussplan/P40_Einsetzen.html`.
 
 ## 14.12.2026 · Paket 41 Mängel als Teams-Aufgabe: SP + Builder eingesetzt (🟡), Flow offen (⏳)
 
