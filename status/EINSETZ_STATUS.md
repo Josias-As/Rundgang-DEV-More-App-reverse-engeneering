@@ -24,6 +24,14 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 
 ---
 
+## 14.12.2026 · Paket 39: Startbefüllung Route per REST (✅ gemessen)
+
+- Auf „ja“ von Josias. `RG_Stationen` war leer → 15 Stationen angelegt (ID 1–15, Reihenfolge 1–15 = Räume aus dem MoreApp-Laufweg, Aktiv ja, TestDatensatz nein).
+- `StationID`/`RoutenNr` gesetzt bei 201 Prüfpunkten der aktiven Fassungen + 196 Kopien in den offenen Entwürfen (Infrastruktur F2, Brandschutz F2, Haustechnik F3, Gefahrstoffschränke F2; über QuelleID). Nachgelesen: 397/397 richtig, 0 Abweichungen.
+- Zuordnung vorher geprüft: Live-Reihenfolge heute = Stand 11.12. (206 Punkte, Titel-Anfang je Nr. gleich, 0 Fehler).
+- Ohne Station (gewollt): 5 × „Bemerkungen“ (IDs 551, 597, 676, 683, 770). Neue Punkte nur im Entwurf (z. B. Brandschutz-Regale 884–890) haben noch keine Station → im Route-Bildschirm unter „Ohne Station“ nach dem Aktivieren zuordnen.
+- Kopierseite für Josias: `arbeit/2026-12-14_Abschlussplan/P39_Einsetzen.html`, Werkzeug `werkzeuge/kopierseite.py`.
+
 ## 14.12.2026 · Pakete 37 und 38 eingesetzt (🟡)
 
 - P37: `btnStartTestReset` + `conTr` (YAML) auf `scrStart`. Josias „next“.
