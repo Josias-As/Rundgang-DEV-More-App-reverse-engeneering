@@ -10,6 +10,8 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 
 | Paket | App | Stand | Geprüft durch | Offen |
 |---|---|---|---|---|
+| 37 Test-Zurücksetzen | DEV | 🟡 eingesetzt 14.12., Test offen (T3, T5–T7) | – | T6 Papierkorb, T7 Löschrecht Gerätekonto |
+| 38 Hinweistexte | SP + DEV + Builder | 🟡 eingesetzt 14.12., Test offen | – | Test T1–T9, Export-Abgleich |
 | 36 Lange Labels | DEV + Builder | 🟡 eingesetzt 14.12. (Josias „next“), Test offen | – | Test T1–T8, Export-Abgleich gegen bloecke.json |
 | 28 Prüferauswahl | DEV + Builder | ✅ eingebaut 30.11. | Export-Abgleich DEV (16/16 Formeln) und Builder (scrPruefer, btnKoPruefer, Daten, R1, R2); Tests DEV 1–7 und Builder 1–6 von Josias ok | Abschluss mit Unterschrift im Testlauf (UnterschriftName = gewählter Prüfer) |
 | 35 Mangel/offen unterscheidbar | DEV | ✅ eingebaut und getestet 01.12. | Generator 0 Fehler, Mutation 13/13 + 9/9; Josias getestet: funktioniert | – |
@@ -21,6 +23,11 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 | 29 Mängel im Builder | Builder | ✅ Export 04.12. abgeglichen (galMg.Y korrigiert; nur txtMgSuche.X 1046 statt 1094 offen, kosmetisch) | scrMaengel 1218 Werte gleich; Abweichungen: galMg.Y 193 statt 248 (Zeile überdeckt Kacheln, Studio verschiebt Galerien beim Einfügen, E-05), txtMgSuche.X 1046 statt 1094 (überlappt ddMgRg) | Josias setzt beide Werte, Test T1–T15 |
 
 ---
+
+## 14.12.2026 · Pakete 37 und 38 eingesetzt (🟡)
+
+- P37: `btnStartTestReset` + `conTr` (YAML) auf `scrStart`. Josias „next“.
+- P38: 3 Spalten `RG_Pruefpunkte` (TextAusserhalb/TextBegruendet/TextUnzulaessig), DEV `lblKaZahlInfo.Text`, Builder conZaKarte/lblZaTitel/lblZaHinweis/btnZaFertig, 7 neue Elemente, btnPZahlMehr OnSelect/Text/Fill/HoverFill, `tmrArbeit`/`galAkt` (Einfüge-Weg A angeboten). Josias „next“. Tests offen.
 
 ## 14.12.2026 · Paket 36 Lange Labels eingesetzt (🟡)
 
