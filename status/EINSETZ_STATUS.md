@@ -10,6 +10,7 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 
 | Paket | App | Stand | Geprüft durch | Offen |
 |---|---|---|---|---|
+| 36 Lange Labels | DEV + Builder | 🟡 eingesetzt 14.12. (Josias „next“), Test offen | – | Test T1–T8, Export-Abgleich gegen bloecke.json |
 | 28 Prüferauswahl | DEV + Builder | ✅ eingebaut 30.11. | Export-Abgleich DEV (16/16 Formeln) und Builder (scrPruefer, btnKoPruefer, Daten, R1, R2); Tests DEV 1–7 und Builder 1–6 von Josias ok | Abschluss mit Unterschrift im Testlauf (UnterschriftName = gewählter Prüfer) |
 | 35 Mangel/offen unterscheidbar | DEV | ✅ eingebaut und getestet 01.12. | Generator 0 Fehler, Mutation 13/13 + 9/9; Josias getestet: funktioniert | – |
 | 34 Fix Unterschrift | DEV | ✅ eingebaut und getestet 01.12. | Test T1–T4 von Josias bestanden (kein × mehr, Knopf gesperrt bis gezeichnet, Löschen sperrt wieder) | – |
@@ -20,6 +21,10 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 | 29 Mängel im Builder | Builder | ✅ Export 04.12. abgeglichen (galMg.Y korrigiert; nur txtMgSuche.X 1046 statt 1094 offen, kosmetisch) | scrMaengel 1218 Werte gleich; Abweichungen: galMg.Y 193 statt 248 (Zeile überdeckt Kacheln, Studio verschiebt Galerien beim Einfügen, E-05), txtMgSuche.X 1046 statt 1094 (überlappt ddMgRg) | Josias setzt beide Werte, Test T1–T15 |
 
 ---
+
+## 14.12.2026 · Paket 36 Lange Labels eingesetzt (🟡)
+
+- DEV 8 Properties (lblKaAbschnitt.AutoHeight, conKaKarte.Y, lblRuKatName Size/Height/Y, lblRuKatZustand.Y, lblKaKritFrage/lblKaRueckFrage.Overflow), Builder 12 Properties (lblMgDFrage Y/Height/Size/Padding/Overflow, lblMgDOrt/Verlauf/Wdh/Wert.Y, lblMgDOrt.Text, lblMgOrt.Text). Von Josias mit „next“ bestätigt, Test-Rückmeldung fehlt noch.
 
 ## 14.12.2026 · Abschlussplan: Aufträge Pakete 36–41 an den Analyse-Chat
 
