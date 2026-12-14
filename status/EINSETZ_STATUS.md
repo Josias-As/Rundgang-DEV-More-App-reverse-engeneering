@@ -10,7 +10,7 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 
 | Paket | App | Stand | Geprüft durch | Offen |
 |---|---|---|---|---|
-| 40 Route Raum für Raum | DEV | ⏳ gebaut 14.12. (Einsetz-Chat), Einsetzen läuft | Generator: YAML ok, Klammern ok | Einsetzen, Test 1–7, Export-Abgleich |
+| 40 Route Raum für Raum | DEV | 🟡 eingesetzt 14.12. (Josias „next“), Test offen | Generator: YAML ok, Klammern ok | Einsetzen, Test 1–7, Export-Abgleich |
 | 41 Mängel als Teams-Aufgabe | SP + Builder + Flow | 🟡 SP + Builder + Flow eingesetzt 14.12.; Karte, Erledigt, Geht nicht ✅ gemessen; Fix „keine“ statt „-“ drin | – | Test T1–T10 im Testmodus, danach `Testempfaenger` leeren, Export-Abgleich |
 | 39 Route Daten + Builder | SP + Builder | 🟡 eingesetzt 14.12., Startbefüllung ✅ gemessen (397/397) | REST-Nachlesen | Test T1–T11, Export-Abgleich |
 | 37 Test-Zurücksetzen | DEV | 🟡 eingesetzt 14.12., Test offen (T3, T5–T7) | – | T6 Papierkorb, T7 Löschrecht Gerätekonto |
