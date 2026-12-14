@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Paket 41 · Flow „RG Mangel Teams-Aufgabe“ Schritt für Schritt</title><style>
+body{font-family:Segoe UI,Arial,sans-serif;margin:24px auto;max-width:1100px;background:#f4f5f9;color:#1b1b2f}
+h1{color:#17148f;font-size:24px}h2{color:#17148f;font-size:19px;margin:0 0 8px}
+section{background:#fff;border-radius:10px;padding:16px 20px;margin:0 0 16px;box-shadow:0 1px 3px #0002}
+.txt{font-size:14px;line-height:1.5}.txt code{background:#eef;padding:1px 4px;border-radius:3px}
+.blk{margin:10px 0}.kopf{display:flex;gap:12px;align-items:center;font-weight:600;font-size:14px;margin-bottom:4px}
+.info{color:#777;font-weight:400}button{margin-left:auto;background:#17148f;color:#fff;border:0;border-radius:6px;padding:8px 18px;font-size:14px;cursor:pointer}
+button.ok{background:#1a7f37}textarea{width:100%;height:110px;font-family:Consolas,monospace;font-size:12px;border:1px solid #ccd;border-radius:6px;padding:8px;box-sizing:border-box;white-space:pre;background:#fafbff}
+</style></head><body><h1>Paket 41 · Flow „RG Mangel Teams-Aufgabe“ Schritt für Schritt</h1><section><h2>So geht&#x27;s</h2><div class="txt"><p>Ein Kasten = ein Schritt im Flow. Von oben nach unten abarbeiten. Bei jedem grauen Block: <b>Kopieren</b> und an der genannten Stelle einfügen.</p><p><b>Ausdruck einfügen</b> heißt immer: Feld anklicken → <b>fx</b> (Ausdruck einfügen) → Block einfügen → <b>Hinzufügen</b>.</p><p><b>Umbenennen</b> heißt: in der Aktion auf den Titel oben klicken und den Namen genau so eintippen. Die Ausdrücke brauchen diese Namen.</p></div>
+</section>
+<section><h2>1 · Flow anlegen</h2><div class="txt"><p><a href='https://make.powerautomate.com' target='_blank'>make.powerautomate.com</a> öffnen → links <b>+ Erstellen</b> → <b>Automatisierter Cloud-Flow</b>.<br>Flowname eintragen, Auslöser suchen: <code>Wenn ein Element erstellt oder geändert wird</code> (SharePoint) → <b>Erstellen</b>.</p></div>
+<div class="blk"><div class="kopf"><span>Flowname</span><span class="info">23 Zeichen</span><button onclick="kop(1,this)">Kopieren</button></div><textarea id="b1" readonly spellcheck="false">RG Mangel Teams-Aufgabe</textarea></div>
+</section>
+<section><h2>2 · Auslöser einstellen</h2><div class="txt"><p>Websiteadresse: <b>IMS+ / IMSKonzept</b> auswählen (oder unten einfügen über „Benutzerdefinierten Wert eingeben“). Listenname: <code>RG_Maengel</code>.</p><p>Dann im Auslöser auf <b>Einstellungen</b> → <b>Triggerbedingungen</b> → <b>+ Hinzufügen</b> → Block einfügen (das ist direkt Text, <u>nicht</u> über fx).</p></div>
+<div class="blk"><div class="kopf"><span>Websiteadresse</span><span class="info">55 Zeichen</span><button onclick="kop(2,this)">Kopieren</button></div><textarea id="b2" readonly spellcheck="false">https://technoformgroup.sharepoint.com/sites/IMSKonzept</textarea></div>
+<div class="blk"><div class="kopf"><span>Triggerbedingung</span><span class="info">216 Zeichen</span><button onclick="kop(3,this)">Kopieren</button></div><textarea id="b3" readonly spellcheck="false">@and(not(empty(triggerOutputs()?[&#x27;body/ZustaendigEmail&#x27;])), not(empty(triggerOutputs()?[&#x27;body/AufgabeGesendetAm&#x27;])), not(equals(triggerOutputs()?[&#x27;body/AufgabeGesendetAm&#x27;], triggerOutputs()?[&#x27;body/AufgabeKarteAm&#x27;])))</textarea></div>
+</section>
+<section><h2>3 · Variable Testempfaenger</h2><div class="txt"><p><b>+</b> unter dem Auslöser → <code>Variable initialisieren</code>.<br>Name: Block einfügen · Typ: <b>Zeichenfolge</b> · Wert: <b>deine eigene Mail-Adresse</b> von Hand eintippen.</p><p>Solange hier deine Adresse steht, gehen alle Karten nur an dich (Testmodus).</p></div>
+<div class="blk"><div class="kopf"><span>Name</span><span class="info">14 Zeichen</span><button onclick="kop(4,this)">Kopieren</button></div><textarea id="b4" readonly spellcheck="false">Testempfaenger</textarea></div>
+</section>
+<section><h2>4 · Element aktualisieren → umbenennen in Merken</h2><div class="txt"><p><b>+</b> → <code>Element aktualisieren</code> (SharePoint). Umbenennen in <b>Merken</b>.<br>Website wie oben, Liste <code>RG_Maengel</code>.<br><b>ID</b>, <b>Titel</b>: je Ausdruck einfügen.<br>Unter <b>Erweiterte Parameter</b> das Feld <b>AufgabeKarteAm</b> einblenden → Ausdruck einfügen.<br>Alle anderen Felder leer lassen.</p></div>
+<div class="blk"><div class="kopf"><span>Name</span><span class="info">6 Zeichen</span><button onclick="kop(5,this)">Kopieren</button></div><textarea id="b5" readonly spellcheck="false">Merken</textarea></div>
+<div class="blk"><div class="kopf"><span>ID (fx)</span><span class="info">28 Zeichen</span><button onclick="kop(6,this)">Kopieren</button></div><textarea id="b6" readonly spellcheck="false">triggerOutputs()?[&#x27;body/ID&#x27;]</textarea></div>
+<div class="blk"><div class="kopf"><span>Titel (fx)</span><span class="info">31 Zeichen</span><button onclick="kop(7,this)">Kopieren</button></div><textarea id="b7" readonly spellcheck="false">triggerOutputs()?[&#x27;body/Title&#x27;]</textarea></div>
+<div class="blk"><div class="kopf"><span>AufgabeKarteAm (fx)</span><span class="info">43 Zeichen</span><button onclick="kop(8,this)">Kopieren</button></div><textarea id="b8" readonly spellcheck="false">triggerOutputs()?[&#x27;body/AufgabeGesendetAm&#x27;]</textarea></div>
+</section>
+<section><h2>5 · Verfassen → umbenennen in KarteJSON</h2><div class="txt"><p><b>+</b> → <code>Verfassen</code> (Datenvorgang). Umbenennen in <b>KarteJSON</b>.<br>Ins Feld <b>Eingaben</b> den ganzen Block einfügen (direkt, <u>nicht</u> über fx).</p><p>🟥 Prüfen nach dem Speichern: die Stellen <code>@{…}</code> müssen als lila/blaue fx-Kästchen erscheinen. Stehen sie als normaler Text da, schreib mir – dann bekommst du sie einzeln.</p></div>
+<div class="blk"><div class="kopf"><span>Name</span><span class="info">9 Zeichen</span><button onclick="kop(9,this)">Kopieren</button></div><textarea id="b9" readonly spellcheck="false">KarteJSON</textarea></div>
+<div class="blk"><div class="kopf"><span>Eingaben (Kartentext)</span><span class="info">1303 Zeichen</span><button onclick="kop(10,this)">Kopieren</button></div><textarea id="b10" readonly spellcheck="false">{
+  &quot;type&quot;: &quot;AdaptiveCard&quot;,
+  &quot;$schema&quot;: &quot;http://adaptivecards.io/schemas/adaptive-card.json&quot;,
+  &quot;version&quot;: &quot;1.2&quot;,
+  &quot;body&quot;: [
+    { &quot;type&quot;: &quot;TextBlock&quot;, &quot;text&quot;: &quot;Mangel aus dem Rundgang&quot;, &quot;weight&quot;: &quot;Bolder&quot;, &quot;size&quot;: &quot;Medium&quot; },
+    { &quot;type&quot;: &quot;TextBlock&quot;, &quot;text&quot;: &quot;@{triggerOutputs()?[&#x27;body/Frage&#x27;]}&quot;, &quot;wrap&quot;: true },
+    { &quot;type&quot;: &quot;FactSet&quot;, &quot;facts&quot;: [
+      { &quot;title&quot;: &quot;Ort&quot;, &quot;value&quot;: &quot;@{triggerOutputs()?[&#x27;body/RundgangName&#x27;]} › @{triggerOutputs()?[&#x27;body/KategorieName&#x27;]}&quot; },
+      { &quot;title&quot;: &quot;Wert&quot;, &quot;value&quot;: &quot;@{triggerOutputs()?[&#x27;body/Wert&#x27;]}&quot; },
+      { &quot;title&quot;: &quot;Kommentar&quot;, &quot;value&quot;: &quot;@{triggerOutputs()?[&#x27;body/Kommentar&#x27;]}&quot; },
+      { &quot;title&quot;: &quot;Maßnahme&quot;, &quot;value&quot;: &quot;@{triggerOutputs()?[&#x27;body/Massnahme&#x27;]}&quot; },
+      { &quot;title&quot;: &quot;Frist&quot;, &quot;value&quot;: &quot;@{if(empty(triggerOutputs()?[&#x27;body/Frist&#x27;]), &#x27;-&#x27;, formatDateTime(triggerOutputs()?[&#x27;body/Frist&#x27;], &#x27;dd.MM.yyyy&#x27;))}&quot; },
+      { &quot;title&quot;: &quot;Fotos&quot;, &quot;value&quot;: &quot;@{coalesce(triggerOutputs()?[&#x27;body/FotoUrls&#x27;], &#x27;-&#x27;)}&quot; }
+    ] },
+    { &quot;type&quot;: &quot;Input.Text&quot;, &quot;id&quot;: &quot;kommentar&quot;, &quot;placeholder&quot;: &quot;Kommentar (bei „Geht nicht“ bitte Grund)&quot;, &quot;isMultiline&quot;: true }
+  ],
+  &quot;actions&quot;: [
+    { &quot;type&quot;: &quot;Action.Submit&quot;, &quot;title&quot;: &quot;Erledigt&quot;, &quot;data&quot;: { &quot;aktion&quot;: &quot;erledigt&quot; } },
+    { &quot;type&quot;: &quot;Action.Submit&quot;, &quot;title&quot;: &quot;Geht nicht&quot;, &quot;data&quot;: { &quot;aktion&quot;: &quot;gehtnicht&quot; } }
+  ]
+}</textarea></div>
+</section>
+<section><h2>6 · Teams-Karte → umbenennen in Karte</h2><div class="txt"><p><b>+</b> → <code>Adaptive Karte in einem Chat oder Kanal posten und auf eine Antwort warten</code> (Microsoft Teams). Umbenennen in <b>Karte</b>.</p><ul><li>Posten als: <b>Flowbot</b></li><li>Posten in: <b>Chat mit Flowbot</b></li><li>Empfänger: Ausdruck einfügen</li><li>Nachricht: Ausdruck einfügen</li><li>Aktualisierungsnachricht: Text einfügen</li><li>Karte aktualisieren (falls angeboten): <b>Ja</b></li></ul><p>Dann <b>Einstellungen</b> der Aktion → <b>Zeitlimit</b>: Block einfügen (= 14 Tage).</p></div>
+<div class="blk"><div class="kopf"><span>Name</span><span class="info">5 Zeichen</span><button onclick="kop(11,this)">Kopieren</button></div><textarea id="b11" readonly spellcheck="false">Karte</textarea></div>
+<div class="blk"><div class="kopf"><span>Empfänger (fx)</span><span class="info">110 Zeichen</span><button onclick="kop(12,this)">Kopieren</button></div><textarea id="b12" readonly spellcheck="false">if(empty(variables(&#x27;Testempfaenger&#x27;)), triggerOutputs()?[&#x27;body/ZustaendigEmail&#x27;], variables(&#x27;Testempfaenger&#x27;))</textarea></div>
+<div class="blk"><div class="kopf"><span>Nachricht (fx)</span><span class="info">28 Zeichen</span><button onclick="kop(13,this)">Kopieren</button></div><textarea id="b13" readonly spellcheck="false">string(outputs(&#x27;KarteJSON&#x27;))</textarea></div>
+<div class="blk"><div class="kopf"><span>Aktualisierungsnachricht</span><span class="info">30 Zeichen</span><button onclick="kop(14,this)">Kopieren</button></div><textarea id="b14" readonly spellcheck="false">Danke, Antwort ist angekommen.</textarea></div>
+<div class="blk"><div class="kopf"><span>Zeitlimit</span><span class="info">4 Zeichen</span><button onclick="kop(15,this)">Kopieren</button></div><textarea id="b15" readonly spellcheck="false">P14D</textarea></div>
+</section>
+<section><h2>7 · Element abrufen → umbenennen in Jetzt</h2><div class="txt"><p><b>+</b> → <code>Element abrufen</code> (SharePoint). Umbenennen in <b>Jetzt</b>. Website wie oben, Liste <code>RG_Maengel</code>, ID per Ausdruck.</p></div>
+<div class="blk"><div class="kopf"><span>Name</span><span class="info">5 Zeichen</span><button onclick="kop(16,this)">Kopieren</button></div><textarea id="b16" readonly spellcheck="false">Jetzt</textarea></div>
+<div class="blk"><div class="kopf"><span>ID (fx)</span><span class="info">28 Zeichen</span><button onclick="kop(17,this)">Kopieren</button></div><textarea id="b17" readonly spellcheck="false">triggerOutputs()?[&#x27;body/ID&#x27;]</textarea></div>
+</section>
+<section><h2>8 · Bedingung → umbenennen in NochAktuell</h2><div class="txt"><p><b>+</b> → <code>Bedingung</code> (Steuerelement). Umbenennen in <b>NochAktuell</b>. Verknüpfung <b>Und</b>.</p><p><b>Zeile 1:</b> links Ausdruck A1 · <b>ist gleich</b> · rechts Ausdruck A2<br><b>Zeile 2</b> (+ Neues Element → Zeile hinzufügen): links Ausdruck B1 · <b>ist ungleich</b> · rechts Text <code>Erledigt</code> (einfach tippen)</p><p><b>Im Zweig „Falsch“ nichts einfügen.</b></p></div>
+<div class="blk"><div class="kopf"><span>Name</span><span class="info">11 Zeichen</span><button onclick="kop(18,this)">Kopieren</button></div><textarea id="b18" readonly spellcheck="false">NochAktuell</textarea></div>
+<div class="blk"><div class="kopf"><span>A1 links (fx)</span><span class="info">35 Zeichen</span><button onclick="kop(19,this)">Kopieren</button></div><textarea id="b19" readonly spellcheck="false">body(&#x27;Jetzt&#x27;)?[&#x27;AufgabeGesendetAm&#x27;]</textarea></div>
+<div class="blk"><div class="kopf"><span>A2 rechts (fx)</span><span class="info">43 Zeichen</span><button onclick="kop(20,this)">Kopieren</button></div><textarea id="b20" readonly spellcheck="false">triggerOutputs()?[&#x27;body/AufgabeGesendetAm&#x27;]</textarea></div>
+<div class="blk"><div class="kopf"><span>B1 links (fx)</span><span class="info">34 Zeichen</span><button onclick="kop(21,this)">Kopieren</button></div><textarea id="b21" readonly spellcheck="false">body(&#x27;Jetzt&#x27;)?[&#x27;Status&#x27;]?[&#x27;Value&#x27;]</textarea></div>
+</section>
+<section><h2>9 · Im Zweig „Wahr“: zweite Bedingung</h2><div class="txt"><p>Im <b>Wahr</b>-Zweig von NochAktuell <b>+</b> → <code>Bedingung</code>. Name egal (z. B. <i>IstErledigt</i>).<br>Links Ausdruck · <b>ist gleich</b> · rechts Text <code>erledigt</code> (klein).</p></div>
+<div class="blk"><div class="kopf"><span>links (fx)</span><span class="info">33 Zeichen</span><button onclick="kop(22,this)">Kopieren</button></div><textarea id="b22" readonly spellcheck="false">body(&#x27;Karte&#x27;)?[&#x27;data&#x27;]?[&#x27;aktion&#x27;]</textarea></div>
+<div class="blk"><div class="kopf"><span>rechts (Text)</span><span class="info">8 Zeichen</span><button onclick="kop(23,this)">Kopieren</button></div><textarea id="b23" readonly spellcheck="false">erledigt</textarea></div>
+</section>
+<section><h2>10 · Wahr-Zweig der zweiten Bedingung: auf Erledigt setzen</h2><div class="txt"><p><b>+</b> → <code>Element aktualisieren</code>. Website wie oben, Liste <code>RG_Maengel</code>. Name egal.</p><ul><li>ID, Titel: Ausdruck</li><li><b>Status Value</b>: Auswahl öffnen → <b>Benutzerdefinierten Wert eingeben</b> → <code>Erledigt</code></li><li>Unter <b>Erweiterte Parameter</b> einblenden: ErledigtAm, ErledigtVon, ErledigtVonEmail, ErledigtKommentar, AufgabeAntwort – je Ausdruck</li></ul></div>
+<div class="blk"><div class="kopf"><span>ID (fx)</span><span class="info">28 Zeichen</span><button onclick="kop(24,this)">Kopieren</button></div><textarea id="b24" readonly spellcheck="false">triggerOutputs()?[&#x27;body/ID&#x27;]</textarea></div>
+<div class="blk"><div class="kopf"><span>Titel (fx)</span><span class="info">31 Zeichen</span><button onclick="kop(25,this)">Kopieren</button></div><textarea id="b25" readonly spellcheck="false">triggerOutputs()?[&#x27;body/Title&#x27;]</textarea></div>
+<div class="blk"><div class="kopf"><span>Status Value (Text)</span><span class="info">8 Zeichen</span><button onclick="kop(26,this)">Kopieren</button></div><textarea id="b26" readonly spellcheck="false">Erledigt</textarea></div>
+<div class="blk"><div class="kopf"><span>ErledigtAm (fx)</span><span class="info">65 Zeichen</span><button onclick="kop(27,this)">Kopieren</button></div><textarea id="b27" readonly spellcheck="false">convertFromUtc(utcNow(), &#x27;W. Europe Standard Time&#x27;, &#x27;yyyy-MM-dd&#x27;)</textarea></div>
+<div class="blk"><div class="kopf"><span>ErledigtVon (fx)</span><span class="info">43 Zeichen</span><button onclick="kop(28,this)">Kopieren</button></div><textarea id="b28" readonly spellcheck="false">body(&#x27;Karte&#x27;)?[&#x27;responder&#x27;]?[&#x27;displayName&#x27;]</textarea></div>
+<div class="blk"><div class="kopf"><span>ErledigtVonEmail (fx)</span><span class="info">107 Zeichen</span><button onclick="kop(29,this)">Kopieren</button></div><textarea id="b29" readonly spellcheck="false">toLower(coalesce(body(&#x27;Karte&#x27;)?[&#x27;responder&#x27;]?[&#x27;email&#x27;], body(&#x27;Karte&#x27;)?[&#x27;responder&#x27;]?[&#x27;userPrincipalName&#x27;]))</textarea></div>
+<div class="blk"><div class="kopf"><span>ErledigtKommentar (fx)</span><span class="info">36 Zeichen</span><button onclick="kop(30,this)">Kopieren</button></div><textarea id="b30" readonly spellcheck="false">body(&#x27;Karte&#x27;)?[&#x27;data&#x27;]?[&#x27;kommentar&#x27;]</textarea></div>
+<div class="blk"><div class="kopf"><span>AufgabeAntwort (fx)</span><span class="info">149 Zeichen</span><button onclick="kop(31,this)">Kopieren</button></div><textarea id="b31" readonly spellcheck="false">concat(&#x27;Erledigt (&#x27;, body(&#x27;Karte&#x27;)?[&#x27;responder&#x27;]?[&#x27;displayName&#x27;], &#x27;, &#x27;, convertFromUtc(utcNow(), &#x27;W. Europe Standard Time&#x27;, &#x27;dd.MM.yyyy HH:mm&#x27;), &#x27;)&#x27;)</textarea></div>
+</section>
+<section><h2>11 · Falsch-Zweig der zweiten Bedingung: zurück auf Offen</h2><div class="txt"><p><b>+</b> → <code>Element aktualisieren</code>. Website, Liste wie oben.</p><ul><li>ID, Titel: Ausdruck</li><li><b>Status Value</b>: Benutzerdefinierter Wert <code>Offen</code></li><li><b>AufgabeAntwort</b>: Ausdruck</li></ul></div>
+<div class="blk"><div class="kopf"><span>ID (fx)</span><span class="info">28 Zeichen</span><button onclick="kop(32,this)">Kopieren</button></div><textarea id="b32" readonly spellcheck="false">triggerOutputs()?[&#x27;body/ID&#x27;]</textarea></div>
+<div class="blk"><div class="kopf"><span>Titel (fx)</span><span class="info">31 Zeichen</span><button onclick="kop(33,this)">Kopieren</button></div><textarea id="b33" readonly spellcheck="false">triggerOutputs()?[&#x27;body/Title&#x27;]</textarea></div>
+<div class="blk"><div class="kopf"><span>Status Value (Text)</span><span class="info">5 Zeichen</span><button onclick="kop(34,this)">Kopieren</button></div><textarea id="b34" readonly spellcheck="false">Offen</textarea></div>
+<div class="blk"><div class="kopf"><span>AufgabeAntwort (fx)</span><span class="info">206 Zeichen</span><button onclick="kop(35,this)">Kopieren</button></div><textarea id="b35" readonly spellcheck="false">concat(&#x27;Geht nicht (&#x27;, body(&#x27;Karte&#x27;)?[&#x27;responder&#x27;]?[&#x27;displayName&#x27;], &#x27;, &#x27;, convertFromUtc(utcNow(), &#x27;W. Europe Standard Time&#x27;, &#x27;dd.MM.yyyy HH:mm&#x27;), &#x27;): &#x27;, coalesce(body(&#x27;Karte&#x27;)?[&#x27;data&#x27;]?[&#x27;kommentar&#x27;], &#x27;-&#x27;))</textarea></div>
+</section>
+<section><h2>12 · Speichern</h2><div class="txt"><p>Oben <b>Speichern</b>. Fehlermeldungen (rotes Dreieck) bitte als Screenshot an mich.</p><p>Danach kurzer Test: im Builder einen <b>Test-Mangel</b> öffnen → „👥 Aufgabe“ → dich selbst wählen → senden. In 1–2 Min. kommt die Karte vom Flowbot in Teams. Noch nicht antworten – zuerst schreib mir, was im Flow-Verlauf steht.</p></div>
+</section><script>
+function kop(i,b){var t=document.getElementById('b'+i);t.focus();t.select();var ok=false;
+try{navigator.clipboard.writeText(t.value).then(function(){f(b)},function(){document.execCommand('copy');f(b)});ok=true}catch(e){}
+if(!ok){document.execCommand('copy');f(b)}}
+function f(b){b.textContent='Kopiert ✓';b.className='ok';setTimeout(function(){b.textContent='Kopieren';b.className=''},2500)}
+</script></body></html>
