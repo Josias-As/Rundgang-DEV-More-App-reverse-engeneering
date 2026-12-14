@@ -276,7 +276,112 @@ def paket38(dev, bld):
     return pd, pb
 
 
-PAKETE = [paket36, paket37, paket38]
+# ---------------------------------------------------------------- Paket 41 Mängel als Teams-Aufgabe (Builder + Flow)
+P41_M = "LookUp(colMg, ID = varMgID)"
+
+
+def paket41(dev, bld):
+    pd, pb = neu(41), neu(41)
+    for s, typ in (("ZustaendigName", "Text"), ("ZustaendigEmail", "Text"), ("AufgabeGesendetAm", "Datum und Uhrzeit"),
+                   ("AufgabeKarteAm", "Datum und Uhrzeit"), ("AufgabeAntwort", "Mehrere Textzeilen")):
+        bld.sp.append(("RG_Maengel", s, typ))
+        pb["sp"].append(("RG_Maengel", s, typ))
+    oeffnen = ('If(!varIsLoading && varMgID > 0,\n'
+               '    With({m: ' + P41_M + '},\n'
+               '        Set(varMgAufPerson, If(Coalesce(m.ZustaendigEmail, "") = "", {Name: "", Email: ""}, {Name: Coalesce(m.ZustaendigName, m.ZustaendigEmail), Email: Lower(m.ZustaendigEmail)}))\n'
+               '    );\n'
+               '    Reset(txtMgAufSuche);\n'
+               '    Set(varMgAufOffen, true)\n'
+               ')')
+    neues_control(bld, pb, "btnMgDAufgabe", "conMgDetail", "Classic/Button@2.2.0", b._knopf(
+        "sekundaer", Text='If(IsBlank(' + P41_M + '.AufgabeGesendetAm), "👥 Teams-Aufgabe ›", "👥 Aufgabe gesendet")',
+        Size="12", X="Parent.Width - 212", Y="200", Width="196", Height="32",
+        RadiusTopLeft="6", RadiusTopRight="6", RadiusBottomLeft="6", RadiusBottomRight="6",
+        DisplayMode='If(varIsLoading || ' + P41_M + '.Status.Value = mgErledigt, DisplayMode.Disabled, DisplayMode.Edit)',
+        OnSelect=oeffnen))
+    neues_control(bld, pb, "conMgAuf", "scrMaengel", "GroupContainer@1.5.0", {
+        "Fill": "RGBA(0, 0, 0, 0.45)", "Width": "Parent.Width", "Height": "Parent.Height", "Visible": "varMgAufOffen && varMgID > 0"})
+    neues_control(bld, pb, "btnMgAufSperre", "conMgAuf", "Classic/Button@2.2.0", {
+        "Text": '""', "Fill": "RGBA(0, 0, 0, 0)", "HoverFill": "RGBA(0, 0, 0, 0)", "PressedFill": "RGBA(0, 0, 0, 0)",
+        "BorderThickness": "0", "Width": "Parent.Width", "Height": "Parent.Height"})
+    neues_control(bld, pb, "conMgAufKarte", "conMgAuf", "GroupContainer@1.5.0", {
+        "Fill": "clrKarte", "X": "(Parent.Width - Self.Width) / 2", "Y": "(Parent.Height - Self.Height) / 2", "Width": "560", "Height": "560",
+        "RadiusTopLeft": "12", "RadiusTopRight": "12", "RadiusBottomLeft": "12", "RadiusBottomRight": "12"})
+    neues_control(bld, pb, "lblMgAufTitel", "conMgAufKarte", "Label@2.5.1", b._label(
+        Text='"Mangel als Teams-Aufgabe senden"', FontWeight="FontWeight.Semibold", Size="18", X="24", Y="16", Width="512", Height="32"))
+    neues_control(bld, pb, "lblMgAufFrage", "conMgAufKarte", "Label@2.5.1", b._label(
+        Text=P41_M + '.Frage', Color="clrTextGrau", Size="13", X="24", Y="52", Width="512", Height="44", VerticalAlign="VerticalAlign.Top"))
+    stand = ('With({m: ' + P41_M + '},\n'
+             '    If(IsBlank(m.AufgabeGesendetAm), "Noch nicht als Aufgabe gesendet.",\n'
+             '        "Gesendet am " & Text(m.AufgabeGesendetAm, "dd.mm.yyyy hh:mm") & " an " & Coalesce(m.ZustaendigName, m.ZustaendigEmail) & '
+             'If(Trim(Coalesce(m.AufgabeAntwort, "")) = "", " · noch keine Antwort", " · Antwort: " & m.AufgabeAntwort)\n'
+             '    )\n'
+             ')')
+    neues_control(bld, pb, "lblMgAufStand", "conMgAufKarte", "Label@2.5.1", b._label(
+        Text=stand, Color="clrWarnung", Size="12", X="24", Y="100", Width="512", Height="44", VerticalAlign="VerticalAlign.Top", Overflow="Overflow.Scroll"))
+    neues_control(bld, pb, "lblMgAufSuchT", "conMgAufKarte", "Label@2.5.1", b._label(
+        Text='"Zuständige Person suchen"', Color="clrTextGrau", Size="12", X="24", Y="150", Width="300", Height="20"))
+    neues_control(bld, pb, "txtMgAufSuche", "conMgAufKarte", "Classic/TextInput@2.3.2", {
+        "AccessibleLabel": '"Zuständige Person suchen"', "BorderColor": "clrRahmen", "Color": "clrText", "Default": '""', "DelayOutput": "true",
+        "DisplayMode": "If(varIsLoading, DisplayMode.View, DisplayMode.Edit)", "Fill": "clrKarte", "FocusedBorderColor": "clrPrimaer",
+        "Font": "Font.'Segoe UI'", "HoverBorderColor": "clrPrimaer", "HintText": '"Name eingeben (mind. 3 Buchstaben)"', "Size": "14",
+        "X": "24", "Y": "172", "Width": "512", "Height": "40"})
+    neues_control(bld, pb, "galMgAufSuche", "conMgAufKarte", "Gallery@2.15.0", {
+        "AccessibleLabel": '"Suchergebnisse"', "X": "24", "Y": "218", "Width": "512", "Height": "200", "TemplateSize": "44", "TemplatePadding": "0",
+        "Items": "If(varMgAufOffen && Len(Trim(txtMgAufSuche.Text)) >= 3, Filter('Office365-Benutzer'.SearchUserV2({searchTerm: Trim(txtMgAufSuche.Text), top: 15, isSearchTermRequired: true}).value, !IsBlank(Mail) && AccountEnabled))"})
+    gew = "Lower(ThisItem.Mail) = varMgAufPerson.Email"
+    neues_control(bld, pb, "btnMgAufTreffer", "galMgAufSuche", "Classic/Button@2.2.0", b._knopf(
+        "sekundaer", Text='Coalesce(ThisItem.DisplayName, ThisItem.Mail) & If(Coalesce(ThisItem.Department, "") = "", "", "  ·  " & ThisItem.Department)',
+        Align="Align.Left", PaddingLeft="12", Size="13", X="0", Y="2", Width="Parent.TemplateWidth", Height="40",
+        RadiusTopLeft="6", RadiusTopRight="6", RadiusBottomLeft="6", RadiusBottomRight="6",
+        Fill="If(" + gew + ", clrPrimaerHell, clrKarte)", BorderThickness="If(" + gew + ", 2, 1)",
+        DisplayMode="If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
+        OnSelect='Set(varMgAufPerson, {Name: Coalesce(ThisItem.DisplayName, ThisItem.Mail), Email: Lower(ThisItem.Mail)})'))
+    neues_control(bld, pb, "lblMgAufWahl", "conMgAufKarte", "Label@2.5.1", b._label(
+        Text='If(varMgAufPerson.Email = "", "Noch niemand gewählt.", "Zuständig: " & varMgAufPerson.Name & " (" & varMgAufPerson.Email & ")")',
+        FontWeight="FontWeight.Semibold", Size="13", X="24", Y="426", Width="512", Height="44", VerticalAlign="VerticalAlign.Top"))
+    neues_control(bld, pb, "btnMgAufNein", "conMgAufKarte", "Classic/Button@2.2.0", b._knopf(
+        "sekundaer", Text='"Abbrechen"', Size="14", X="24", Y="492", Width="160", Height="44",
+        RadiusTopLeft="6", RadiusTopRight="6", RadiusBottomLeft="6", RadiusBottomRight="6",
+        DisplayMode="If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)", OnSelect="Set(varMgAufOffen, false)"))
+    senden = ('If(!varIsLoading && Now() >= varSperreBis && varMgID > 0 && varMgAufPerson.Email <> "",\n'
+              '    Set(varSperreBis, DateAdd(Now(), 2, TimeUnit.Seconds));\n'
+              '    Set(varIsLoading, true);\n'
+              '    Set(varPatchFehler, false);\n'
+              '    Set(varMgAufOk, false);\n'
+              '    Refresh(RG_Maengel);\n'
+              '    With({m: LookUp(RG_Maengel, ID = varMgID), t: Now()},\n'
+              '        If(IsBlank(m.ID),\n'
+              '            Set(varPatchFehler, true),\n'
+              '            m.Status.Value = mgErledigt,\n'
+              '            Notify("Der Mangel ist schon erledigt. Es wurde nichts gesendet.", NotificationType.Warning),\n'
+              '            If(IsError(Patch(RG_Maengel, m, {ZustaendigName: varMgAufPerson.Name, ZustaendigEmail: varMgAufPerson.Email, AufgabeGesendetAm: t, AufgabeAntwort: "", '
+              'Status: {Value: mgInArbeit}, Frist: If(IsBlank(m.Frist), DateAdd(Today(), 7, TimeUnit.Days), m.Frist), '
+              'Verantwortlich: If(Trim(Coalesce(m.Verantwortlich, "")) = "", varMgAufPerson.Name, m.Verantwortlich)})), Set(varPatchFehler, true));\n'
+              '            If(!varPatchFehler && LookUp(RG_Maengel, ID = varMgID).ZustaendigEmail = varMgAufPerson.Email, Set(varMgAufOk, true), Set(varPatchFehler, true))\n'
+              '        )\n'
+              '    );\n'
+              '    Patch(colMg, LookUp(colMg, ID = varMgID), LookUp(RG_Maengel, ID = varMgID));\n'
+              '    If(varPatchFehler, Notify("Nicht gesendet. Bitte erneut versuchen.", NotificationType.Error));\n'
+              '    If(varMgAufOk, Notify("Aufgabe an " & varMgAufPerson.Name & " gesendet. Die Karte kommt in Teams in 1–2 Minuten.", NotificationType.Success); Set(varMgAufOffen, false));\n'
+              '    Set(varIsLoading, false);\n'
+              '    Reset(dpMgDFrist);\n'
+              '    Reset(txtMgDVerantw)\n'
+              ')')
+    neues_control(bld, pb, "btnMgAufJa", "conMgAufKarte", "Classic/Button@2.2.0", b._knopf(
+        "primaer", Text='If(IsBlank(' + P41_M + '.AufgabeGesendetAm), "Als Aufgabe senden", "Erneut senden")', Size="14",
+        X="296", Y="492", Width="240", Height="44",
+        RadiusTopLeft="6", RadiusTopRight="6", RadiusBottomLeft="6", RadiusBottomRight="6",
+        DisplayMode='If(varIsLoading || varMgAufPerson.Email = "", DisplayMode.Disabled, DisplayMode.Edit)', OnSelect=senden))
+    TEXTE.extend([("btnMgDAufgabe", "👥 Aufgabe gesendet", 12, 196, 1, 24),
+                  ("lblMgAufTitel", "Mangel als Teams-Aufgabe senden", 18, 512, 1, 10),
+                  ("btnMgAufJa", "Als Aufgabe senden", 14, 240, 1, 24),
+                  ("btnMgAufNein", "Abbrechen", 14, 160, 1, 24),
+                  ("txtMgAufSuche Hint", "Name eingeben (mind. 3 Buchstaben)", 14, 512, 1, 24)])
+    return pd, pb
+
+
+PAKETE = [paket36, paket37, paket38, paket41]
 
 
 def main():

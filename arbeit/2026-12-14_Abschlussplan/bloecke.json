@@ -288,6 +288,61 @@
      ]
     ]
    }
+  },
+  {
+   "dev": {
+    "nr": 41,
+    "props": [],
+    "neu": [],
+    "sp": []
+   },
+   "bld": {
+    "nr": 41,
+    "props": [],
+    "neu": [
+     "btnMgDAufgabe",
+     "conMgAuf",
+     "btnMgAufSperre",
+     "conMgAufKarte",
+     "lblMgAufTitel",
+     "lblMgAufFrage",
+     "lblMgAufStand",
+     "lblMgAufSuchT",
+     "txtMgAufSuche",
+     "galMgAufSuche",
+     "btnMgAufTreffer",
+     "lblMgAufWahl",
+     "btnMgAufNein",
+     "btnMgAufJa"
+    ],
+    "sp": [
+     [
+      "RG_Maengel",
+      "ZustaendigName",
+      "Text"
+     ],
+     [
+      "RG_Maengel",
+      "ZustaendigEmail",
+      "Text"
+     ],
+     [
+      "RG_Maengel",
+      "AufgabeGesendetAm",
+      "Datum und Uhrzeit"
+     ],
+     [
+      "RG_Maengel",
+      "AufgabeKarteAm",
+      "Datum und Uhrzeit"
+     ],
+     [
+      "RG_Maengel",
+      "AufgabeAntwort",
+      "Mehrere Textzeilen"
+     ]
+    ]
+   }
   }
  ],
  "neu_dev": {
@@ -580,6 +635,277 @@
     "Height": "36",
     "Visible": "fnGrenzmodus(LookUp(colP, ID = varAuswahlID).Grenzmodus.Value) = \"Sperren\"",
     "OnChange": "If(Trim(Self.Text) <> Trim(Coalesce(LookUp(colP, ID = varAuswahlID).TextUnzulaessig, \"\")),\n    If(varSchreibbar && varAuswahlEbene = 3,\n        Refresh(RG_Rundgaenge);\n        Set(varEntwurfOk, varIstVorlage || Coalesce(LookUp(RG_Rundgaenge, ID = varRgID).EntwurfFassung, 0) = varFassung);\n        If(!varEntwurfOk, Set(varSchreibbar, false); Notify(\"Dieser Entwurf ist nicht mehr offen (inzwischen aktiviert oder verworfen). Nichts wurde geändert. Bitte zur Übersicht.\", NotificationType.Error));\n        If(varEntwurfOk,\n            Set(varPatchFehler, false);\n            IfError(Patch(RG_Pruefpunkte, LookUp(RG_Pruefpunkte, ID = varAuswahlID && RundgangID = varRgID && Fassung = varFassung), {TextUnzulaessig: Left(Trim(Self.Text), 40)}), Set(varPatchFehler, true));\n            If(varPatchFehler,\n                Notify(\"Nicht gespeichert. Bitte erneut versuchen.\", NotificationType.Error),\n                Patch(colP, LookUp(colP, ID = varAuswahlID), LookUp(RG_Pruefpunkte, ID = varAuswahlID));\n                Set(varGespeichertText, \"Gespeichert \" & Text(Now(), \"hh:mm:ss\"))\n            )\n        )\n    )\n)"
+   }
+  },
+  "btnMgDAufgabe": {
+   "eltern": "conMgDetail",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderColor": "clrPrimaer",
+    "BorderThickness": "1",
+    "Color": "clrPrimaer",
+    "Fill": "clrKarte",
+    "HoverFill": "clrPrimaerHell",
+    "PressedFill": "clrPrimaerHell",
+    "HoverColor": "clrPrimaer",
+    "PressedColor": "clrPrimaer",
+    "Font": "Font.'Segoe UI'",
+    "RadiusBottomLeft": "6",
+    "RadiusBottomRight": "6",
+    "RadiusTopLeft": "6",
+    "RadiusTopRight": "6",
+    "DisabledFill": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "Text": "If(IsBlank(LookUp(colMg, ID = varMgID).AufgabeGesendetAm), \"👥 Teams-Aufgabe ›\", \"👥 Aufgabe gesendet\")",
+    "Size": "12",
+    "X": "Parent.Width - 212",
+    "Y": "200",
+    "Width": "196",
+    "Height": "32",
+    "DisplayMode": "If(varIsLoading || LookUp(colMg, ID = varMgID).Status.Value = mgErledigt, DisplayMode.Disabled, DisplayMode.Edit)",
+    "OnSelect": "If(!varIsLoading && varMgID > 0,\n    With({m: LookUp(colMg, ID = varMgID)},\n        Set(varMgAufPerson, If(Coalesce(m.ZustaendigEmail, \"\") = \"\", {Name: \"\", Email: \"\"}, {Name: Coalesce(m.ZustaendigName, m.ZustaendigEmail), Email: Lower(m.ZustaendigEmail)}))\n    );\n    Reset(txtMgAufSuche);\n    Set(varMgAufOffen, true)\n)"
+   }
+  },
+  "conMgAuf": {
+   "eltern": "scrMaengel",
+   "typ": "GroupContainer@1.5.0",
+   "props": {
+    "Fill": "RGBA(0, 0, 0, 0.45)",
+    "Width": "Parent.Width",
+    "Height": "Parent.Height",
+    "Visible": "varMgAufOffen && varMgID > 0"
+   }
+  },
+  "btnMgAufSperre": {
+   "eltern": "conMgAuf",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "Text": "\"\"",
+    "Fill": "RGBA(0, 0, 0, 0)",
+    "HoverFill": "RGBA(0, 0, 0, 0)",
+    "PressedFill": "RGBA(0, 0, 0, 0)",
+    "BorderThickness": "0",
+    "Width": "Parent.Width",
+    "Height": "Parent.Height"
+   }
+  },
+  "conMgAufKarte": {
+   "eltern": "conMgAuf",
+   "typ": "GroupContainer@1.5.0",
+   "props": {
+    "Fill": "clrKarte",
+    "X": "(Parent.Width - Self.Width) / 2",
+    "Y": "(Parent.Height - Self.Height) / 2",
+    "Width": "560",
+    "Height": "560",
+    "RadiusTopLeft": "12",
+    "RadiusTopRight": "12",
+    "RadiusBottomLeft": "12",
+    "RadiusBottomRight": "12"
+   }
+  },
+  "lblMgAufTitel": {
+   "eltern": "conMgAufKarte",
+   "typ": "Label@2.5.1",
+   "props": {
+    "Font": "Font.'Segoe UI'",
+    "Color": "clrText",
+    "Size": "18",
+    "Text": "\"Mangel als Teams-Aufgabe senden\"",
+    "FontWeight": "FontWeight.Semibold",
+    "X": "24",
+    "Y": "16",
+    "Width": "512",
+    "Height": "32"
+   }
+  },
+  "lblMgAufFrage": {
+   "eltern": "conMgAufKarte",
+   "typ": "Label@2.5.1",
+   "props": {
+    "Font": "Font.'Segoe UI'",
+    "Color": "clrTextGrau",
+    "Size": "13",
+    "Text": "LookUp(colMg, ID = varMgID).Frage",
+    "X": "24",
+    "Y": "52",
+    "Width": "512",
+    "Height": "44",
+    "VerticalAlign": "VerticalAlign.Top"
+   }
+  },
+  "lblMgAufStand": {
+   "eltern": "conMgAufKarte",
+   "typ": "Label@2.5.1",
+   "props": {
+    "Font": "Font.'Segoe UI'",
+    "Color": "clrWarnung",
+    "Size": "12",
+    "Text": "With({m: LookUp(colMg, ID = varMgID)},\n    If(IsBlank(m.AufgabeGesendetAm), \"Noch nicht als Aufgabe gesendet.\",\n        \"Gesendet am \" & Text(m.AufgabeGesendetAm, \"dd.mm.yyyy hh:mm\") & \" an \" & Coalesce(m.ZustaendigName, m.ZustaendigEmail) & If(Trim(Coalesce(m.AufgabeAntwort, \"\")) = \"\", \" · noch keine Antwort\", \" · Antwort: \" & m.AufgabeAntwort)\n    )\n)",
+    "X": "24",
+    "Y": "100",
+    "Width": "512",
+    "Height": "44",
+    "VerticalAlign": "VerticalAlign.Top",
+    "Overflow": "Overflow.Scroll"
+   }
+  },
+  "lblMgAufSuchT": {
+   "eltern": "conMgAufKarte",
+   "typ": "Label@2.5.1",
+   "props": {
+    "Font": "Font.'Segoe UI'",
+    "Color": "clrTextGrau",
+    "Size": "12",
+    "Text": "\"Zuständige Person suchen\"",
+    "X": "24",
+    "Y": "150",
+    "Width": "300",
+    "Height": "20"
+   }
+  },
+  "txtMgAufSuche": {
+   "eltern": "conMgAufKarte",
+   "typ": "Classic/TextInput@2.3.2",
+   "props": {
+    "AccessibleLabel": "\"Zuständige Person suchen\"",
+    "BorderColor": "clrRahmen",
+    "Color": "clrText",
+    "Default": "\"\"",
+    "DelayOutput": "true",
+    "DisplayMode": "If(varIsLoading, DisplayMode.View, DisplayMode.Edit)",
+    "Fill": "clrKarte",
+    "FocusedBorderColor": "clrPrimaer",
+    "Font": "Font.'Segoe UI'",
+    "HoverBorderColor": "clrPrimaer",
+    "HintText": "\"Name eingeben (mind. 3 Buchstaben)\"",
+    "Size": "14",
+    "X": "24",
+    "Y": "172",
+    "Width": "512",
+    "Height": "40"
+   }
+  },
+  "galMgAufSuche": {
+   "eltern": "conMgAufKarte",
+   "typ": "Gallery@2.15.0",
+   "props": {
+    "AccessibleLabel": "\"Suchergebnisse\"",
+    "X": "24",
+    "Y": "218",
+    "Width": "512",
+    "Height": "200",
+    "TemplateSize": "44",
+    "TemplatePadding": "0",
+    "Items": "If(varMgAufOffen && Len(Trim(txtMgAufSuche.Text)) >= 3, Filter('Office365-Benutzer'.SearchUserV2({searchTerm: Trim(txtMgAufSuche.Text), top: 15, isSearchTermRequired: true}).value, !IsBlank(Mail) && AccountEnabled))"
+   }
+  },
+  "btnMgAufTreffer": {
+   "eltern": "galMgAufSuche",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderColor": "clrPrimaer",
+    "BorderThickness": "If(Lower(ThisItem.Mail) = varMgAufPerson.Email, 2, 1)",
+    "Color": "clrPrimaer",
+    "Fill": "If(Lower(ThisItem.Mail) = varMgAufPerson.Email, clrPrimaerHell, clrKarte)",
+    "HoverFill": "clrPrimaerHell",
+    "PressedFill": "clrPrimaerHell",
+    "HoverColor": "clrPrimaer",
+    "PressedColor": "clrPrimaer",
+    "Font": "Font.'Segoe UI'",
+    "RadiusBottomLeft": "6",
+    "RadiusBottomRight": "6",
+    "RadiusTopLeft": "6",
+    "RadiusTopRight": "6",
+    "DisabledFill": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "Text": "Coalesce(ThisItem.DisplayName, ThisItem.Mail) & If(Coalesce(ThisItem.Department, \"\") = \"\", \"\", \"  ·  \" & ThisItem.Department)",
+    "Align": "Align.Left",
+    "PaddingLeft": "12",
+    "Size": "13",
+    "X": "0",
+    "Y": "2",
+    "Width": "Parent.TemplateWidth",
+    "Height": "40",
+    "DisplayMode": "If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
+    "OnSelect": "Set(varMgAufPerson, {Name: Coalesce(ThisItem.DisplayName, ThisItem.Mail), Email: Lower(ThisItem.Mail)})"
+   }
+  },
+  "lblMgAufWahl": {
+   "eltern": "conMgAufKarte",
+   "typ": "Label@2.5.1",
+   "props": {
+    "Font": "Font.'Segoe UI'",
+    "Color": "clrText",
+    "Size": "13",
+    "Text": "If(varMgAufPerson.Email = \"\", \"Noch niemand gewählt.\", \"Zuständig: \" & varMgAufPerson.Name & \" (\" & varMgAufPerson.Email & \")\")",
+    "FontWeight": "FontWeight.Semibold",
+    "X": "24",
+    "Y": "426",
+    "Width": "512",
+    "Height": "44",
+    "VerticalAlign": "VerticalAlign.Top"
+   }
+  },
+  "btnMgAufNein": {
+   "eltern": "conMgAufKarte",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderColor": "clrPrimaer",
+    "BorderThickness": "1",
+    "Color": "clrPrimaer",
+    "Fill": "clrKarte",
+    "HoverFill": "clrPrimaerHell",
+    "PressedFill": "clrPrimaerHell",
+    "HoverColor": "clrPrimaer",
+    "PressedColor": "clrPrimaer",
+    "Font": "Font.'Segoe UI'",
+    "RadiusBottomLeft": "6",
+    "RadiusBottomRight": "6",
+    "RadiusTopLeft": "6",
+    "RadiusTopRight": "6",
+    "DisabledFill": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "Text": "\"Abbrechen\"",
+    "Size": "14",
+    "X": "24",
+    "Y": "492",
+    "Width": "160",
+    "Height": "44",
+    "DisplayMode": "If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
+    "OnSelect": "Set(varMgAufOffen, false)"
+   }
+  },
+  "btnMgAufJa": {
+   "eltern": "conMgAufKarte",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderThickness": "0",
+    "Color": "Color.White",
+    "Fill": "clrPrimaer",
+    "HoverFill": "ColorFade(clrPrimaer, -20%)",
+    "PressedFill": "ColorFade(clrPrimaer, -35%)",
+    "HoverColor": "Color.White",
+    "PressedColor": "Color.White",
+    "Font": "Font.'Segoe UI'",
+    "RadiusBottomLeft": "6",
+    "RadiusBottomRight": "6",
+    "RadiusTopLeft": "6",
+    "RadiusTopRight": "6",
+    "DisabledFill": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "Text": "If(IsBlank(LookUp(colMg, ID = varMgID).AufgabeGesendetAm), \"Als Aufgabe senden\", \"Erneut senden\")",
+    "Size": "14",
+    "X": "296",
+    "Y": "492",
+    "Width": "240",
+    "Height": "44",
+    "DisplayMode": "If(varIsLoading || varMgAufPerson.Email = \"\", DisplayMode.Disabled, DisplayMode.Edit)",
+    "OnSelect": "If(!varIsLoading && Now() >= varSperreBis && varMgID > 0 && varMgAufPerson.Email <> \"\",\n    Set(varSperreBis, DateAdd(Now(), 2, TimeUnit.Seconds));\n    Set(varIsLoading, true);\n    Set(varPatchFehler, false);\n    Set(varMgAufOk, false);\n    Refresh(RG_Maengel);\n    With({m: LookUp(RG_Maengel, ID = varMgID), t: Now()},\n        If(IsBlank(m.ID),\n            Set(varPatchFehler, true),\n            m.Status.Value = mgErledigt,\n            Notify(\"Der Mangel ist schon erledigt. Es wurde nichts gesendet.\", NotificationType.Warning),\n            If(IsError(Patch(RG_Maengel, m, {ZustaendigName: varMgAufPerson.Name, ZustaendigEmail: varMgAufPerson.Email, AufgabeGesendetAm: t, AufgabeAntwort: \"\", Status: {Value: mgInArbeit}, Frist: If(IsBlank(m.Frist), DateAdd(Today(), 7, TimeUnit.Days), m.Frist), Verantwortlich: If(Trim(Coalesce(m.Verantwortlich, \"\")) = \"\", varMgAufPerson.Name, m.Verantwortlich)})), Set(varPatchFehler, true));\n            If(!varPatchFehler && LookUp(RG_Maengel, ID = varMgID).ZustaendigEmail = varMgAufPerson.Email, Set(varMgAufOk, true), Set(varPatchFehler, true))\n        )\n    );\n    Patch(colMg, LookUp(colMg, ID = varMgID), LookUp(RG_Maengel, ID = varMgID));\n    If(varPatchFehler, Notify(\"Nicht gesendet. Bitte erneut versuchen.\", NotificationType.Error));\n    If(varMgAufOk, Notify(\"Aufgabe an \" & varMgAufPerson.Name & \" gesendet. Die Karte kommt in Teams in 1–2 Minuten.\", NotificationType.Success); Set(varMgAufOffen, false));\n    Set(varIsLoading, false);\n    Reset(dpMgDFrist);\n    Reset(txtMgDVerantw)\n)"
    }
   }
  },
@@ -1274,6 +1600,20 @@
   "lblZaBegr": "conZaKarte",
   "txtZaBegr": "conZaKarte",
   "lblZaUnzu": "conZaKarte",
-  "txtZaUnzu": "conZaKarte"
+  "txtZaUnzu": "conZaKarte",
+  "btnMgDAufgabe": "conMgDetail",
+  "conMgAuf": "scrMaengel",
+  "btnMgAufSperre": "conMgAuf",
+  "conMgAufKarte": "conMgAuf",
+  "lblMgAufTitel": "conMgAufKarte",
+  "lblMgAufFrage": "conMgAufKarte",
+  "lblMgAufStand": "conMgAufKarte",
+  "lblMgAufSuchT": "conMgAufKarte",
+  "txtMgAufSuche": "conMgAufKarte",
+  "galMgAufSuche": "conMgAufKarte",
+  "btnMgAufTreffer": "galMgAufSuche",
+  "lblMgAufWahl": "conMgAufKarte",
+  "btnMgAufNein": "conMgAufKarte",
+  "btnMgAufJa": "conMgAufKarte"
  }
 }

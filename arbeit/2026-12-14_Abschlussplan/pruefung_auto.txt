@@ -236,6 +236,194 @@ Aufrufe fnFehlt im Endstand: btnKaSpeichern.OnSelect, conKaKarte.BorderColor, co
   txtZaUnzu.Height                 ok
   txtZaUnzu.Visible                ok
   txtZaUnzu.OnChange               ok
+== Paket 41: 0 Properties, neue Steuerelemente: btnMgDAufgabe, conMgAuf, btnMgAufSperre, conMgAufKarte, lblMgAufTitel, lblMgAufFrage, lblMgAufStand, lblMgAufSuchT, txtMgAufSuche, galMgAufSuche, btnMgAufTreffer, lblMgAufWahl, btnMgAufNein, btnMgAufJa
+  btnMgDAufgabe.BorderColor        ok
+  btnMgDAufgabe.BorderThickness    ok
+  btnMgDAufgabe.Color              ok
+  btnMgDAufgabe.Fill               ok
+  btnMgDAufgabe.HoverFill          ok
+  btnMgDAufgabe.PressedFill        ok
+  btnMgDAufgabe.HoverColor         ok
+  btnMgDAufgabe.PressedColor       ok
+  btnMgDAufgabe.Font               ok
+  btnMgDAufgabe.RadiusBottomLeft   ok
+  btnMgDAufgabe.RadiusBottomRight  ok
+  btnMgDAufgabe.RadiusTopLeft      ok
+  btnMgDAufgabe.RadiusTopRight     ok
+  btnMgDAufgabe.DisabledFill       ok
+  btnMgDAufgabe.DisabledColor      ok
+  btnMgDAufgabe.DisabledBorderColor ok
+  btnMgDAufgabe.Text               ok
+  btnMgDAufgabe.Size               ok
+  btnMgDAufgabe.X                  ok
+  btnMgDAufgabe.Y                  ok
+  btnMgDAufgabe.Width              ok
+  btnMgDAufgabe.Height             ok
+  btnMgDAufgabe.DisplayMode        ok
+  btnMgDAufgabe.OnSelect           ok
+  conMgAuf.Fill                    ok
+  conMgAuf.Width                   ok
+  conMgAuf.Height                  ok
+  conMgAuf.Visible                 ok
+  btnMgAufSperre.Text              ok
+  btnMgAufSperre.Fill              ok
+  btnMgAufSperre.HoverFill         ok
+  btnMgAufSperre.PressedFill       ok
+  btnMgAufSperre.BorderThickness   ok
+  btnMgAufSperre.Width             ok
+  btnMgAufSperre.Height            ok
+  conMgAufKarte.Fill               ok
+  conMgAufKarte.X                  ok
+  conMgAufKarte.Y                  ok
+  conMgAufKarte.Width              ok
+  conMgAufKarte.Height             ok
+  conMgAufKarte.RadiusTopLeft      ok
+  conMgAufKarte.RadiusTopRight     ok
+  conMgAufKarte.RadiusBottomLeft   ok
+  conMgAufKarte.RadiusBottomRight  ok
+  lblMgAufTitel.Font               ok
+  lblMgAufTitel.Color              ok
+  lblMgAufTitel.Size               ok
+  lblMgAufTitel.Text               ok
+  lblMgAufTitel.FontWeight         ok
+  lblMgAufTitel.X                  ok
+  lblMgAufTitel.Y                  ok
+  lblMgAufTitel.Width              ok
+  lblMgAufTitel.Height             ok
+  lblMgAufFrage.Font               ok
+  lblMgAufFrage.Color              ok
+  lblMgAufFrage.Size               ok
+  lblMgAufFrage.Text               ok
+  lblMgAufFrage.X                  ok
+  lblMgAufFrage.Y                  ok
+  lblMgAufFrage.Width              ok
+  lblMgAufFrage.Height             ok
+  lblMgAufFrage.VerticalAlign      ok
+  lblMgAufStand.Font               ok
+  lblMgAufStand.Color              ok
+  lblMgAufStand.Size               ok
+  lblMgAufStand.Text               ok
+  lblMgAufStand.X                  ok
+  lblMgAufStand.Y                  ok
+  lblMgAufStand.Width              ok
+  lblMgAufStand.Height             ok
+  lblMgAufStand.VerticalAlign      ok
+  lblMgAufStand.Overflow           ok
+  lblMgAufSuchT.Font               ok
+  lblMgAufSuchT.Color              ok
+  lblMgAufSuchT.Size               ok
+  lblMgAufSuchT.Text               ok
+  lblMgAufSuchT.X                  ok
+  lblMgAufSuchT.Y                  ok
+  lblMgAufSuchT.Width              ok
+  lblMgAufSuchT.Height             ok
+  txtMgAufSuche.AccessibleLabel    ok
+  txtMgAufSuche.BorderColor        ok
+  txtMgAufSuche.Color              ok
+  txtMgAufSuche.Default            ok
+  txtMgAufSuche.DelayOutput        ok
+  txtMgAufSuche.DisplayMode        ok
+  txtMgAufSuche.Fill               ok
+  txtMgAufSuche.FocusedBorderColor ok
+  txtMgAufSuche.Font               ok
+  txtMgAufSuche.HoverBorderColor   ok
+  txtMgAufSuche.HintText           ok
+  txtMgAufSuche.Size               ok
+  txtMgAufSuche.X                  ok
+  txtMgAufSuche.Y                  ok
+  txtMgAufSuche.Width              ok
+  txtMgAufSuche.Height             ok
+  galMgAufSuche.AccessibleLabel    ok
+  galMgAufSuche.X                  ok
+  galMgAufSuche.Y                  ok
+  galMgAufSuche.Width              ok
+  galMgAufSuche.Height             ok
+  galMgAufSuche.TemplateSize       ok
+  galMgAufSuche.TemplatePadding    ok
+  galMgAufSuche.Items              ok
+  btnMgAufTreffer.BorderColor      ok
+  btnMgAufTreffer.BorderThickness  ok
+  btnMgAufTreffer.Color            ok
+  btnMgAufTreffer.Fill             ok
+  btnMgAufTreffer.HoverFill        ok
+  btnMgAufTreffer.PressedFill      ok
+  btnMgAufTreffer.HoverColor       ok
+  btnMgAufTreffer.PressedColor     ok
+  btnMgAufTreffer.Font             ok
+  btnMgAufTreffer.RadiusBottomLeft ok
+  btnMgAufTreffer.RadiusBottomRight ok
+  btnMgAufTreffer.RadiusTopLeft    ok
+  btnMgAufTreffer.RadiusTopRight   ok
+  btnMgAufTreffer.DisabledFill     ok
+  btnMgAufTreffer.DisabledColor    ok
+  btnMgAufTreffer.DisabledBorderColor ok
+  btnMgAufTreffer.Text             ok
+  btnMgAufTreffer.Align            ok
+  btnMgAufTreffer.PaddingLeft      ok
+  btnMgAufTreffer.Size             ok
+  btnMgAufTreffer.X                ok
+  btnMgAufTreffer.Y                ok
+  btnMgAufTreffer.Width            ok
+  btnMgAufTreffer.Height           ok
+  btnMgAufTreffer.DisplayMode      ok
+  btnMgAufTreffer.OnSelect         ok
+  lblMgAufWahl.Font                ok
+  lblMgAufWahl.Color               ok
+  lblMgAufWahl.Size                ok
+  lblMgAufWahl.Text                ok
+  lblMgAufWahl.FontWeight          ok
+  lblMgAufWahl.X                   ok
+  lblMgAufWahl.Y                   ok
+  lblMgAufWahl.Width               ok
+  lblMgAufWahl.Height              ok
+  lblMgAufWahl.VerticalAlign       ok
+  btnMgAufNein.BorderColor         ok
+  btnMgAufNein.BorderThickness     ok
+  btnMgAufNein.Color               ok
+  btnMgAufNein.Fill                ok
+  btnMgAufNein.HoverFill           ok
+  btnMgAufNein.PressedFill         ok
+  btnMgAufNein.HoverColor          ok
+  btnMgAufNein.PressedColor        ok
+  btnMgAufNein.Font                ok
+  btnMgAufNein.RadiusBottomLeft    ok
+  btnMgAufNein.RadiusBottomRight   ok
+  btnMgAufNein.RadiusTopLeft       ok
+  btnMgAufNein.RadiusTopRight      ok
+  btnMgAufNein.DisabledFill        ok
+  btnMgAufNein.DisabledColor       ok
+  btnMgAufNein.DisabledBorderColor ok
+  btnMgAufNein.Text                ok
+  btnMgAufNein.Size                ok
+  btnMgAufNein.X                   ok
+  btnMgAufNein.Y                   ok
+  btnMgAufNein.Width               ok
+  btnMgAufNein.Height              ok
+  btnMgAufNein.DisplayMode         ok
+  btnMgAufNein.OnSelect            ok
+  btnMgAufJa.BorderThickness       ok
+  btnMgAufJa.Color                 ok
+  btnMgAufJa.Fill                  ok
+  btnMgAufJa.HoverFill             ok
+  btnMgAufJa.PressedFill           ok
+  btnMgAufJa.HoverColor            ok
+  btnMgAufJa.PressedColor          ok
+  btnMgAufJa.Font                  ok
+  btnMgAufJa.RadiusBottomLeft      ok
+  btnMgAufJa.RadiusBottomRight     ok
+  btnMgAufJa.RadiusTopLeft         ok
+  btnMgAufJa.RadiusTopRight        ok
+  btnMgAufJa.DisabledFill          ok
+  btnMgAufJa.DisabledColor         ok
+  btnMgAufJa.DisabledBorderColor   ok
+  btnMgAufJa.Text                  ok
+  btnMgAufJa.Size                  ok
+  btnMgAufJa.X                     ok
+  btnMgAufJa.Y                     ok
+  btnMgAufJa.Width                 ok
+  btnMgAufJa.Height                ok
+  btnMgAufJa.DisplayMode           ok
+  btnMgAufJa.OnSelect              ok
 Aufrufe fnFehlt im Endstand: 
 ### Zusatzprüfungen
   Textbreiten neuer Texte (Breite minus Innenabstand):
@@ -253,6 +441,11 @@ Aufrufe fnFehlt im Endstand:
     ok     lblZaTexte           'Hinweistexte in der App (leer = Standardtext, max. 40 Zeichen)' Size 14: 515 px von 562
     ok     lblZaTitel           'Verlauf, Vergleich und Hinweistexte' Size 18: 373 px von 562
     ok     btnPZahlMehr         'Vergleich/Texte  ›' Size 12: 145 px von 180
+    ok     btnMgDAufgabe        '👥 Aufgabe gesendet' Size 12: 151 px von 172
+    ok     lblMgAufTitel        'Mangel als Teams-Aufgabe senden' Size 18: 374 px von 502
+    ok     btnMgAufJa           'Als Aufgabe senden' Size 14: 163 px von 216
+    ok     btnMgAufNein         'Abbrechen' Size 14: 88 px von 136
+    ok     txtMgAufSuche Hint   'Name eingeben (mind. 3 Buchstaben)' Size 14: 305 px von 488
   Zeilen-Schätzung mit echten Namen (Stand 11.12.):
     lblKaAbschnitt (DEV)         Size 17, 712 px: 2 Zeile(n) nötig, Platz wächst mit  'Spülen der Trinkwasserleitungen (ca. 1-2 Minuten pro Entnahmestelle)'
     lblRuKatName (DEV)           Size 16, 460 px: 2 Zeile(n) nötig, Platz 2  '12. Grünflächen, Parkplätze (vor Bürogebäude)'
