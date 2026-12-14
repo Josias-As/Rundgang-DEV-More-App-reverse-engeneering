@@ -1,0 +1,334 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Paket 41 · Mängel als Teams-Aufgabe · Builder + Flow</title><style>
+body{font-family:Segoe UI,Arial,sans-serif;margin:24px auto;max-width:1100px;background:#f4f5f9;color:#1b1b2f}
+h1{color:#17148f;font-size:24px}h2{color:#17148f;font-size:19px;margin:0 0 8px}
+section{background:#fff;border-radius:10px;padding:16px 20px;margin:0 0 16px;box-shadow:0 1px 3px #0002}
+.txt{font-size:14px;line-height:1.5}.txt code{background:#eef;padding:1px 4px;border-radius:3px}
+.blk{margin:10px 0}.kopf{display:flex;gap:12px;align-items:center;font-weight:600;font-size:14px;margin-bottom:4px}
+.info{color:#777;font-weight:400}button{margin-left:auto;background:#17148f;color:#fff;border:0;border-radius:6px;padding:8px 18px;font-size:14px;cursor:pointer}
+button.ok{background:#1a7f37}textarea{width:100%;height:110px;font-family:Consolas,monospace;font-size:12px;border:1px solid #ccd;border-radius:6px;padding:8px;box-sizing:border-box;white-space:pre;background:#fafbff}
+</style></head><body><h1>Paket 41 · Mängel als Teams-Aufgabe · Builder + Flow</h1><section><h2>🟨 Schritt 1 · SharePoint, zuerst</h2><div class="txt"><p>Liste <b><code>RG_Maengel</code></b> → 5 Spalten hinzufügen (nicht erforderlich, ohne Standardwert):</p><ul><li><code>ZustaendigName</code> – Eine Textzeile</li><li><code>ZustaendigEmail</code> – Eine Textzeile</li><li><code>AufgabeGesendetAm</code> – Datum und Uhrzeit, <b>mit Uhrzeit</b></li><li><code>AufgabeKarteAm</code> – Datum und Uhrzeit, <b>mit Uhrzeit</b></li><li><code>AufgabeAntwort</code> – Mehrere Textzeilen (Nur-Text)</li></ul><p>Danach im <b>Builder</b>: Daten → <code>RG_Maengel</code> → <b>Aktualisieren</b>. Die DEV-App braucht nichts.</p></div>
+</section>
+<section><h2>🟩 Schritt 2 · neues Steuerelement btnMgDAufgabe</h2><div class="txt"><p><code>scrMaengel › conMgDetail</code> markieren → <b>Strg+V</b>. Knopf „👥 Teams-Aufgabe ›“ unter „Protokoll (PDF) ›“. Bis Schritt 3 eingefügt ist, kann <code>conMgAuf</code>/<code>varMgAuf…</code> rot sein.</p></div>
+<div class="blk"><div class="kopf"><span>btnMgDAufgabe (YAML)</span><span class="info">1289 Zeichen</span><button onclick="kop(1,this)">Kopieren</button></div><textarea id="b1" readonly spellcheck="false">- btnMgDAufgabe:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: =clrPrimaer
+      BorderThickness: =1
+      Color: =clrPrimaer
+      DisabledBorderColor: =clrGesperrtHell
+      DisabledColor: =clrGesperrt
+      DisabledFill: =clrGesperrtHell
+      DisplayMode: =If(varIsLoading || LookUp(colMg, ID = varMgID).Status.Value = mgErledigt, DisplayMode.Disabled, DisplayMode.Edit)
+      Fill: =clrKarte
+      Font: =Font.&#x27;Segoe UI&#x27;
+      Height: =32
+      HoverColor: =clrPrimaer
+      HoverFill: =clrPrimaerHell
+      OnSelect: |-
+        =If(!varIsLoading &amp;&amp; varMgID &gt; 0,
+            With({m: LookUp(colMg, ID = varMgID)},
+                Set(varMgAufPerson, If(Coalesce(m.ZustaendigEmail, &quot;&quot;) = &quot;&quot;, {Name: &quot;&quot;, Email: &quot;&quot;}, {Name: Coalesce(m.ZustaendigName, m.ZustaendigEmail), Email: Lower(m.ZustaendigEmail)}))
+            );
+            Reset(txtMgAufSuche);
+            Set(varMgAufOffen, true)
+        )
+      PressedColor: =clrPrimaer
+      PressedFill: =clrPrimaerHell
+      RadiusBottomLeft: =6
+      RadiusBottomRight: =6
+      RadiusTopLeft: =6
+      RadiusTopRight: =6
+      Size: =12
+      Text: =If(IsBlank(LookUp(colMg, ID = varMgID).AufgabeGesendetAm), &quot;👥 Teams-Aufgabe ›&quot;, &quot;👥 Aufgabe gesendet&quot;)
+      Width: =196
+      X: =Parent.Width - 212
+      Y: =200</textarea></div>
+</section>
+<section><h2>🟩 Schritt 3 · neues Fenster conMgAuf</h2><div class="txt"><p><code>scrMaengel</code> markieren → <b>Strg+V</b>. Danach muss <code>conMgAuf</code> <b>ganz oben</b> in der Struktur von <code>scrMaengel</code> stehen (sonst Rechtsklick → Nach vorne bringen).</p><p><b>Prüfen:</b> <code>galMgAufSuche</code> Y = <code>218</code>, Height = <code>200</code>. <code>galMgAufSuche.Items</code> beginnt mit <code>…Filter('Office365-Benutzer'.SearchUserV2(</code> – ist das rot, den Connector-Namen aus <code>galPfSuche.Items</code> übernehmen.</p></div>
+<div class="blk"><div class="kopf"><span>conMgAuf (YAML)</span><span class="info">10365 Zeichen</span><button onclick="kop(2,this)">Kopieren</button></div><textarea id="b2" readonly spellcheck="false">- conMgAuf:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      Fill: =RGBA(0, 0, 0, 0.45)
+      Height: =Parent.Height
+      Visible: =varMgAufOffen &amp;&amp; varMgID &gt; 0
+      Width: =Parent.Width
+    Children:
+    - btnMgAufSperre:
+        Control: Classic/Button@2.2.0
+        Properties:
+          BorderThickness: =0
+          Fill: =RGBA(0, 0, 0, 0)
+          Height: =Parent.Height
+          HoverFill: =RGBA(0, 0, 0, 0)
+          PressedFill: =RGBA(0, 0, 0, 0)
+          Text: =&quot;&quot;
+          Width: =Parent.Width
+    - conMgAufKarte:
+        Control: GroupContainer@1.5.0
+        Variant: ManualLayout
+        Properties:
+          Fill: =clrKarte
+          Height: =560
+          RadiusBottomLeft: =12
+          RadiusBottomRight: =12
+          RadiusTopLeft: =12
+          RadiusTopRight: =12
+          Width: =560
+          X: =(Parent.Width - Self.Width) / 2
+          Y: =(Parent.Height - Self.Height) / 2
+        Children:
+        - lblMgAufTitel:
+            Control: Label@2.5.1
+            Properties:
+              Color: =clrText
+              Font: =Font.&#x27;Segoe UI&#x27;
+              FontWeight: =FontWeight.Semibold
+              Height: =32
+              Size: =18
+              Text: =&quot;Mangel als Teams-Aufgabe senden&quot;
+              Width: =512
+              X: =24
+              Y: =16
+        - lblMgAufFrage:
+            Control: Label@2.5.1
+            Properties:
+              Color: =clrTextGrau
+              Font: =Font.&#x27;Segoe UI&#x27;
+              Height: =44
+              Size: =13
+              Text: =LookUp(colMg, ID = varMgID).Frage
+              VerticalAlign: =VerticalAlign.Top
+              Width: =512
+              X: =24
+              Y: =52
+        - lblMgAufStand:
+            Control: Label@2.5.1
+            Properties:
+              Color: =clrWarnung
+              Font: =Font.&#x27;Segoe UI&#x27;
+              Height: =44
+              Overflow: =Overflow.Scroll
+              Size: =12
+              Text: |-
+                =With({m: LookUp(colMg, ID = varMgID)},
+                    If(IsBlank(m.AufgabeGesendetAm), &quot;Noch nicht als Aufgabe gesendet.&quot;,
+                        &quot;Gesendet am &quot; &amp; Text(m.AufgabeGesendetAm, &quot;dd.mm.yyyy hh:mm&quot;) &amp; &quot; an &quot; &amp; Coalesce(m.ZustaendigName, m.ZustaendigEmail) &amp; If(Trim(Coalesce(m.AufgabeAntwort, &quot;&quot;)) = &quot;&quot;, &quot; · noch keine Antwort&quot;, &quot; · Antwort: &quot; &amp; m.AufgabeAntwort)
+                    )
+                )
+              VerticalAlign: =VerticalAlign.Top
+              Width: =512
+              X: =24
+              Y: =100
+        - lblMgAufSuchT:
+            Control: Label@2.5.1
+            Properties:
+              Color: =clrTextGrau
+              Font: =Font.&#x27;Segoe UI&#x27;
+              Height: =20
+              Size: =12
+              Text: =&quot;Zuständige Person suchen&quot;
+              Width: =300
+              X: =24
+              Y: =150
+        - txtMgAufSuche:
+            Control: Classic/TextInput@2.3.2
+            Properties:
+              AccessibleLabel: =&quot;Zuständige Person suchen&quot;
+              BorderColor: =clrRahmen
+              Color: =clrText
+              Default: =&quot;&quot;
+              DelayOutput: =true
+              DisplayMode: =If(varIsLoading, DisplayMode.View, DisplayMode.Edit)
+              Fill: =clrKarte
+              FocusedBorderColor: =clrPrimaer
+              Font: =Font.&#x27;Segoe UI&#x27;
+              Height: =40
+              HintText: =&quot;Name eingeben (mind. 3 Buchstaben)&quot;
+              HoverBorderColor: =clrPrimaer
+              Size: =14
+              Width: =512
+              X: =24
+              Y: =172
+        - galMgAufSuche:
+            Control: Gallery@2.15.0
+            Variant: Vertical
+            Properties:
+              AccessibleLabel: =&quot;Suchergebnisse&quot;
+              Height: =200
+              Items: |-
+                =If(varMgAufOffen &amp;&amp; Len(Trim(txtMgAufSuche.Text)) &gt;= 3, Filter(&#x27;Office365-Benutzer&#x27;.SearchUserV2({searchTerm: Trim(txtMgAufSuche.Text), top: 15, isSearchTermRequired: true}).value, !IsBlank(Mail) &amp;&amp; AccountEnabled))
+              TemplatePadding: =0
+              TemplateSize: =44
+              Width: =512
+              X: =24
+              Y: =218
+            Children:
+            - btnMgAufTreffer:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Align: =Align.Left
+                  BorderColor: =clrPrimaer
+                  BorderThickness: =If(Lower(ThisItem.Mail) = varMgAufPerson.Email, 2, 1)
+                  Color: =clrPrimaer
+                  DisabledBorderColor: =clrGesperrtHell
+                  DisabledColor: =clrGesperrt
+                  DisabledFill: =clrGesperrtHell
+                  DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+                  Fill: =If(Lower(ThisItem.Mail) = varMgAufPerson.Email, clrPrimaerHell, clrKarte)
+                  Font: =Font.&#x27;Segoe UI&#x27;
+                  Height: =40
+                  HoverColor: =clrPrimaer
+                  HoverFill: =clrPrimaerHell
+                  OnSelect: |-
+                    =Set(varMgAufPerson, {Name: Coalesce(ThisItem.DisplayName, ThisItem.Mail), Email: Lower(ThisItem.Mail)})
+                  PaddingLeft: =12
+                  PressedColor: =clrPrimaer
+                  PressedFill: =clrPrimaerHell
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =13
+                  Text: =Coalesce(ThisItem.DisplayName, ThisItem.Mail) &amp; If(Coalesce(ThisItem.Department, &quot;&quot;) = &quot;&quot;, &quot;&quot;, &quot;  ·  &quot; &amp; ThisItem.Department)
+                  Width: =Parent.TemplateWidth
+                  X: =0
+                  Y: =2
+        - lblMgAufWahl:
+            Control: Label@2.5.1
+            Properties:
+              Color: =clrText
+              Font: =Font.&#x27;Segoe UI&#x27;
+              FontWeight: =FontWeight.Semibold
+              Height: =44
+              Size: =13
+              Text: |-
+                =If(varMgAufPerson.Email = &quot;&quot;, &quot;Noch niemand gewählt.&quot;, &quot;Zuständig: &quot; &amp; varMgAufPerson.Name &amp; &quot; (&quot; &amp; varMgAufPerson.Email &amp; &quot;)&quot;)
+              VerticalAlign: =VerticalAlign.Top
+              Width: =512
+              X: =24
+              Y: =426
+        - btnMgAufNein:
+            Control: Classic/Button@2.2.0
+            Properties:
+              BorderColor: =clrPrimaer
+              BorderThickness: =1
+              Color: =clrPrimaer
+              DisabledBorderColor: =clrGesperrtHell
+              DisabledColor: =clrGesperrt
+              DisabledFill: =clrGesperrtHell
+              DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+              Fill: =clrKarte
+              Font: =Font.&#x27;Segoe UI&#x27;
+              Height: =44
+              HoverColor: =clrPrimaer
+              HoverFill: =clrPrimaerHell
+              OnSelect: =Set(varMgAufOffen, false)
+              PressedColor: =clrPrimaer
+              PressedFill: =clrPrimaerHell
+              RadiusBottomLeft: =6
+              RadiusBottomRight: =6
+              RadiusTopLeft: =6
+              RadiusTopRight: =6
+              Size: =14
+              Text: =&quot;Abbrechen&quot;
+              Width: =160
+              X: =24
+              Y: =492
+        - btnMgAufJa:
+            Control: Classic/Button@2.2.0
+            Properties:
+              BorderThickness: =0
+              Color: =Color.White
+              DisabledBorderColor: =clrGesperrtHell
+              DisabledColor: =clrGesperrt
+              DisabledFill: =clrGesperrtHell
+              DisplayMode: =If(varIsLoading || varMgAufPerson.Email = &quot;&quot;, DisplayMode.Disabled, DisplayMode.Edit)
+              Fill: =clrPrimaer
+              Font: =Font.&#x27;Segoe UI&#x27;
+              Height: =44
+              HoverColor: =Color.White
+              HoverFill: =ColorFade(clrPrimaer, -20%)
+              OnSelect: |-
+                =If(!varIsLoading &amp;&amp; Now() &gt;= varSperreBis &amp;&amp; varMgID &gt; 0 &amp;&amp; varMgAufPerson.Email &lt;&gt; &quot;&quot;,
+                    Set(varSperreBis, DateAdd(Now(), 2, TimeUnit.Seconds));
+                    Set(varIsLoading, true);
+                    Set(varPatchFehler, false);
+                    Set(varMgAufOk, false);
+                    Refresh(RG_Maengel);
+                    With({m: LookUp(RG_Maengel, ID = varMgID), t: Now()},
+                        If(IsBlank(m.ID),
+                            Set(varPatchFehler, true),
+                            m.Status.Value = mgErledigt,
+                            Notify(&quot;Der Mangel ist schon erledigt. Es wurde nichts gesendet.&quot;, NotificationType.Warning),
+                            If(IsError(Patch(RG_Maengel, m, {ZustaendigName: varMgAufPerson.Name, ZustaendigEmail: varMgAufPerson.Email, AufgabeGesendetAm: t, AufgabeAntwort: &quot;&quot;, Status: {Value: mgInArbeit}, Frist: If(IsBlank(m.Frist), DateAdd(Today(), 7, TimeUnit.Days), m.Frist), Verantwortlich: If(Trim(Coalesce(m.Verantwortlich, &quot;&quot;)) = &quot;&quot;, varMgAufPerson.Name, m.Verantwortlich)})), Set(varPatchFehler, true));
+                            Refresh(RG_Maengel);
+                            With({n: LookUp(RG_Maengel, ID = varMgID)},
+                                If(!varPatchFehler &amp;&amp; n.ZustaendigEmail = varMgAufPerson.Email &amp;&amp; !IsBlank(n.AufgabeGesendetAm) &amp;&amp; Abs(DateDiff(n.AufgabeGesendetAm, t, TimeUnit.Seconds)) &lt;= 1, Set(varMgAufOk, true), Set(varPatchFehler, true))
+                            )
+                        )
+                    );
+                    Patch(colMg, LookUp(colMg, ID = varMgID), LookUp(RG_Maengel, ID = varMgID));
+                    If(varPatchFehler, Notify(&quot;Nicht gesendet. Bitte erneut versuchen.&quot;, NotificationType.Error));
+                    If(varMgAufOk, Notify(&quot;Aufgabe an &quot; &amp; varMgAufPerson.Name &amp; &quot; gesendet. Die Karte kommt in Teams in 1–2 Minuten.&quot;, NotificationType.Success); Set(varMgAufOffen, false));
+                    Set(varIsLoading, false);
+                    Reset(dpMgDFrist);
+                    Reset(txtMgDVerantw)
+                )
+              PressedColor: =Color.White
+              PressedFill: =ColorFade(clrPrimaer, -35%)
+              RadiusBottomLeft: =6
+              RadiusBottomRight: =6
+              RadiusTopLeft: =6
+              RadiusTopRight: =6
+              Size: =14
+              Text: =If(IsBlank(LookUp(colMg, ID = varMgID).AufgabeGesendetAm), &quot;Als Aufgabe senden&quot;, &quot;Erneut senden&quot;)
+              Width: =240
+              X: =296
+              Y: =492</textarea></div>
+</section>
+<section><h2>🟧 Schritt 4 · Flow „RG Mangel Teams-Aufgabe“ (Power Automate)</h2><div class="txt"><p>Neuer <b>automatisierter Cloud-Flow</b>. Schritte genau so umbenennen: <code>Merken</code>, <code>KarteJSON</code>, <code>Karte</code>, <code>Jetzt</code>, <code>NochAktuell</code>.</p><ol><li><b>Auslöser</b> SharePoint „Wenn ein Element erstellt oder geändert wird“: Website IMSKonzept, Liste RG_Maengel. … → Einstellungen → Triggerbedingungen → Hinzufügen: <b>Block A</b>.</li><li><b>Variable initialisieren</b> <code>Testempfaenger</code> (Zeichenfolge), Wert = <b>deine Mail-Adresse</b> (Testmodus; für Echtbetrieb später leeren).</li><li><b>Element aktualisieren</b> (Name <code>Merken</code>): RG_Maengel, ID = Auslöser-ID, Titel = Auslöser-Titel, <code>AufgabeKarteAm</code> = Ausdruck <b>Block B</b>. Alles andere leer lassen.</li><li><b>Verfassen</b> (Name <code>KarteJSON</code>), Eingabe = <b>Block C</b> (die <code>@{…}</code> werden zu Ausdrücken).</li><li>Teams „<b>Adaptive Karte in einem Chat oder Kanal posten und auf eine Antwort warten</b>“ (Name <code>Karte</code>): Posten als Flowbot, in Chat mit Flowbot, Empfänger = Ausdruck <b>Block D</b>, Nachricht = Ausdruck <b>Block E</b>, Aktualisierungsnachricht = <code>Danke, Antwort ist angekommen.</code>, Einstellungen → Zeitlimit <code>P14D</code>.</li><li><b>Element abrufen</b> (Name <code>Jetzt</code>): RG_Maengel, ID = Auslöser-ID.</li><li><b>Bedingung</b> (Name <code>NochAktuell</code>), beide müssen gelten: <b>Block F1</b> ist gleich <b>Block F2</b> · <b>UND</b> <b>Block F3</b> ist ungleich <code>Erledigt</code>. Wenn nein: nichts.</li><li>Im Ja-Zweig zweite <b>Bedingung</b>: <b>Block G</b> ist gleich <code>erledigt</code>.<br>· <b>Ja → Element aktualisieren</b>: ID/Titel wie oben, Status = <code>Erledigt</code> (benutzerdefinierter Wert), ErledigtAm = H1, ErledigtVon = H2, ErledigtVonEmail = H3, ErledigtKommentar = H4, AufgabeAntwort = H5.<br>· <b>Nein → Element aktualisieren</b>: ID/Titel, Status = <code>Offen</code>, AufgabeAntwort = <b>Block I</b>.</li><li>Speichern. <b>UNSICHER:</b> Antwortpfade <code>responder/…</code> und <code>data/…</code> beim ersten Test im Ausführungsverlauf (Ausgabe von <code>Karte</code>) prüfen und ggf. anpassen.</li></ol></div>
+<div class="blk"><div class="kopf"><span>A · Triggerbedingung</span><span class="info">216 Zeichen</span><button onclick="kop(3,this)">Kopieren</button></div><textarea id="b3" readonly spellcheck="false">@and(not(empty(triggerOutputs()?[&#x27;body/ZustaendigEmail&#x27;])), not(empty(triggerOutputs()?[&#x27;body/AufgabeGesendetAm&#x27;])), not(equals(triggerOutputs()?[&#x27;body/AufgabeGesendetAm&#x27;], triggerOutputs()?[&#x27;body/AufgabeKarteAm&#x27;])))</textarea></div>
+<div class="blk"><div class="kopf"><span>B · Merken: AufgabeKarteAm</span><span class="info">43 Zeichen</span><button onclick="kop(4,this)">Kopieren</button></div><textarea id="b4" readonly spellcheck="false">triggerOutputs()?[&#x27;body/AufgabeGesendetAm&#x27;]</textarea></div>
+<div class="blk"><div class="kopf"><span>C · KarteJSON (Verfassen)</span><span class="info">1303 Zeichen</span><button onclick="kop(5,this)">Kopieren</button></div><textarea id="b5" readonly spellcheck="false">{
+  &quot;type&quot;: &quot;AdaptiveCard&quot;,
+  &quot;$schema&quot;: &quot;http://adaptivecards.io/schemas/adaptive-card.json&quot;,
+  &quot;version&quot;: &quot;1.2&quot;,
+  &quot;body&quot;: [
+    { &quot;type&quot;: &quot;TextBlock&quot;, &quot;text&quot;: &quot;Mangel aus dem Rundgang&quot;, &quot;weight&quot;: &quot;Bolder&quot;, &quot;size&quot;: &quot;Medium&quot; },
+    { &quot;type&quot;: &quot;TextBlock&quot;, &quot;text&quot;: &quot;@{triggerOutputs()?[&#x27;body/Frage&#x27;]}&quot;, &quot;wrap&quot;: true },
+    { &quot;type&quot;: &quot;FactSet&quot;, &quot;facts&quot;: [
+      { &quot;title&quot;: &quot;Ort&quot;, &quot;value&quot;: &quot;@{triggerOutputs()?[&#x27;body/RundgangName&#x27;]} › @{triggerOutputs()?[&#x27;body/KategorieName&#x27;]}&quot; },
+      { &quot;title&quot;: &quot;Wert&quot;, &quot;value&quot;: &quot;@{triggerOutputs()?[&#x27;body/Wert&#x27;]}&quot; },
+      { &quot;title&quot;: &quot;Kommentar&quot;, &quot;value&quot;: &quot;@{triggerOutputs()?[&#x27;body/Kommentar&#x27;]}&quot; },
+      { &quot;title&quot;: &quot;Maßnahme&quot;, &quot;value&quot;: &quot;@{triggerOutputs()?[&#x27;body/Massnahme&#x27;]}&quot; },
+      { &quot;title&quot;: &quot;Frist&quot;, &quot;value&quot;: &quot;@{if(empty(triggerOutputs()?[&#x27;body/Frist&#x27;]), &#x27;-&#x27;, formatDateTime(triggerOutputs()?[&#x27;body/Frist&#x27;], &#x27;dd.MM.yyyy&#x27;))}&quot; },
+      { &quot;title&quot;: &quot;Fotos&quot;, &quot;value&quot;: &quot;@{coalesce(triggerOutputs()?[&#x27;body/FotoUrls&#x27;], &#x27;-&#x27;)}&quot; }
+    ] },
+    { &quot;type&quot;: &quot;Input.Text&quot;, &quot;id&quot;: &quot;kommentar&quot;, &quot;placeholder&quot;: &quot;Kommentar (bei „Geht nicht“ bitte Grund)&quot;, &quot;isMultiline&quot;: true }
+  ],
+  &quot;actions&quot;: [
+    { &quot;type&quot;: &quot;Action.Submit&quot;, &quot;title&quot;: &quot;Erledigt&quot;, &quot;data&quot;: { &quot;aktion&quot;: &quot;erledigt&quot; } },
+    { &quot;type&quot;: &quot;Action.Submit&quot;, &quot;title&quot;: &quot;Geht nicht&quot;, &quot;data&quot;: { &quot;aktion&quot;: &quot;gehtnicht&quot; } }
+  ]
+}</textarea></div>
+<div class="blk"><div class="kopf"><span>D · Karte: Empfänger</span><span class="info">110 Zeichen</span><button onclick="kop(6,this)">Kopieren</button></div><textarea id="b6" readonly spellcheck="false">if(empty(variables(&#x27;Testempfaenger&#x27;)), triggerOutputs()?[&#x27;body/ZustaendigEmail&#x27;], variables(&#x27;Testempfaenger&#x27;))</textarea></div>
+<div class="blk"><div class="kopf"><span>E · Karte: Nachricht</span><span class="info">28 Zeichen</span><button onclick="kop(7,this)">Kopieren</button></div><textarea id="b7" readonly spellcheck="false">string(outputs(&#x27;KarteJSON&#x27;))</textarea></div>
+<div class="blk"><div class="kopf"><span>F1 · NochAktuell links</span><span class="info">35 Zeichen</span><button onclick="kop(8,this)">Kopieren</button></div><textarea id="b8" readonly spellcheck="false">body(&#x27;Jetzt&#x27;)?[&#x27;AufgabeGesendetAm&#x27;]</textarea></div>
+<div class="blk"><div class="kopf"><span>F2 · NochAktuell rechts</span><span class="info">43 Zeichen</span><button onclick="kop(9,this)">Kopieren</button></div><textarea id="b9" readonly spellcheck="false">triggerOutputs()?[&#x27;body/AufgabeGesendetAm&#x27;]</textarea></div>
+<div class="blk"><div class="kopf"><span>F3 · Status jetzt</span><span class="info">34 Zeichen</span><button onclick="kop(10,this)">Kopieren</button></div><textarea id="b10" readonly spellcheck="false">body(&#x27;Jetzt&#x27;)?[&#x27;Status&#x27;]?[&#x27;Value&#x27;]</textarea></div>
+<div class="blk"><div class="kopf"><span>G · Antwort-Aktion</span><span class="info">33 Zeichen</span><button onclick="kop(11,this)">Kopieren</button></div><textarea id="b11" readonly spellcheck="false">body(&#x27;Karte&#x27;)?[&#x27;data&#x27;]?[&#x27;aktion&#x27;]</textarea></div>
+<div class="blk"><div class="kopf"><span>H1 · ErledigtAm</span><span class="info">65 Zeichen</span><button onclick="kop(12,this)">Kopieren</button></div><textarea id="b12" readonly spellcheck="false">convertFromUtc(utcNow(), &#x27;W. Europe Standard Time&#x27;, &#x27;yyyy-MM-dd&#x27;)</textarea></div>
+<div class="blk"><div class="kopf"><span>H2 · ErledigtVon</span><span class="info">43 Zeichen</span><button onclick="kop(13,this)">Kopieren</button></div><textarea id="b13" readonly spellcheck="false">body(&#x27;Karte&#x27;)?[&#x27;responder&#x27;]?[&#x27;displayName&#x27;]</textarea></div>
+<div class="blk"><div class="kopf"><span>H3 · ErledigtVonEmail</span><span class="info">107 Zeichen</span><button onclick="kop(14,this)">Kopieren</button></div><textarea id="b14" readonly spellcheck="false">toLower(coalesce(body(&#x27;Karte&#x27;)?[&#x27;responder&#x27;]?[&#x27;email&#x27;], body(&#x27;Karte&#x27;)?[&#x27;responder&#x27;]?[&#x27;userPrincipalName&#x27;]))</textarea></div>
+<div class="blk"><div class="kopf"><span>H4 · ErledigtKommentar</span><span class="info">36 Zeichen</span><button onclick="kop(15,this)">Kopieren</button></div><textarea id="b15" readonly spellcheck="false">body(&#x27;Karte&#x27;)?[&#x27;data&#x27;]?[&#x27;kommentar&#x27;]</textarea></div>
+<div class="blk"><div class="kopf"><span>H5 · AufgabeAntwort (Erledigt)</span><span class="info">149 Zeichen</span><button onclick="kop(16,this)">Kopieren</button></div><textarea id="b16" readonly spellcheck="false">concat(&#x27;Erledigt (&#x27;, body(&#x27;Karte&#x27;)?[&#x27;responder&#x27;]?[&#x27;displayName&#x27;], &#x27;, &#x27;, convertFromUtc(utcNow(), &#x27;W. Europe Standard Time&#x27;, &#x27;dd.MM.yyyy HH:mm&#x27;), &#x27;)&#x27;)</textarea></div>
+<div class="blk"><div class="kopf"><span>I · AufgabeAntwort (Geht nicht)</span><span class="info">206 Zeichen</span><button onclick="kop(17,this)">Kopieren</button></div><textarea id="b17" readonly spellcheck="false">concat(&#x27;Geht nicht (&#x27;, body(&#x27;Karte&#x27;)?[&#x27;responder&#x27;]?[&#x27;displayName&#x27;], &#x27;, &#x27;, convertFromUtc(utcNow(), &#x27;W. Europe Standard Time&#x27;, &#x27;dd.MM.yyyy HH:mm&#x27;), &#x27;): &#x27;, coalesce(body(&#x27;Karte&#x27;)?[&#x27;data&#x27;]?[&#x27;kommentar&#x27;], &#x27;-&#x27;))</textarea></div>
+</section>
+<section><h2>🟥 Test (kurz)</h2><div class="txt"><ol><li>Builder → Mängel → <b>Test</b>-Mangel → „👥 Teams-Aufgabe ›“: Fenster, Senden gesperrt bis Person gewählt.</li><li>Dich suchen, wählen, „Als Aufgabe senden“: grüne Meldung, Status „In Arbeit“.</li><li>Teams (1–2 Min.): Karte vom Flowbot. Im Flow-Verlauf lief der Auslöser <b>einmal</b>.</li><li>Kommentar „Test ok“ + „Erledigt“ → im Builder neu laden: Status Erledigt, Erledigt von = du.</li><li>Zweiter Test-Mangel, „Geht nicht“ mit Grund → Status wieder Offen, Antwort mit Grund.</li></ol><p>Danach im Flow <code>Testempfaenger</code> leeren = Echtbetrieb (erst nach den Tests!).</p></div>
+</section><script>
+function kop(i,b){var t=document.getElementById('b'+i);t.focus();t.select();var ok=false;
+try{navigator.clipboard.writeText(t.value).then(function(){f(b)},function(){document.execCommand('copy');f(b)});ok=true}catch(e){}
+if(!ok){document.execCommand('copy');f(b)}}
+function f(b){b.textContent='Kopiert ✓';b.className='ok';setTimeout(function(){b.textContent='Kopieren';b.className=''},2500)}
+</script></body></html>
