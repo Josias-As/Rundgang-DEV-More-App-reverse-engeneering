@@ -7,7 +7,7 @@ PAKETE = {}
 PAKETE[36] = {
     "titel": "Lange Labels (Abschnitt-Überschrift, Kategorien, Rückfragen, Mängel-Vollansicht)",
     "datei": "PAKET_36_LANGE_LABELS.md",
-    "pruefung": "Unabhängige Prüfung: nicht gemacht (Auftrag 14.12.: nur nach Rückfrage).",
+    "pruefung": "Mutationstest 10/10 (`werkzeuge/mutation_abschluss.py`). Unabhängige Prüfung: nicht gemacht (Auftrag 14.12.: nur nach Rückfrage).",
     "kurz": [
         "- **DEV, Abschnitt-Überschrift** (`lblKaAbschnitt`, z. B. „Kältemaschine 1 (Außenbereich/ Display im Infrastrukturraum)“): wächst jetzt mit wie Frage und Hinweis in Paket 33. Die Karte darunter rückt um die echte Höhe nach (`Max(44; lblKaAbschnitt.Height)`), einzeilige Überschriften sehen aus wie vorher.",
         "- **DEV, Rundgang-Übersicht:** Kategorie-Namen (`lblRuKatName`, z. B. „12. Grünflächen, Parkplätze (vor Bürogebäude)“) haben jetzt 2 Zeilen (Größe 16 statt 18), der Status rückt 12 px tiefer.",
@@ -62,7 +62,7 @@ PAKETE[37] = {
     "titel": "Testläufe heute zurücksetzen (Startseite DEV)",
     "datei": "PAKET_37_TEST_ZURUECKSETZEN.md",
     "nach": "36",
-    "pruefung": "Unabhängige Prüfung: nicht gemacht (nur nach Rückfrage).",
+    "pruefung": "Mutationstest 10/10 (`werkzeuge/mutation_abschluss.py`). Unabhängige Prüfung: nicht gemacht (nur nach Rückfrage).",
     "kurz": [
         "- Neuer Knopf **„🧪 Testläufe heute zurücksetzen“** oben rechts auf der Startseite (Zeile „Tag“), **nur für Admins** (`varIstAdmin`, Liste `cfgAdmins`).",
         "- Antippen liest frisch: alle Läufe von **heute** (`TagText`), deren Kategorien, Mängel, Unterschriften und den Tagesabschluss. Ein Fenster zeigt die Zahlen je Liste und die Läufe.",
@@ -111,7 +111,7 @@ PAKETE[38] = {
     "titel": "Hinweistexte bei Zahlen außerhalb der Grenzen änderbar",
     "datei": "PAKET_38_HINWEISTEXTE.md",
     "nach": "37",
-    "pruefung": "Unabhängige Prüfung: nicht gemacht (nur nach Rückfrage).",
+    "pruefung": "Mutationstest 10/10 (`werkzeuge/mutation_abschluss.py`). Unabhängige Prüfung: nicht gemacht (nur nach Rückfrage).",
     "kurz": [
         "- Drei neue Textspalten an `RG_Pruefpunkte`: **`TextAusserhalb`** („außerhalb, bitte begründen“), **`TextBegruendet`** („außerhalb, begründet“), **`TextUnzulaessig`** („unzulässig, bitte prüfen“). Leer = heutiger Text, also ändert sich ohne Eintrag nichts.",
         "- **DEV** `lblKaZahlInfo` nimmt den Text aus dem Prüfpunkt, sonst den Standard. `colPP` lädt ganze Datensätze aus `RG_Pruefpunkte` (`Filter(RG_Pruefpunkte, …)` in `scrKategorie.OnVisible`), die neuen Spalten kommen also ohne Änderung am Laden mit. Das Schema von `colAntworten` bleibt gleich (kein Eingriff in die drei Zweige).",
@@ -198,7 +198,7 @@ PAKETE[41] = {
     "titel": "Mängel als Teams-Aufgabe (Builder + Flow)",
     "datei": "PAKET_41_TEAMS_AUFGABE.md",
     "nach": "38",
-    "pruefung": "Unabhängige Prüfung: nicht gemacht (nur nach Rückfrage).",
+    "pruefung": "Mutationstest 10/10 (`werkzeuge/mutation_abschluss.py`). Unabhängige Prüfung: nicht gemacht (nur nach Rückfrage).",
     "kurz": [
         "- **Builder, Mängel-Vollansicht:** neuer Knopf **„👥 Teams-Aufgabe ›“** unter „Protokoll (PDF) ›“. Er öffnet ein Fenster mit Personensuche (`'Office365-Benutzer'.SearchUserV2`, gleicher Connector-Name wie in `scrPruefer`, A16). Person wählen → **„Als Aufgabe senden“**.",
         "- Senden schreibt in den Mangel: `ZustaendigName`, `ZustaendigEmail`, `AufgabeGesendetAm` = jetzt, `AufgabeAntwort` leer, **Status „In Arbeit“**, Frist +7 Tage falls leer, „Verantwortlich“ = Name falls leer. Ist der Mangel schon erledigt, wird nichts gesendet.",
@@ -286,7 +286,7 @@ PAKETE[39] = {
     "titel": "Route Teil A – Stationen und Laufweg (SharePoint + Builder)",
     "datei": "PAKET_39_ROUTE_TEIL_A.md",
     "nach": "38",
-    "pruefung": "Unabhängige Prüfung: nicht gemacht (nur nach Rückfrage).",
+    "pruefung": "Mutationstest 10/10 (`werkzeuge/mutation_abschluss.py`). Unabhängige Prüfung: nicht gemacht (nur nach Rückfrage).",
     "kurz": [
         "- **Daten:** neue Liste **`RG_Stationen`** (Raum/Ort mit Reihenfolge, Aktiv, Hinweis, TestDatensatz). `RG_Pruefpunkte` bekommt **`StationID`** und **`RoutenNr`** (Reihenfolge innerhalb der Station über alle Rundgänge). Rundgänge, Kategorien und Berichte bleiben, wie sie sind.",
         "- **Builder, Übersicht:** neuer Knopf **„🧭 Route ›“** links neben „⚠ Mängel“. Er führt zum neuen Bildschirm **`scrRoute`**.",

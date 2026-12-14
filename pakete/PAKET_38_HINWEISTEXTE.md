@@ -10,7 +10,7 @@ Stand 14.12.2026. Erzeugt mit `werkzeuge/abschluss.py` und `werkzeuge/doc_abschl
 - **Fassungs-Kopie:** Die Kopierstelle im Zeitgeber (`tmrArbeit`, neue Fassung) überträgt die drei Spalten. Die Liste „Was ist geändert“ beim Aktivieren (`galAkt`) erkennt geänderte Texte.
 - **Geklärt „unzulässig“ bei Grenzmodus „Mangel“:** Bei „Mangel“ zeigt die App „außerhalb des Sollbereichs“ und legt einen Mangel an. „Unzulässig“ gibt es nur bei „nicht speicherbar“. Der Mangel-Text bleibt fest. Eine vierte Spalte wäre einfach nachzurüsten.
 - Das PDF-Protokoll schreibt weiter „(außerhalb Soll, begründet)“, es bleibt also unverändert. Auftrag war nur der Text in der App.
-- Umfang: Rundgang DEV 1 Properties, Builder 10 Properties, neu `lblZaTexte`, `lblZaAuss`, `txtZaAuss`, `lblZaBegr`, `txtZaBegr`, `lblZaUnzu`, `txtZaUnzu`. Generator 0 Fehler. Unabhängige Prüfung: nicht gemacht (nur nach Rückfrage). **Nicht in Studio getestet.**
+- Umfang: Rundgang DEV 1 Properties, Builder 10 Properties, neu `lblZaTexte`, `lblZaAuss`, `txtZaAuss`, `lblZaBegr`, `txtZaBegr`, `lblZaUnzu`, `txtZaUnzu`. Generator 0 Fehler. Mutationstest 10/10 (`werkzeuge/mutation_abschluss.py`). Unabhängige Prüfung: nicht gemacht (nur nach Rückfrage). **Nicht in Studio getestet.**
 
 ## Schritt 1 – SharePoint und Daten (zuerst)
 

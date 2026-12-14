@@ -638,18 +638,7 @@ def paket39(dev, bld):
 PAKETE = [paket36, paket37, paket38, paket39, paket41]
 
 
-def main():
-    dev = b.Stand(rg.App(DEV_EXPORT))
-    bld = b.Stand(rg.App(BLD_EXPORT))
-    for st, name in ((dev, "Rundgang DEV"), (bld, "Rundgang Builder")):
-        if name == "Rundgang DEV":
-            assert "colAntworten" in st.props["scrKategorie.OnVisible"], "falsche App"
-        else:
-            assert "scrMaengel" in {v for v in st.app.eltern.values()}, "falsche App"
-    pakete = []
-    for f in PAKETE:
-        pd, pb = f(dev, bld)
-        pakete.append((pd, pb))
+def pruefe_alle(dev, bld, pakete):
     zeilen, fehler = [], 0
     for app, st, idx in (("DEV", dev, 0), ("Builder", bld, 1)):
         f, z = b.pruefe(st, [p[idx] for p in pakete if p[idx]["props"] or p[idx]["neu"]])
@@ -662,6 +651,29 @@ def main():
     fx, zx = extra_pruefungen(dev, bld)
     fehler += fx
     zeilen += zx
+    # IfError als Wert auch in neuen Steuerelementen (baukasten.pruefe prüft das nur bei geänderten Properties)
+    for st, app in ((dev, "DEV"), (bld, "Builder")):
+        for name in st.neue_controls:
+            for k, v in st.props.items():
+                if k.startswith(name + ".") and b.iferror_als_wert(v):
+                    zeilen.append("  FEHLER %s (%s): IfError(…, Set(…)) als Wert (A17)" % (k, app))
+                    fehler += 1
+    return fehler, zeilen
+
+
+def main():
+    dev = b.Stand(rg.App(DEV_EXPORT))
+    bld = b.Stand(rg.App(BLD_EXPORT))
+    for st, name in ((dev, "Rundgang DEV"), (bld, "Rundgang Builder")):
+        if name == "Rundgang DEV":
+            assert "colAntworten" in st.props["scrKategorie.OnVisible"], "falsche App"
+        else:
+            assert "scrMaengel" in {v for v in st.app.eltern.values()}, "falsche App"
+    pakete = []
+    for f in PAKETE:
+        pd, pb = f(dev, bld)
+        pakete.append((pd, pb))
+    fehler, zeilen = pruefe_alle(dev, bld, pakete)
     os.makedirs(AUS, exist_ok=True)
     daten = {"dev_export": DEV_EXPORT, "bld_export": BLD_EXPORT, "pakete": [{"dev": pd, "bld": pb} for pd, pb in pakete],
              "neu_dev": {k: {"eltern": e, "typ": t, "props": {pk.split(".", 1)[1]: v for pk, v in dev.props.items() if pk.split(".", 1)[0] == k}} for k, (e, t) in dev.neue_controls.items()},

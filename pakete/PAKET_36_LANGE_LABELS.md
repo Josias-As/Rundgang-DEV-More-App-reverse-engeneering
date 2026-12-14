@@ -10,7 +10,7 @@ Stand 14.12.2026. Erzeugt mit `werkzeuge/abschluss.py` und `werkzeuge/doc_abschl
 - **Builder, Mängel-Vollansicht:** Titel (`lblMgDFrage`) ohne Innenabstand 54 hoch, ab 90 Zeichen Schrift 13 (3 Zeilen), noch länger: scrollt. Ort/Verlauf/Wiederholung/Wert rücken 2–4 px tiefer und überdecken sich nicht mehr.
 - **Builder, Pfad ohne „›  ›“:** In Vollansicht und Liste werden leere Teile (z. B. ausgeblendeter Bereich) weggelassen: „Brandschutzrundgang TGI MMS  ›  Produktionshalle“.
 - **Geprüft, bleibt so** (Schätzung mit den echten Namen vom 11.12., längster Text je Art): Kategorie-Titel im Kopf (1 Zeile, passt), Rundgang-Titel im Kopf (passt), Rundgang-Karte Startseite (2 Zeilen seit Paket 33, passt), Prüfpunkt-Frage und Hinweis (wachsen seit Paket 33), Tagesfenster-Liste (scrollt seit Paket 32). Archiv-Karte `lblArName`: bei Testläufen mit dem längsten Namen wird „· Test“ am Ende abgeschnitten (nur Testläufe, bleibt).
-- Umfang: Rundgang DEV 8 Properties, Builder 12 Properties. Generator 0 Fehler. Unabhängige Prüfung: nicht gemacht (Auftrag 14.12.: nur nach Rückfrage). **Nicht in Studio getestet.**
+- Umfang: Rundgang DEV 8 Properties, Builder 12 Properties. Generator 0 Fehler. Mutationstest 10/10 (`werkzeuge/mutation_abschluss.py`). Unabhängige Prüfung: nicht gemacht (Auftrag 14.12.: nur nach Rückfrage). **Nicht in Studio getestet.**
 
 ## Schritt 1 – Rundgang DEV: Abschnitt-Überschrift wächst mit
 

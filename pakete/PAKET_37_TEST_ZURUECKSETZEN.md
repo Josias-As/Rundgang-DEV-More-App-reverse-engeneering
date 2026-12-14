@@ -11,7 +11,7 @@ Stand 14.12.2026. Erzeugt mit `werkzeuge/abschluss.py` und `werkzeuge/doc_abschl
 - Danach Nachlese: Bleibt irgendetwas übrig (z. B. fehlendes Löschrecht), kommt eine rote Meldung und das Fenster bleibt offen. Die Startseite lädt den Tag neu (`btnStartTagLaden`).
 - **Nicht** gelöscht werden Fotos und PDFs in den Bibliotheken (wie im Konsolen-Skript).
 - `Remove` legt SharePoint-Elemente in den Papierkorb (**UNSICHER, Test T6 belegt es**). Das Löschrecht des Gerätekontos ist noch offen (T11 aus Paket 31) → Test T7.
-- Umfang: Rundgang DEV 0 Properties, neu `btnStartTestReset`, `conTr`, `btnTrSperre`, `conTrKarte`, `lblTrTitel`, `lblTrText`, `btnTrNein`, `btnTrJa`, Builder 0 Properties. Generator 0 Fehler. Unabhängige Prüfung: nicht gemacht (nur nach Rückfrage). **Nicht in Studio getestet.**
+- Umfang: Rundgang DEV 0 Properties, neu `btnStartTestReset`, `conTr`, `btnTrSperre`, `conTrKarte`, `lblTrTitel`, `lblTrText`, `btnTrNein`, `btnTrJa`, Builder 0 Properties. Generator 0 Fehler. Mutationstest 10/10 (`werkzeuge/mutation_abschluss.py`). Unabhängige Prüfung: nicht gemacht (nur nach Rückfrage). **Nicht in Studio getestet.**
 
 ## Schritt 1 – SharePoint und Daten (zuerst)
 

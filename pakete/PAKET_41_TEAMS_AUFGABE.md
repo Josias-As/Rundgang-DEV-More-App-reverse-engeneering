@@ -12,7 +12,7 @@ Stand 14.12.2026. Erzeugt mit `werkzeuge/abschluss.py` und `werkzeuge/doc_abschl
 - **Testmodus:** Im Flow steht die Variable `Testempfaenger`. Ist sie gefüllt (Josias' Adresse), gehen **alle** Karten nur an diese Adresse. Leer = Echtbetrieb.
 - Der Flow läuft mit Josias' Verbindungen. Die zuständige Person braucht **keine** App- und keine Listenrechte, nur Teams.
 - Vorhandene P29-Felder werden weiter benutzt (`ErledigtVon`, `ErledigtVonEmail`, `ErledigtKommentar`, `ErledigtAm`), es werden keine doppelt angelegt. Neu sind 5 Spalten.
-- Umfang: Rundgang DEV 0 Properties, Builder 0 Properties, neu `btnMgDAufgabe`, `conMgAuf`, `btnMgAufSperre`, `conMgAufKarte`, `lblMgAufTitel`, `lblMgAufFrage`, `lblMgAufStand`, `lblMgAufSuchT`, `txtMgAufSuche`, `galMgAufSuche`, `btnMgAufTreffer`, `lblMgAufWahl`, `btnMgAufNein`, `btnMgAufJa`. Generator 0 Fehler. Unabhängige Prüfung: nicht gemacht (nur nach Rückfrage). **Nicht in Studio getestet.**
+- Umfang: Rundgang DEV 0 Properties, Builder 0 Properties, neu `btnMgDAufgabe`, `conMgAuf`, `btnMgAufSperre`, `conMgAufKarte`, `lblMgAufTitel`, `lblMgAufFrage`, `lblMgAufStand`, `lblMgAufSuchT`, `txtMgAufSuche`, `galMgAufSuche`, `btnMgAufTreffer`, `lblMgAufWahl`, `btnMgAufNein`, `btnMgAufJa`. Generator 0 Fehler. Mutationstest 10/10 (`werkzeuge/mutation_abschluss.py`). Unabhängige Prüfung: nicht gemacht (nur nach Rückfrage). **Nicht in Studio getestet.**
 
 ## Schritt 1 – SharePoint und Daten (zuerst)
 
