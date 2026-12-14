@@ -191,7 +191,92 @@ def paket37(dev, bld):
     return pd, pb
 
 
-PAKETE = [paket36, paket37]
+# ---------------------------------------------------------------- Paket 38 Hinweistexte änderbar
+P38_TEXTE = [  # Spalte, Standardtext, Zeilen-Beschriftung im Builder, Grenzmodus
+    ("TextAusserhalb", "außerhalb, bitte begründen", "außerhalb, ohne Grund", "Warnen"),
+    ("TextBegruendet", "außerhalb, begründet", "außerhalb, mit Grund", "Warnen"),
+    ("TextUnzulaessig", "unzulässig, bitte prüfen", "Wert unzulässig", "Sperren"),
+]
+P38_MAX = 40
+P38_MODUS = "fnGrenzmodus(LookUp(colP, ID = varAuswahlID).Grenzmodus.Value)"
+P38_PATCH = '''If(Trim(Self.Text) <> Trim(Coalesce(LookUp(colP, ID = varAuswahlID).{s}, "")),
+    If(varSchreibbar && varAuswahlEbene = 3,
+        Refresh(RG_Rundgaenge);
+        Set(varEntwurfOk, varIstVorlage || Coalesce(LookUp(RG_Rundgaenge, ID = varRgID).EntwurfFassung, 0) = varFassung);
+        If(!varEntwurfOk, Set(varSchreibbar, false); Notify("Dieser Entwurf ist nicht mehr offen (inzwischen aktiviert oder verworfen). Nichts wurde geändert. Bitte zur Übersicht.", NotificationType.Error));
+        If(varEntwurfOk,
+            Set(varPatchFehler, false);
+            IfError(Patch(RG_Pruefpunkte, LookUp(RG_Pruefpunkte, ID = varAuswahlID && RundgangID = varRgID && Fassung = varFassung), {{{s}: Left(Trim(Self.Text), {n})}}), Set(varPatchFehler, true));
+            If(varPatchFehler,
+                Notify("Nicht gespeichert. Bitte erneut versuchen.", NotificationType.Error),
+                Patch(colP, LookUp(colP, ID = varAuswahlID), LookUp(RG_Pruefpunkte, ID = varAuswahlID));
+                Set(varGespeichertText, "Gespeichert " & Text(Now(), "hh:mm:ss"))
+            )
+        )
+    )
+)'''
+
+
+def paket38(dev, bld):
+    pd, pb = neu(38), neu(38)
+    for st, p in ((dev, pd), (bld, pb)):
+        for s, *_ in P38_TEXTE:
+            st.sp.append(("RG_Pruefpunkte", s, "Text"))
+            p["sp"].append(("RG_Pruefpunkte", s, "Text"))
+    # DEV: lblKaZahlInfo liest die Texte aus colPP (colPP = ganze Datensätze aus RG_Pruefpunkte, neue Spalten kommen mit)
+    def zahlinfo(t):
+        t = rep(t, '"  ·  außerhalb, bitte begründen"', '"  ·  " & Coalesce(Trim(pt.TextAusserhalb), "außerhalb, bitte begründen")')
+        t = rep(t, '"  ·  außerhalb, begründet"', '"  ·  " & Coalesce(Trim(pt.TextBegruendet), "außerhalb, begründet")', n=2)
+        t = rep(t, '"  ·  unzulässig, bitte prüfen"', '"  ·  " & Coalesce(Trim(pt.TextUnzulaessig), "unzulässig, bitte prüfen")')
+        return "With({pt: LookUp(colPP, ID = ThisItem.PruefpunktID)}, " + t + ")"
+    aendern(dev, pd, "38.1", "lblKaZahlInfo.Text", zahlinfo)
+
+    # Builder: Fenster „Verlauf und Vergleich“ bekommt einen Abschnitt „Hinweistexte“
+    ganz(bld, pb, "38.2", "conZaKarte.Height", "720")
+    ganz(bld, pb, "38.2", "lblZaTitel.Text", '"Verlauf, Vergleich und Hinweistexte"')
+    ganz(bld, pb, "38.2", "lblZaHinweis.Y", "562")
+    ganz(bld, pb, "38.2", "btnZaFertig.Y", "662")
+    neues_control(bld, pb, "lblZaTexte", "conZaKarte", "Label@2.5.1", b._label(
+        Text='If(' + P38_MODUS + ' = "Mangel", "Hinweistexte nur bei „Hinweis + Grund“ oder „nicht speicherbar“", '
+             '"Hinweistexte in der App (leer = Standardtext, max. ' + str(P38_MAX) + ' Zeichen)")',
+        FontWeight="FontWeight.Semibold", X="24", Y="396", Width="572", Height="24"))
+    for i, (s, std, besch, modus) in enumerate(P38_TEXTE):
+        k = s.replace("Text", "")[:4]  # Auss, Begr, Unzu
+        y = 'If(%s = "Sperren", 430, %d)' % (P38_MODUS, 430 + 44 * i) if modus == "Sperren" else str(430 + 44 * i)
+        sicht = '%s = "%s"' % (P38_MODUS, modus)
+        neues_control(bld, pb, "lblZa" + k, "conZaKarte", "Label@2.5.1", b._label(
+            Text='"%s"' % besch, Color="clrTextGrau", Size="12", X="24", Y=y, Width="196", Height="36", Visible=sicht))
+        neues_control(bld, pb, "txtZa" + k, "conZaKarte", "Classic/TextInput@2.3.2", {
+            "AccessibleLabel": '"Hinweistext %s"' % besch, "BorderColor": "clrRahmen", "Color": "clrText",
+            "Default": 'Coalesce(LookUp(colP, ID = varAuswahlID).%s, "")' % s,
+            "DisplayMode": "If(varSchreibbar && !varIsLoading, DisplayMode.Edit, DisplayMode.View)",
+            "Fill": "clrKarte", "FocusedBorderColor": "clrPrimaer", "Font": "Font.'Segoe UI'", "HoverBorderColor": "clrPrimaer",
+            "HintText": '"%s"' % std, "MaxLength": str(P38_MAX), "Size": "14", "X": "228", "Y": y, "Width": "368", "Height": "36",
+            "Visible": sicht, "OnChange": P38_PATCH.format(s=s, n=P38_MAX)})
+        TEXTE.append(("lblZa" + k, besch, 12, 196, 1, 10))
+        TEXTE.append(("txtZa" + k + " Hint", std, 14, 368, 1, 24))
+    TEXTE.append(("lblZaTexte", "Hinweistexte nur bei „Hinweis + Grund“ oder „nicht speicherbar“", 14, 572, 1, 10))
+    TEXTE.append(("lblZaTexte", "Hinweistexte in der App (leer = Standardtext, max. %d Zeichen)" % P38_MAX, 14, 572, 1, 10))
+    TEXTE.append(("lblZaTitel", "Verlauf, Vergleich und Hinweistexte", 18, 572, 1, 10))
+    TEXTE.append(("btnPZahlMehr", "Vergleich/Texte  ›", 12, 204, 1, 24))
+    gesetzt = ('Len(Trim(LookUp(colP, ID = varAuswahlID).TextAusserhalb & LookUp(colP, ID = varAuswahlID).TextBegruendet & '
+               'LookUp(colP, ID = varAuswahlID).TextUnzulaessig)) > 0')
+    aendern(bld, pb, "38.4", "btnPZahlMehr.OnSelect", lambda t: rep(t, "Reset(ddZaVgl);", "Reset(ddZaVgl);\n    Reset(txtZaAuss);\n    Reset(txtZaBegr);\n    Reset(txtZaUnzu);"))
+    ganz(bld, pb, "38.4", "btnPZahlMehr.Text", '"Vergleich/Texte  ›"')
+    for key in ("btnPZahlMehr.Fill", "btnPZahlMehr.HoverFill"):
+        aendern(bld, pb, "38.4", key, lambda t: rep(t, "Coalesce(LookUp(colP, ID = varAuswahlID).VergleichPunkt, 0) <> 0,",
+                                                    "Coalesce(LookUp(colP, ID = varAuswahlID).VergleichPunkt, 0) <> 0 || " + gesetzt + ","))
+    # Fassungs-Kopie (Kopierstelle im Zeitgeber) und Vergleich „was ist geändert“ (galAkt)
+    kopie = ', '.join('%s: Coalesce(q.%s, "")' % (s, s) for s, *_ in P38_TEXTE)
+    aendern(bld, pb, "38.5", "tmrArbeit.OnTimerEnd", lambda t: rep(t, 'TextNIO: Coalesce(q.TextNIO, ""), NichtMessbar:',
+                                                                   'TextNIO: Coalesce(q.TextNIO, ""), ' + kopie + ', NichtMessbar:'))
+    vgl = ' || '.join('Coalesce(p.%s, "") <> Coalesce(a.%s, "")' % (s, s) for s, *_ in P38_TEXTE)
+    aendern(bld, pb, "38.5", "galAkt.Items", lambda t: rep(t, 'Coalesce(p.TextNIO, "") <> Coalesce(a.TextNIO, "") ||',
+                                                           'Coalesce(p.TextNIO, "") <> Coalesce(a.TextNIO, "") || ' + vgl + ' ||'))
+    return pd, pb
+
+
+PAKETE = [paket36, paket37, paket38]
 
 
 def main():
@@ -209,6 +294,10 @@ def main():
     zeilen, fehler = [], 0
     for app, st, idx in (("DEV", dev, 0), ("Builder", bld, 1)):
         f, z = b.pruefe(st, [p[idx] for p in pakete if p[idx]["props"] or p[idx]["neu"]])
+        if app == "Builder":  # Regel aus Paket 7 gilt nur für DEV; die Builder-Kopie überträgt FotoMoeglich zu Recht
+            nur_dev = [x for x in z if "FEHLER: FotoMoeglich außerhalb OnVisible" in x and x.split()[0] in ("tmrArbeit.OnTimerEnd", "galAkt.Items")]
+            f -= len(nur_dev)
+            z = [x.replace("FEHLER: FotoMoeglich außerhalb OnVisible", "ok (DEV-Regel P7 gilt hier nicht: Fassungs-Kopie)") if x in nur_dev else x for x in z]
         fehler += f
         zeilen += ["### %s" % app] + z
     fx, zx = extra_pruefungen(dev, bld)

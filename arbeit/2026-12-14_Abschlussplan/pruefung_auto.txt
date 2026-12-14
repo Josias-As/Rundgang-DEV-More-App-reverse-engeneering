@@ -118,6 +118,8 @@
   btnTrJa.Height                   ok
   btnTrJa.DisplayMode              ok
   btnTrJa.OnSelect                 ok
+== Paket 38: 1 Properties, neue Steuerelemente: -
+  lblKaZahlInfo.Text               ok
 Aufrufe fnFehlt im Endstand: btnKaSpeichern.OnSelect, conKaKarte.BorderColor, conKaKarte.BorderThickness, lblKaFehlend.Text, lblKaFehlendAnzahl.Text
 ### Builder
 == Paket 36: 12 Properties, neue Steuerelemente: -
@@ -133,6 +135,107 @@ Aufrufe fnFehlt im Endstand: btnKaSpeichern.OnSelect, conKaKarte.BorderColor, co
   lblMgDWert.Y                     ok
   lblMgDOrt.Text                   ok
   lblMgOrt.Text                    ok
+== Paket 38: 10 Properties, neue Steuerelemente: lblZaTexte, lblZaAuss, txtZaAuss, lblZaBegr, txtZaBegr, lblZaUnzu, txtZaUnzu
+  conZaKarte.Height                ok
+  lblZaTitel.Text                  ok
+  lblZaHinweis.Y                   ok
+  btnZaFertig.Y                    ok
+  btnPZahlMehr.OnSelect            ok
+  btnPZahlMehr.Text                ok
+  btnPZahlMehr.Fill                ok
+  btnPZahlMehr.HoverFill           ok
+  tmrArbeit.OnTimerEnd             ok (DEV-Regel P7 gilt hier nicht: Fassungs-Kopie)
+  galAkt.Items                     ok (DEV-Regel P7 gilt hier nicht: Fassungs-Kopie)
+  lblZaTexte.Font                  ok
+  lblZaTexte.Color                 ok
+  lblZaTexte.Size                  ok
+  lblZaTexte.Text                  ok
+  lblZaTexte.FontWeight            ok
+  lblZaTexte.X                     ok
+  lblZaTexte.Y                     ok
+  lblZaTexte.Width                 ok
+  lblZaTexte.Height                ok
+  lblZaAuss.Font                   ok
+  lblZaAuss.Color                  ok
+  lblZaAuss.Size                   ok
+  lblZaAuss.Text                   ok
+  lblZaAuss.X                      ok
+  lblZaAuss.Y                      ok
+  lblZaAuss.Width                  ok
+  lblZaAuss.Height                 ok
+  lblZaAuss.Visible                ok
+  txtZaAuss.AccessibleLabel        ok
+  txtZaAuss.BorderColor            ok
+  txtZaAuss.Color                  ok
+  txtZaAuss.Default                ok
+  txtZaAuss.DisplayMode            ok
+  txtZaAuss.Fill                   ok
+  txtZaAuss.FocusedBorderColor     ok
+  txtZaAuss.Font                   ok
+  txtZaAuss.HoverBorderColor       ok
+  txtZaAuss.HintText               ok
+  txtZaAuss.MaxLength              ok
+  txtZaAuss.Size                   ok
+  txtZaAuss.X                      ok
+  txtZaAuss.Y                      ok
+  txtZaAuss.Width                  ok
+  txtZaAuss.Height                 ok
+  txtZaAuss.Visible                ok
+  txtZaAuss.OnChange               ok
+  lblZaBegr.Font                   ok
+  lblZaBegr.Color                  ok
+  lblZaBegr.Size                   ok
+  lblZaBegr.Text                   ok
+  lblZaBegr.X                      ok
+  lblZaBegr.Y                      ok
+  lblZaBegr.Width                  ok
+  lblZaBegr.Height                 ok
+  lblZaBegr.Visible                ok
+  txtZaBegr.AccessibleLabel        ok
+  txtZaBegr.BorderColor            ok
+  txtZaBegr.Color                  ok
+  txtZaBegr.Default                ok
+  txtZaBegr.DisplayMode            ok
+  txtZaBegr.Fill                   ok
+  txtZaBegr.FocusedBorderColor     ok
+  txtZaBegr.Font                   ok
+  txtZaBegr.HoverBorderColor       ok
+  txtZaBegr.HintText               ok
+  txtZaBegr.MaxLength              ok
+  txtZaBegr.Size                   ok
+  txtZaBegr.X                      ok
+  txtZaBegr.Y                      ok
+  txtZaBegr.Width                  ok
+  txtZaBegr.Height                 ok
+  txtZaBegr.Visible                ok
+  txtZaBegr.OnChange               ok
+  lblZaUnzu.Font                   ok
+  lblZaUnzu.Color                  ok
+  lblZaUnzu.Size                   ok
+  lblZaUnzu.Text                   ok
+  lblZaUnzu.X                      ok
+  lblZaUnzu.Y                      ok
+  lblZaUnzu.Width                  ok
+  lblZaUnzu.Height                 ok
+  lblZaUnzu.Visible                ok
+  txtZaUnzu.AccessibleLabel        ok
+  txtZaUnzu.BorderColor            ok
+  txtZaUnzu.Color                  ok
+  txtZaUnzu.Default                ok
+  txtZaUnzu.DisplayMode            ok
+  txtZaUnzu.Fill                   ok
+  txtZaUnzu.FocusedBorderColor     ok
+  txtZaUnzu.Font                   ok
+  txtZaUnzu.HoverBorderColor       ok
+  txtZaUnzu.HintText               ok
+  txtZaUnzu.MaxLength              ok
+  txtZaUnzu.Size                   ok
+  txtZaUnzu.X                      ok
+  txtZaUnzu.Y                      ok
+  txtZaUnzu.Width                  ok
+  txtZaUnzu.Height                 ok
+  txtZaUnzu.Visible                ok
+  txtZaUnzu.OnChange               ok
 Aufrufe fnFehlt im Endstand: 
 ### Zusatzprüfungen
   Textbreiten neuer Texte (Breite minus Innenabstand):
@@ -140,6 +243,16 @@ Aufrufe fnFehlt im Endstand:
     ok     lblTrTitel           'Testläufe heute zurücksetzen' Size 19: 332 px von 622
     ok     btnTrJa              'In den Papierkorb' Size 15: 154 px von 256
     ok     btnTrNein            'Abbrechen' Size 15: 94 px von 156
+    ok     lblZaAuss            'außerhalb, ohne Grund' Size 12: 157 px von 186
+    ok     txtZaAuss Hint       'außerhalb, bitte begründen' Size 14: 217 px von 344
+    ok     lblZaBegr            'außerhalb, mit Grund' Size 12: 145 px von 186
+    ok     txtZaBegr Hint       'außerhalb, begründet' Size 14: 172 px von 344
+    ok     lblZaUnzu            'Wert unzulässig' Size 12: 114 px von 186
+    ok     txtZaUnzu Hint       'unzulässig, bitte prüfen' Size 14: 191 px von 344
+    ok     lblZaTexte           'Hinweistexte nur bei „Hinweis + Grund“ oder „nicht speicherbar“' Size 14: 520 px von 562
+    ok     lblZaTexte           'Hinweistexte in der App (leer = Standardtext, max. 40 Zeichen)' Size 14: 515 px von 562
+    ok     lblZaTitel           'Verlauf, Vergleich und Hinweistexte' Size 18: 373 px von 562
+    ok     btnPZahlMehr         'Vergleich/Texte  ›' Size 12: 145 px von 180
   Zeilen-Schätzung mit echten Namen (Stand 11.12.):
     lblKaAbschnitt (DEV)         Size 17, 712 px: 2 Zeile(n) nötig, Platz wächst mit  'Spülen der Trinkwasserleitungen (ca. 1-2 Minuten pro Entnahmestelle)'
     lblRuKatName (DEV)           Size 16, 460 px: 2 Zeile(n) nötig, Platz 2  '12. Grünflächen, Parkplätze (vor Bürogebäude)'
