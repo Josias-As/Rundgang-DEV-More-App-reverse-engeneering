@@ -1,0 +1,323 @@
+{
+  "name": "6b1f4a41-0000-4e41-9a41-000000000041",
+  "id": "/providers/Microsoft.Flow/flows/6b1f4a41-0000-4e41-9a41-000000000041",
+  "type": "Microsoft.Flow/flows",
+  "properties": {
+    "apiId": "/providers/Microsoft.PowerApps/apis/shared_logicflows",
+    "displayName": "RG Mangel Teams-Aufgabe",
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Wenn_ein_Element_erstellt_oder_geaendert_wird": {
+          "type": "OpenApiConnection",
+          "recurrence": {
+            "interval": 1,
+            "frequency": "Minute"
+          },
+          "splitOn": "@triggerOutputs()?['body/value']",
+          "conditions": [
+            {
+              "expression": "@and(not(empty(triggerOutputs()?['body/ZustaendigEmail'])), not(empty(triggerOutputs()?['body/AufgabeGesendetAm'])), not(equals(triggerOutputs()?['body/AufgabeGesendetAm'], triggerOutputs()?['body/AufgabeKarteAm'])))"
+            }
+          ],
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "GetOnUpdatedItems",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "https://technoformgroup.sharepoint.com/sites/IMSKonzept",
+              "table": "499cf280-95bc-4f64-920e-88a837ff1b59"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Variable_initialisieren_Testempfaenger": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Testempfaenger",
+                "type": "string",
+                "value": "Josias.Assefaw@technoform.com"
+              }
+            ]
+          },
+          "runAfter": {}
+        },
+        "Merken": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "PatchItem",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "https://technoformgroup.sharepoint.com/sites/IMSKonzept",
+              "table": "499cf280-95bc-4f64-920e-88a837ff1b59",
+              "id": "@triggerOutputs()?['body/ID']",
+              "item/Title": "@triggerOutputs()?['body/Title']",
+              "item/AufgabeKarteAm": "@triggerOutputs()?['body/AufgabeGesendetAm']"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Variable_initialisieren_Testempfaenger": [
+              "Succeeded"
+            ]
+          }
+        },
+        "KarteJSON": {
+          "type": "Compose",
+          "inputs": {
+            "type": "AdaptiveCard",
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.2",
+            "body": [
+              {
+                "type": "TextBlock",
+                "text": "Mangel aus dem Rundgang",
+                "weight": "Bolder",
+                "size": "Medium"
+              },
+              {
+                "type": "TextBlock",
+                "text": "@{triggerOutputs()?['body/Frage']}",
+                "wrap": true
+              },
+              {
+                "type": "FactSet",
+                "facts": [
+                  {
+                    "title": "Ort",
+                    "value": "@{triggerOutputs()?['body/RundgangName']} › @{triggerOutputs()?['body/KategorieName']}"
+                  },
+                  {
+                    "title": "Wert",
+                    "value": "@{triggerOutputs()?['body/Wert']}"
+                  },
+                  {
+                    "title": "Kommentar",
+                    "value": "@{triggerOutputs()?['body/Kommentar']}"
+                  },
+                  {
+                    "title": "Maßnahme",
+                    "value": "@{triggerOutputs()?['body/Massnahme']}"
+                  },
+                  {
+                    "title": "Frist",
+                    "value": "@{if(empty(triggerOutputs()?['body/Frist']), '-', formatDateTime(triggerOutputs()?['body/Frist'], 'dd.MM.yyyy'))}"
+                  },
+                  {
+                    "title": "Fotos",
+                    "value": "@{coalesce(triggerOutputs()?['body/FotoUrls'], '-')}"
+                  }
+                ]
+              },
+              {
+                "type": "Input.Text",
+                "id": "kommentar",
+                "placeholder": "Kommentar (bei „Geht nicht“ bitte Grund)",
+                "isMultiline": true
+              }
+            ],
+            "actions": [
+              {
+                "type": "Action.Submit",
+                "title": "Erledigt",
+                "data": {
+                  "aktion": "erledigt"
+                }
+              },
+              {
+                "type": "Action.Submit",
+                "title": "Geht nicht",
+                "data": {
+                  "aktion": "gehtnicht"
+                }
+              }
+            ]
+          },
+          "runAfter": {
+            "Merken": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Karte": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_teams",
+              "operationId": "PostCardAndWaitForResponse",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+            },
+            "parameters": {
+              "poster": "Flow bot",
+              "location": "Chat with Flow bot",
+              "body/body/messageBody": "@string(outputs('KarteJSON'))",
+              "body/body/updateMessage": "Danke, Antwort ist angekommen.",
+              "body/body/recipient/to": "@if(empty(variables('Testempfaenger')), triggerOutputs()?['body/ZustaendigEmail'], variables('Testempfaenger'))"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "limit": {
+            "timeout": "P14D"
+          },
+          "runAfter": {
+            "KarteJSON": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Jetzt": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "GetItem",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "https://technoformgroup.sharepoint.com/sites/IMSKonzept",
+              "table": "499cf280-95bc-4f64-920e-88a837ff1b59",
+              "id": "@triggerOutputs()?['body/ID']"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Karte": [
+              "Succeeded"
+            ]
+          }
+        },
+        "NochAktuell": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@body('Jetzt')?['AufgabeGesendetAm']",
+                  "@triggerOutputs()?['body/AufgabeGesendetAm']"
+                ]
+              },
+              {
+                "not": {
+                  "equals": [
+                    "@body('Jetzt')?['Status']?['Value']",
+                    "Erledigt"
+                  ]
+                }
+              }
+            ]
+          },
+          "actions": {
+            "Bedingung_Antwort_Erledigt": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@body('Karte')?['data']?['aktion']",
+                      "erledigt"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Element_aktualisieren_Erledigt": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "PatchItem",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                    },
+                    "parameters": {
+                      "dataset": "https://technoformgroup.sharepoint.com/sites/IMSKonzept",
+                      "table": "499cf280-95bc-4f64-920e-88a837ff1b59",
+                      "id": "@triggerOutputs()?['body/ID']",
+                      "item/Title": "@triggerOutputs()?['body/Title']",
+                      "item/Status/Value": "Erledigt",
+                      "item/ErledigtAm": "@convertFromUtc(utcNow(), 'W. Europe Standard Time', 'yyyy-MM-dd')",
+                      "item/ErledigtVon": "@body('Karte')?['responder']?['displayName']",
+                      "item/ErledigtVonEmail": "@toLower(coalesce(body('Karte')?['responder']?['email'], body('Karte')?['responder']?['userPrincipalName']))",
+                      "item/ErledigtKommentar": "@body('Karte')?['data']?['kommentar']",
+                      "item/AufgabeAntwort": "@concat('Erledigt (', body('Karte')?['responder']?['displayName'], ', ', convertFromUtc(utcNow(), 'W. Europe Standard Time', 'dd.MM.yyyy HH:mm'), ')')"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {}
+                }
+              },
+              "else": {
+                "actions": {
+                  "Element_aktualisieren_Geht_nicht": {
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connectionName": "shared_sharepointonline",
+                        "operationId": "PatchItem",
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                      },
+                      "parameters": {
+                        "dataset": "https://technoformgroup.sharepoint.com/sites/IMSKonzept",
+                        "table": "499cf280-95bc-4f64-920e-88a837ff1b59",
+                        "id": "@triggerOutputs()?['body/ID']",
+                        "item/Title": "@triggerOutputs()?['body/Title']",
+                        "item/Status/Value": "Offen",
+                        "item/AufgabeAntwort": "@concat('Geht nicht (', body('Karte')?['responder']?['displayName'], ', ', convertFromUtc(utcNow(), 'W. Europe Standard Time', 'dd.MM.yyyy HH:mm'), '): ', coalesce(body('Karte')?['data']?['kommentar'], '-'))"
+                      },
+                      "authentication": "@parameters('$authentication')"
+                    },
+                    "runAfter": {}
+                  }
+                }
+              },
+              "runAfter": {}
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Jetzt": [
+              "Succeeded"
+            ]
+          }
+        }
+      }
+    },
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "connectionName": "shared-sharepointonl-p41",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+        "tier": "NotSpecified"
+      },
+      "shared_teams": {
+        "connectionName": "shared-teams-p41",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_teams",
+        "tier": "NotSpecified"
+      }
+    },
+    "flowFailureAlertSubscribed": false,
+    "isManaged": false
+  }
+}
