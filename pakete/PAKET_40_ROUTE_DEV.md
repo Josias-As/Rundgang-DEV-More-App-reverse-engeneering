@@ -484,3 +484,11 @@ Parent.Width - 432
 ## 5 · 🟥 Test (Testrundgänge, Vorschau oder Tablet)
 
 Startseite: „🧭 Route gehen“ sichtbar (nur bei heute, wenn noch etwas offen ist).Antippen → alle offenen Rundgänge stehen danach auf „In Arbeit“, Route-Seite zeigt Räume (Überschriften) in Laufweg-Reihenfolge, „Zum Schluss (ohne Raum)“ am Ende (u. a. Bemerkungen).Erste Kategorie „Öffnen“ → Kategorie wie gewohnt, Zurück-Knopf heißt „‹ Route“ und führt zur Route.Ausfüllen → „Speichern & weiter“ → nächste Kategorie der Route öffnet sich (auch aus einem anderen Rundgang).Zurück zur Route: gespeicherte Kategorie hat ✓, Zähler oben stimmt.Über die normale Liste denselben Rundgang öffnen: dort ist die Kategorie auch erledigt (beide Wege mischbar).Alle Kategorien eines Rundgangs fertig → unten „✓ Fertige Rundgänge melden (1)“ → zur Startseite, Rundgang „Fertig ✓“, „Tag abschließen“ wie bisher.
+
+## Nachträge 14.12. (mit Josias eingesetzt)
+
+1. Fehler `IfError(Patch…; Collect…)` (Typ Table/Record) → `If(IsError(Patch(…)); Collect(…))` in `btnStartLaufweg.OnSelect` und `btnLwFertig.OnSelect`; `scrLaufweg.OnVisible`: IfError-Zweig nur `Clear(colLwKat)`, Meldung als eigene Zeile. `KategorieListe` als Text per `Concat` statt `JSON(ForAll(…))`.
+2. `btnKaSpeichern.OnSelect` als ganze Formel (Export 14.12. + `If(varRoute; Navigate(scrLaufweg…); Navigate(scrRundgang…))`), weil Strg+F-Ersetzen die Formel beschädigt hatte.
+3. Durchgehender Ablauf: `btnStartLaufweg` setzt vor dem Navigieren `varWeiter` → erste offene Kategorie öffnet sofort. `lblKaTitel.Text` = Raum im Route-Modus, `lblKaUnter.Text` = „Schritt x von n · Kategorie“ (Rundgang nur bei „ohne Raum“), `lblLwRundgang.Text` ohne Rundgangname.
+4. Startseite: Rundgang-Karten heute ausgeblendet (`galStartRundgaenge.Visible = varTag <> varHeute || varListeZeigen`), neu `conStartRoute` (großer Knopf „Route starten/fortsetzen“ → `Select(btnStartLaufweg)`, Liste der heutigen Rundgänge, Link „Einzeln öffnen, auslassen oder ansehen“), `btnStartLaufweg.Visible = varTag = varHeute && varListeZeigen`, `scrStart.OnVisible` beginnt mit `Set(varListeZeigen; false);;`. YAML: `arbeit/2026-12-14_Abschlussplan/P40_conStartRoute.yaml`.
+- UNSICHER: `galStartRundgaenge.AllItems` bei `Visible = false` – im Test prüfen.

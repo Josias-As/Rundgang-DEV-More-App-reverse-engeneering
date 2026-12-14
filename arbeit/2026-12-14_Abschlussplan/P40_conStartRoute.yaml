@@ -1,0 +1,86 @@
+- conStartRoute:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      Height: =Parent.Height - 256 - If(conStartOffen.Visible, 96, 0) - If(btnStartTag.Visible, 84, 0)
+      Visible: =varTag = varHeute && !varListeZeigen && !IsEmpty(galStartRundgaenge.AllItems)
+      Width: =Parent.Width
+      Y: =256
+    Children:
+      - btnStartRouteGo:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            Color: =Color.White
+            DisabledBorderColor: =clrErfolg
+            DisabledColor: =clrErfolg
+            DisabledFill: =clrErfolgHell
+            DisplayMode: =If(varIsLoading || IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "offen" || Zustand = "inarbeit")), DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =clrPrimaer
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =104
+            HoverColor: =Color.White
+            HoverFill: =ColorFade(clrPrimaer, -20%)
+            OnSelect: =Select(btnStartLaufweg)
+            PressedColor: =Color.White
+            PressedFill: =ColorFade(clrPrimaer, -35%)
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Size: =26
+            Text: =If(IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "offen" || Zustand = "inarbeit")), "✓  Alle Rundgänge von heute erledigt", !IsEmpty(Filter(galStartRundgaenge.AllItems, Zustand = "inarbeit")), "🧭  Route fortsetzen  ›", "🧭  Route starten  ›")
+            Width: =Parent.Width - 48
+            X: =24
+            Y: =16
+      - lblStartHeuteT:
+          Control: Label@2.5.1
+          Properties:
+            Color: =clrTextGrau
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =28
+            Size: =14
+            Text: ="Darin enthalten (jeder Rundgang bekommt seinen eigenen Bericht):"
+            Width: =Parent.Width - 48
+            X: =24
+            Y: =140
+      - lblStartHeute:
+          Control: Label@2.5.1
+          Properties:
+            AutoHeight: =true
+            Color: =clrText
+            Font: =Font.'Segoe UI'
+            Height: =40
+            Size: =18
+            Text: =Concat(galStartRundgaenge.AllItems, "•  " & Title & "  –  " & Switch(Zustand, "offen", "noch offen", "inarbeit", "in Arbeit · " & Erledigt & " von " & Gesamt & " Kategorien", "fertig", "✓ fertig", "abgeschlossen", "✓ abgeschlossen", "ausgelassen", "ausgelassen", ""), Char(10))
+            Width: =Parent.Width - 48
+            X: =24
+            Y: =172
+      - btnStartEinzeln:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderThickness: =0
+            Color: =clrPrimaer
+            DisabledColor: =clrGesperrt
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =RGBA(0, 0, 0, 0)
+            Font: =Font.'Segoe UI'
+            Height: =40
+            HoverColor: =clrPrimaer
+            HoverFill: =clrPrimaerHell
+            OnSelect: =Set(varListeZeigen, true)
+            PressedColor: =clrPrimaer
+            PressedFill: =clrPrimaerHell
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =14
+            Text: ="Einzeln öffnen, auslassen oder ansehen  ›"
+            Width: =420
+            X: =16
+            Y: =172 + lblStartHeute.Height + 16
