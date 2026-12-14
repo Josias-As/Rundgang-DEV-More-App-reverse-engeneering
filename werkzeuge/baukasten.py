@@ -2278,7 +2278,7 @@ Font FontWeight Align Parent Self ThisItem ThisRecord true false Boolean StartOf
 Ungroup Date Number DateTime As in Compact Error Warning Success Information None Edit View Disabled White Semibold
 Days Seconds Minutes Monday Fill Fit Large Thumbnail LayoutDirection LayoutOverflow Vertical Scroll DropShadow Light
 Ascending Descending SortOrder Transparent Black Normal Bold Center Right Left Data LoadingSpinner Medium Small Full
-VerticalAlign Top Bottom Char Abs Round FirstN Months ShortDate DateTimeFormat Launch Overflow Scroll TextMode MultiLine RemoveIf""".split())
+VerticalAlign Top Bottom Char Abs Round FirstN Months ShortDate DateTimeFormat Launch Overflow Scroll TextMode MultiLine RemoveIf SetFocus""".split())
 
 
 def addcolumns_namen(s):

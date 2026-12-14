@@ -381,7 +381,261 @@ def paket41(dev, bld):
     return pd, pb
 
 
-PAKETE = [paket36, paket37, paket38, paket41]
+# ---------------------------------------------------------------- Paket 39 Route Teil A (SP + Builder)
+def stil(st, name, ohne=("OnSelect", "OnChange", "Text", "X", "Y", "Width", "Height", "Visible", "Default", "Items", "Items.Value", "AccessibleLabel"), **kw):
+    """Stil aus einem vorhandenen Steuerelement der App übernehmen (Design-Regel 10.11.)."""
+    p = {k.split(".", 1)[1]: v for k, v in st.app.props.items() if k.split(".", 1)[0] == name and k.split(".", 1)[1] not in ohne}
+    if not p:
+        raise Abbruch("Stil-Vorlage fehlt: " + name)
+    p.update(kw)
+    return p
+
+
+P39_KEY = "RoutenNr * 10000000 + RgID * 10000 + Reihe"
+P39_LADEN = '''Set(varIsLoading, true);
+    Set(varLadeText, "Route wird geladen …");
+    Concurrent(Refresh(RG_Rundgaenge), Refresh(RG_Stationen), Refresh(RG_Kategorien), Refresh(RG_Pruefpunkte));
+    ClearCollect(colRtRg, ForAll(Filter(RG_Rundgaenge, Aktiv = true) As r, {ID: r.ID, Name: r.Title, F: fnAktiveFassung(r.Fassung), EF: Coalesce(r.EntwurfFassung, 0), Vorlage: r.Status = "Vorlage"}));
+    RemoveIf(colRtRg, Vorlage);
+    ClearCollect(colRtSt, RG_Stationen);
+    Clear(colRtK);
+    ForAll(colRtRg As r, Collect(colRtK, ShowColumns(Filter(RG_Kategorien, RundgangID = r.ID && Fassung = r.F), ID, Title)));
+    Clear(colRtPp);
+    ForAll(colRtRg As r,
+        Collect(colRtPp, ForAll(Filter(RG_Pruefpunkte, RundgangID = r.ID && Fassung = r.F && Aktiv = true) As p,
+            {ID: p.ID, RgID: r.ID, Rg: r.Name, Kat: LookUp(colRtK, ID = p.KategorieID).Title, Frage: p.Title, StationID: Coalesce(p.StationID, 0), RoutenNr: Coalesce(p.RoutenNr, 0), Reihe: Coalesce(p.RgReihenfolge, 0)}))
+    );
+    If(varRtSt <> 0 && IsBlank(LookUp(colRtSt, ID = varRtSt).ID), Set(varRtSt, 0));
+    Reset(txtRtStName);
+    Reset(txtRtStHinweis);
+    Set(varLadeText, "");
+    Set(varIsLoading, false)'''
+# colRtTmp = {ID, RgID, St, Neu}: zu schreibende Prüfpunkte. Schreibt aktive Fassung, die Kopie im offenen Entwurf (QuelleID) und die Sammlung.
+P39_SPEICHERN = '''ClearCollect(colRtErg, ForAll(colRtTmp As t, {Ok: !IsError(Patch(RG_Pruefpunkte, LookUp(RG_Pruefpunkte, ID = t.ID), {StationID: t.St, RoutenNr: t.Neu}))}));
+        ForAll(colRtTmp As t,
+            With({r: LookUp(colRtRg, ID = t.RgID)},
+                If(r.EF > r.F,
+                    With({e: LookUp(RG_Pruefpunkte, QuelleID = t.ID && RundgangID = r.ID && Fassung = r.EF)},
+                        If(!IsBlank(e.ID), Patch(RG_Pruefpunkte, e, {StationID: t.St, RoutenNr: t.Neu}))
+                    )
+                )
+            );
+            Patch(colRtPp, LookUp(colRtPp, ID = t.ID), {StationID: t.St, RoutenNr: t.Neu})
+        );
+        If(!IsEmpty(Filter(colRtErg, !Ok)), Notify("Nicht alles gespeichert. Bitte „↻ Neu laden“ und erneut versuchen.", NotificationType.Error))'''
+
+
+def _pp_schieben(richtung):
+    a, b2 = ("k - 1", "k") if richtung < 0 else ("k", "k + 1")
+    grenze = "k > 1" if richtung < 0 else "k < CountRows(s)"
+    return ('If(!varIsLoading && Now() >= varSperreBis && varRtSt <> 0,\n'
+            '    Set(varSperreBis, DateAdd(Now(), 1, TimeUnit.Seconds));\n'
+            '    Set(varIsLoading, true);\n'
+            '    With({s: Sort(Filter(colRtPp, StationID = varRtSt), ' + P39_KEY + '), w: ThisItem.' + P39_KEY.replace(" RgID", " ThisItem.RgID").replace(" Reihe", " ThisItem.Reihe") + '},\n'
+            '        With({k: CountRows(Filter(s, ' + P39_KEY + ' < w)) + 1},\n'
+            '            If(' + grenze + ',\n'
+            '                ClearCollect(colRtTmp, Filter(ForAll(Sequence(CountRows(s)) As i, With({x: Index(s, i.Value)}, '
+            '{ID: x.ID, RgID: x.RgID, St: varRtSt, Alt: x.RoutenNr, Neu: If(i.Value = ' + a + ', ' + b2 + ', i.Value = ' + b2 + ', ' + a + ', i.Value)})), Alt <> Neu))\n'
+            '            )\n'
+            '        )\n'
+            '    );\n'
+            '    If(!IsEmpty(colRtTmp),\n'
+            '        ' + P39_SPEICHERN + '\n'
+            '    );\n'
+            '    Clear(colRtTmp);\n'
+            '    Set(varIsLoading, false)\n'
+            ')')
+
+
+def _st_schieben(richtung):
+    a, b2 = ("k - 1", "k") if richtung < 0 else ("k", "k + 1")
+    grenze = "k > 1" if richtung < 0 else "k < CountRows(s)"
+    key = "Coalesce(Reihenfolge, 0) * 100000 + ID"
+    return ('If(!varIsLoading && Now() >= varSperreBis,\n'
+            '    Set(varSperreBis, DateAdd(Now(), 1, TimeUnit.Seconds));\n'
+            '    Set(varIsLoading, true);\n'
+            '    With({s: Sort(colRtSt, ' + key + '), w: Coalesce(ThisItem.Reihenfolge, 0) * 100000 + ThisItem.ID},\n'
+            '        With({k: CountRows(Filter(s, ' + key + ' < w)) + 1},\n'
+            '            If(' + grenze + ',\n'
+            '                ClearCollect(colRtStTmp, Filter(ForAll(Sequence(CountRows(s)) As i, With({x: Index(s, i.Value)}, '
+            '{ID: x.ID, Alt: Coalesce(x.Reihenfolge, 0), Neu: If(i.Value = ' + a + ', ' + b2 + ', i.Value = ' + b2 + ', ' + a + ', i.Value)})), Alt <> Neu));\n'
+            '                ClearCollect(colRtErg, ForAll(colRtStTmp As t, {Ok: !IsError(Patch(RG_Stationen, LookUp(RG_Stationen, ID = t.ID), {Reihenfolge: t.Neu}))}));\n'
+            '                ForAll(colRtStTmp As t, Patch(colRtSt, LookUp(colRtSt, ID = t.ID), {Reihenfolge: t.Neu}));\n'
+            '                If(!IsEmpty(Filter(colRtErg, !Ok)), Notify("Nicht alles gespeichert. Bitte „↻ Neu laden“.", NotificationType.Error))\n'
+            '            )\n'
+            '        )\n'
+            '    );\n'
+            '    Set(varIsLoading, false)\n'
+            ')')
+
+
+def _pp_ziel(ziel):
+    """ziel: Formel der Ziel-Station (0 = ohne Station)."""
+    return ('If(!varIsLoading && Now() >= varSperreBis && ' + ziel + ' <> ThisItem.StationID,\n'
+            '    Set(varSperreBis, DateAdd(Now(), 1, TimeUnit.Seconds));\n'
+            '    Set(varIsLoading, true);\n'
+            '    With({z: ' + ziel + '},\n'
+            '        ClearCollect(colRtTmp, Table({ID: ThisItem.ID, RgID: ThisItem.RgID, St: z, Neu: If(z = 0, 0, Coalesce(Max(Filter(colRtPp, StationID = z), RoutenNr), 0) + 1)}))\n'
+            '    );\n'
+            '    ' + P39_SPEICHERN.replace("\n        ", "\n    ") + ';\n'
+            '    Clear(colRtTmp);\n'
+            '    Set(varIsLoading, false)\n'
+            ')')
+
+
+def _st_text(feld, laenge):
+    return ('If(varRtSt <> 0 && Trim(Self.Text) <> Trim(Coalesce(LookUp(colRtSt, ID = varRtSt).' + feld + ', "")) && (Trim(Self.Text) <> "" || "' + feld + '" = "Hinweis"),\n'
+            '    If(IsError(Patch(RG_Stationen, LookUp(RG_Stationen, ID = varRtSt), {' + feld + ': Left(Trim(Self.Text), ' + str(laenge) + ')})),\n'
+            '        Notify("Nicht gespeichert. Bitte erneut versuchen.", NotificationType.Error),\n'
+            '        Patch(colRtSt, LookUp(colRtSt, ID = varRtSt), {' + feld + ': Left(Trim(Self.Text), ' + str(laenge) + ')})\n'
+            '    )\n'
+            ')')
+
+
+def paket39(dev, bld):
+    pd, pb = neu(39), neu(39)
+    for st, p in ((dev, pd), (bld, pb)):
+        st.neue_quellen.add("RG_Stationen")
+        for s, typ in (("Title", "Text (vorhanden)"), ("Reihenfolge", "Zahl"), ("Aktiv", "Ja/Nein"), ("Hinweis", "Text"), ("TestDatensatz", "Ja/Nein")):
+            st.sp.append(("RG_Stationen", s, typ))
+            p["sp"].append(("RG_Stationen", s, typ))
+        for s in ("StationID", "RoutenNr"):
+            st.sp.append(("RG_Pruefpunkte", s, "Zahl"))
+            p["sp"].append(("RG_Pruefpunkte", s, "Zahl"))
+    # Knopf in der Übersicht
+    neues_control(bld, pb, "btnLiRoute", "conLiKopf" if "conLiKopf" in bld.app.typ else bld.app.eltern["btnLiMaengel"], "Classic/Button@2.2.0",
+                  stil(bld, "btnLiMaengel", Text='"🧭 Route  ›"', X="Parent.Width - 864", Y="12", Width="148",
+                       OnSelect='If(!varIsLoading && Now() >= varSperreBis, Set(varFrage, ""); Navigate(scrRoute, ScreenTransition.None))'))
+    # Bildschirm
+    neues_control(bld, pb, "scrRoute", None, "Screen", {"Fill": "clrHintergrund", "OnVisible": "Set(varFrage, \"\");\nIf(IsBlank(varRtSt), Set(varRtSt, 0));\n" + P39_LADEN.replace("\n    ", "\n")})
+    neues_control(bld, pb, "conRtKopf", "scrRoute", "GroupContainer@1.5.0", stil(bld, "conMgKopf", Width="Parent.Width", Height="64"))
+    neues_control(bld, pb, "btnRtZurueck", "conRtKopf", "Classic/Button@2.2.0", stil(bld, "btnMgZurueck", Text='"← Übersicht"', X="16", Y="12", Width="140",
+                  OnSelect="If(!varIsLoading, Navigate(scrListe, ScreenTransition.None))"))
+    neues_control(bld, pb, "lblRtTitel", "conRtKopf", "Label@2.5.1", stil(bld, "lblMgTitel", Text='"Route – Laufweg über alle Rundgänge"', X="172", Width="700", Height="64"))
+    neues_control(bld, pb, "btnRtNeuLaden", "conRtKopf", "Classic/Button@2.2.0", stil(bld, "btnMgNeuLaden", Text='"↻ Neu laden"', X="Parent.Width - 176", Y="12", Width="160",
+                  OnSelect="If(!varIsLoading,\n    " + P39_LADEN + "\n)"))
+    # links: Stationen
+    neues_control(bld, pb, "lblRtStT", "scrRoute", "Label@2.5.1", b._label(Text='"Stationen (Reihenfolge = Laufweg)"', FontWeight="FontWeight.Semibold", X="24", Y="80", Width="440", Height="24"))
+    neues_control(bld, pb, "galRtSt", "scrRoute", "Gallery@2.15.0", {
+        "AccessibleLabel": '"Stationen"', "Items": "Sort(colRtSt, Coalesce(Reihenfolge, 0) * 100000 + ID)",
+        "X": "24", "Y": "108", "Width": "440", "Height": "420", "TemplateSize": "48", "TemplatePadding": "0"})
+    gew = "ThisItem.ID = varRtSt"
+    neues_control(bld, pb, "btnRtStZeile", "galRtSt", "Classic/Button@2.2.0", b._knopf(
+        "sekundaer", Align="Align.Left", PaddingLeft="12", Size="13", X="0", Y="4", Width="Parent.TemplateWidth - 104", Height="40",
+        RadiusTopLeft="6", RadiusTopRight="6", RadiusBottomLeft="6", RadiusBottomRight="6",
+        Text='Coalesce(ThisItem.Reihenfolge, 0) & ".  " & ThisItem.Title & "  (" & CountRows(Filter(colRtPp, StationID = ThisItem.ID)) & ")" & If(Coalesce(ThisItem.Aktiv, false), "", "  · inaktiv")',
+        Fill="If(" + gew + ", clrPrimaerHell, clrKarte)", BorderThickness="If(" + gew + ", 2, 1)",
+        Color="If(Coalesce(ThisItem.Aktiv, false), clrPrimaer, clrTextGrau)",
+        DisplayMode="If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
+        OnSelect="Set(varRtSt, ThisItem.ID);\nReset(txtRtStName);\nReset(txtRtStHinweis)"))
+    for nm, txt, x, r in (("btnRtStHoch", "▲", "Parent.TemplateWidth - 96", -1), ("btnRtStRunter", "▼", "Parent.TemplateWidth - 48", 1)):
+        neues_control(bld, pb, nm, "galRtSt", "Classic/Button@2.2.0", b._knopf(
+            "sekundaer", Text='"%s"' % txt, Size="12", X=x, Y="4", Width="44", Height="40",
+            RadiusTopLeft="6", RadiusTopRight="6", RadiusBottomLeft="6", RadiusBottomRight="6",
+            DisplayMode="If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)", OnSelect=_st_schieben(r)))
+    neues_control(bld, pb, "btnRtOhne", "scrRoute", "Classic/Button@2.2.0", b._knopf(
+        "sekundaer", Align="Align.Left", PaddingLeft="12", Size="13", X="24", Y="540", Width="440", Height="40",
+        RadiusTopLeft="6", RadiusTopRight="6", RadiusBottomLeft="6", RadiusBottomRight="6",
+        Text='"Ohne Station  (" & CountRows(Filter(colRtPp, StationID = 0)) & ")"',
+        Fill="If(varRtSt = 0, clrPrimaerHell, clrKarte)", BorderThickness="If(varRtSt = 0, 2, 1)",
+        DisplayMode="If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)", OnSelect="Set(varRtSt, 0)"))
+    neues_control(bld, pb, "lblRtStNameT", "scrRoute", "Label@2.5.1", b._label(
+        Text='If(varRtSt = 0, "Station oben auswählen, um sie zu bearbeiten", "Gewählte Station: Name und Hinweis")', Color="clrTextGrau", Size="12", X="24", Y="590", Width="440", Height="20"))
+    st_edit = "If(varRtSt <> 0 && !varIsLoading, DisplayMode.Edit, DisplayMode.View)"
+    neues_control(bld, pb, "txtRtStName", "scrRoute", "Classic/TextInput@2.3.2", stil(bld, "txtZaTol",
+        ohne=("OnChange", "Default", "Format", "HintText", "X", "Y", "Width", "Height", "AccessibleLabel", "DisplayMode"),
+        AccessibleLabel='"Name der Station"', Default='If(varRtSt = 0, "", LookUp(colRtSt, ID = varRtSt).Title)', HintText='"Name, z. B. Infrastrukturraum"',
+        DisplayMode=st_edit, X="24", Y="610", Width="440", Height="36", OnChange=_st_text("Title", 255)))
+    neues_control(bld, pb, "txtRtStHinweis", "scrRoute", "Classic/TextInput@2.3.2", stil(bld, "txtZaTol",
+        ohne=("OnChange", "Default", "Format", "HintText", "X", "Y", "Width", "Height", "AccessibleLabel", "DisplayMode"),
+        AccessibleLabel='"Hinweis zur Station"', Default='If(varRtSt = 0, "", Coalesce(LookUp(colRtSt, ID = varRtSt).Hinweis, ""))', HintText='"Hinweis, z. B. Schlüssel beim Pförtner"',
+        DisplayMode=st_edit, X="24", Y="652", Width="440", Height="36", OnChange=_st_text("Hinweis", 255)))
+    aktiv_um = ('If(!varIsLoading && varRtSt <> 0,\n'
+                '    With({neu: !Coalesce(LookUp(colRtSt, ID = varRtSt).Aktiv, false)},\n'
+                '        If(IsError(Patch(RG_Stationen, LookUp(RG_Stationen, ID = varRtSt), {Aktiv: neu})),\n'
+                '            Notify("Nicht gespeichert. Bitte erneut versuchen.", NotificationType.Error),\n'
+                '            Patch(colRtSt, LookUp(colRtSt, ID = varRtSt), {Aktiv: neu})\n'
+                '        )\n'
+                '    )\n'
+                ')')
+    neues_control(bld, pb, "btnRtStAktiv", "scrRoute", "Classic/Button@2.2.0", b._knopf(
+        "sekundaer", Size="13", X="24", Y="700", Width="210", Height="40",
+        RadiusTopLeft="6", RadiusTopRight="6", RadiusBottomLeft="6", RadiusBottomRight="6",
+        Text='If(varRtSt = 0, "Aktiv / inaktiv", Coalesce(LookUp(colRtSt, ID = varRtSt).Aktiv, false), "✓ aktiv (ausschalten)", "inaktiv (einschalten)")',
+        DisplayMode="If(varRtSt <> 0 && !varIsLoading, DisplayMode.Edit, DisplayMode.Disabled)", OnSelect=aktiv_um))
+    neu_st = ('If(!varIsLoading && Now() >= varSperreBis,\n'
+              '    Set(varSperreBis, DateAdd(Now(), 1, TimeUnit.Seconds));\n'
+              '    With({n: Patch(RG_Stationen, Defaults(RG_Stationen), {Title: "Neue Station", Reihenfolge: Coalesce(Max(colRtSt, Reihenfolge), 0) + 1, Aktiv: true, TestDatensatz: false})},\n'
+              '        If(IsBlank(n.ID),\n'
+              '            Notify("Station konnte nicht angelegt werden.", NotificationType.Error),\n'
+              '            Collect(colRtSt, n);\n'
+              '            Set(varRtSt, n.ID);\n'
+              '            Reset(txtRtStName);\n'
+              '            Reset(txtRtStHinweis);\n'
+              '            SetFocus(txtRtStName)\n'
+              '        )\n'
+              '    )\n'
+              ')')
+    neues_control(bld, pb, "btnRtStNeu", "scrRoute", "Classic/Button@2.2.0", b._knopf(
+        "primaer", Text='"+ Neue Station"', Size="13", X="254", Y="700", Width="210", Height="40",
+        RadiusTopLeft="6", RadiusTopRight="6", RadiusBottomLeft="6", RadiusBottomRight="6",
+        DisplayMode="If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)", OnSelect=neu_st))
+    # rechts: Prüfpunkte der Station
+    neues_control(bld, pb, "lblRtPpT", "scrRoute", "Label@2.5.1", b._label(
+        Text='If(varRtSt = 0, "Ohne Station", "Station: " & LookUp(colRtSt, ID = varRtSt).Title) & "  –  " & CountRows(galRtPp.AllItems) & " Prüfpunkte" & If(varRtSt = 0, "", " in Laufweg-Reihenfolge")',
+        FontWeight="FontWeight.Semibold", X="488", Y="80", Width="Parent.Width - 512", Height="24"))
+    neues_control(bld, pb, "lblRtZielT", "scrRoute", "Label@2.5.1", b._label(Text='"„→“ schiebt nach:"', Color="clrTextGrau", Size="12", X="488", Y="112", Width="160", Height="36"))
+    neues_control(bld, pb, "ddRtZiel", "scrRoute", "Classic/DropDown@2.3.1", stil(bld, "ddPKategorie",
+        ohne=("OnChange", "Default", "Items", "Items.Value", "X", "Y", "Width", "Height", "AccessibleLabel", "DisplayMode"),
+        AccessibleLabel='"Ziel-Station"', Items="Sort(Filter(colRtSt, Coalesce(Aktiv, false)), Coalesce(Reihenfolge, 0) * 100000 + ID)", **{"Items.Value": "Title"},
+        DisplayMode="If(varIsLoading, DisplayMode.View, DisplayMode.Edit)", X="652", Y="112", Width="400", Height="36"))
+    neues_control(bld, pb, "galRtPp", "scrRoute", "Gallery@2.15.0", {
+        "AccessibleLabel": '"Prüfpunkte der Station"', "Items": "Sort(Filter(colRtPp, StationID = varRtSt), " + P39_KEY + ")",
+        "X": "488", "Y": "156", "Width": "Parent.Width - 512", "Height": "Parent.Height - 172", "TemplateSize": "52", "TemplatePadding": "0"})
+    neues_control(bld, pb, "lblRtPpNr", "galRtPp", "Label@2.5.1", b._label(
+        Text='If(ThisItem.StationID = 0 || ThisItem.RoutenNr = 0, "–", Text(ThisItem.RoutenNr))', FontWeight="FontWeight.Semibold", Align="Align.Right",
+        X="0", Y="0", Width="44", Height="52"))
+    neues_control(bld, pb, "lblRtPpRg", "galRtPp", "Label@2.5.1", b._label(
+        Text="ThisItem.Rg", Size="10", Color="clrPrimaer", Fill="clrPrimaerHell", X="52", Y="6", Width="150", Height="40",
+        VerticalAlign="VerticalAlign.Middle", PaddingLeft="6", PaddingRight="6"))
+    neues_control(bld, pb, "lblRtPpText", "galRtPp", "Label@2.5.1", b._label(
+        Text='Coalesce(ThisItem.Kat, "?") & "  ›  " & ThisItem.Frage', Size="12", X="212", Y="2", Width="Parent.TemplateWidth - 412", Height="48",
+        VerticalAlign="VerticalAlign.Middle"))
+    knoepfe = (("btnRtPpHoch", "▲", "Parent.TemplateWidth - 196", _pp_schieben(-1), "varRtSt <> 0"),
+               ("btnRtPpRunter", "▼", "Parent.TemplateWidth - 148", _pp_schieben(1), "varRtSt <> 0"),
+               ("btnRtPpZu", "→", "Parent.TemplateWidth - 100", _pp_ziel("Coalesce(ddRtZiel.Selected.ID, 0)"), "true"),
+               ("btnRtPpRaus", "✕", "Parent.TemplateWidth - 52", _pp_ziel("0"), "varRtSt <> 0"))
+    for nm, txt, x, f, sicht in knoepfe:
+        neues_control(bld, pb, nm, "galRtPp", "Classic/Button@2.2.0", b._knopf(
+            "sekundaer", Text='"%s"' % txt, Size="12", X=x, Y="6", Width="44", Height="40",
+            RadiusTopLeft="6", RadiusTopRight="6", RadiusBottomLeft="6", RadiusBottomRight="6", Visible=sicht,
+            DisplayMode="If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)", OnSelect=f))
+    # Ladeanzeige
+    neues_control(bld, pb, "conRtLaden", "scrRoute", "GroupContainer@1.5.0", stil(bld, "conMgLaden", Width="Parent.Width", Height="Parent.Height", Visible="varIsLoading"))
+    neues_control(bld, pb, "btnRtLadenSperre", "conRtLaden", "Classic/Button@2.2.0", stil(bld, "btnMgLadenSperre", Text='""', Width="Parent.Width", Height="Parent.Height"))
+    neues_control(bld, pb, "lblRtLadenText", "conRtLaden", "Label@2.5.1", stil(bld, "lblMgLadenText", Text='If(varLadeText = "", "Bitte warten …", varLadeText)',
+                  Width="Parent.Width", Height="60", Y="(Parent.Height - 60) / 2"))
+    # Prüfpunkt-Editor zeigt Station und Nr.
+    neues_control(bld, pb, "lblPStation", bld.app.eltern["lblPFrage"], "Label@2.5.1", b._label(
+        Text='With({p: LookUp(colP, ID = varAuswahlID)}, If(Coalesce(p.StationID, 0) = 0, "Route: ohne Station", "Route: " & LookUp(RG_Stationen, ID = p.StationID).Title & " · Nr. " & Coalesce(p.RoutenNr, 0)))',
+        Color="clrTextGrau", Size="11", Align="Align.Right", X="200", Y="0", Width="328", Height="20"))
+    # Fassungs-Kopie + Änderungsliste
+    aendern(bld, pb, "39.9", "tmrArbeit.OnTimerEnd", lambda t: rep(t, 'TextUnzulaessig: Coalesce(q.TextUnzulaessig, ""), NichtMessbar:',
+                                                                   'TextUnzulaessig: Coalesce(q.TextUnzulaessig, ""), StationID: Coalesce(q.StationID, 0), RoutenNr: Coalesce(q.RoutenNr, 0), NichtMessbar:'))
+    aendern(bld, pb, "39.9", "galAkt.Items", lambda t: rep(t, 'Coalesce(p.TextUnzulaessig, "") <> Coalesce(a.TextUnzulaessig, "") ||',
+                                                           'Coalesce(p.TextUnzulaessig, "") <> Coalesce(a.TextUnzulaessig, "") || Coalesce(p.StationID, 0) <> Coalesce(a.StationID, 0) || Coalesce(p.RoutenNr, 0) <> Coalesce(a.RoutenNr, 0) ||'))
+    TEXTE.extend([("btnLiRoute", "🧭 Route  ›", 14, 148, 1, 24),
+                  ("lblRtTitel", "Route – Laufweg über alle Rundgänge", 20, 700, 1, 10),
+                  ("lblRtStT", "Stationen (Reihenfolge = Laufweg)", 14, 440, 1, 10),
+                  ("lblRtStNameT", "Station oben auswählen, um sie zu bearbeiten", 12, 440, 1, 10),
+                  ("btnRtStAktiv", "✓ aktiv (ausschalten)", 13, 210, 1, 24),
+                  ("btnRtStNeu", "+ Neue Station", 13, 210, 1, 24),
+                  ("lblRtZielT", "„→“ schiebt nach:", 12, 160, 1, 10),
+                  ("lblPStation", "Route: Infrastrukturraum · Nr. 12", 11, 328, 1, 10)])
+    return pd, pb
+
+
+PAKETE = [paket36, paket37, paket38, paket39, paket41]
 
 
 def main():

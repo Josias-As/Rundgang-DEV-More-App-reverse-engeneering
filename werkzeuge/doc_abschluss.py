@@ -23,6 +23,17 @@ def paket(nr):
 
 def neue_yaml(app, name):
     alle = {k: dict(v) for k, v in BL["neu_" + app].items()}
+    if alle[name]["typ"] == "Screen":
+        z = ["Screens:", "  " + name + ":", "    Properties:"]
+        for k in sorted(alle[name]["props"]):
+            w = doc_app89.yaml_wert(alle[name]["props"][k])
+            zeilen = w.split("\n")
+            z.append("      " + k + ": " + zeilen[0])
+            z += ["      " + x for x in zeilen[1:]]
+        z.append("    Children:")
+        for k in [n for n, i in alle.items() if i["eltern"] == name]:
+            z += ["      " + x for x in doc_app89.yaml_block(k, alle)]
+        return z
     return doc_app89.yaml_block(name, alle)
 
 
@@ -61,7 +72,7 @@ def dokument(nr):
                 name = k[1:]
                 wo = BL["neu_" + app][name]["eltern"]
                 z += ["### %s · neues Steuerelement `%s`" % (nr_s, name), "",
-                      "**Wo hin:** in der Strukturansicht **`%s`** markieren → Strg+V." % (pfad(wo, eltern) if wo else "einen Bildschirm"), "",
+                      ("**Wo hin:** in der Strukturansicht **`%s`** markieren → Strg+V." % pfad(wo, eltern)) if wo else "**Wo hin:** in der Strukturansicht einen Bildschirm markieren → Strg+V (legt einen neuen Bildschirm an).", "",
                       "```yaml"] + neue_yaml(app, name) + ["```", ""]
                 z += t.get("nach_neu", {}).get(name, [])
                 continue

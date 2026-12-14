@@ -291,6 +291,138 @@
   },
   {
    "dev": {
+    "nr": 39,
+    "props": [],
+    "neu": [],
+    "sp": [
+     [
+      "RG_Stationen",
+      "Title",
+      "Text (vorhanden)"
+     ],
+     [
+      "RG_Stationen",
+      "Reihenfolge",
+      "Zahl"
+     ],
+     [
+      "RG_Stationen",
+      "Aktiv",
+      "Ja/Nein"
+     ],
+     [
+      "RG_Stationen",
+      "Hinweis",
+      "Text"
+     ],
+     [
+      "RG_Stationen",
+      "TestDatensatz",
+      "Ja/Nein"
+     ],
+     [
+      "RG_Pruefpunkte",
+      "StationID",
+      "Zahl"
+     ],
+     [
+      "RG_Pruefpunkte",
+      "RoutenNr",
+      "Zahl"
+     ]
+    ]
+   },
+   "bld": {
+    "nr": 39,
+    "props": [
+     {
+      "key": "tmrArbeit.OnTimerEnd",
+      "schritt": "39.9",
+      "vorher": "Set(varArbeitStart, false);\nSet(varIsLoading, true);\nIf(varJob = \"vorbereiten\",\n    Set(varLadeText, \"Rundgang wird für den Builder vorbereitet …\");\n    Concurrent(Refresh(RG_Rundgaenge), Refresh(RG_Bereiche), Refresh(RG_Kategorien), Refresh(RG_Pruefpunkte));\n    Set(varRg, LookUp(RG_Rundgaenge, ID = varRgID));\n    ClearCollect(colVbB, Filter(RG_Bereiche, RundgangID = varRgID));\n    Clear(colVbK);\n    ForAll(colVbB As b, Collect(colVbK, Filter(RG_Kategorien, BereichID = b.ID)));\n    Clear(colVbP);\n    ForAll(colVbK As k, Collect(colVbP, Filter(RG_Pruefpunkte, KategorieID = k.ID)));\n    ClearCollect(colVbErg, ForAll(Filter(colVbB, IsBlank(Fassung)) As b, {Ok: !IsError(Patch(RG_Bereiche, LookUp(RG_Bereiche, ID = b.ID), {Fassung: 1, QuelleID: 0}))}));\n    Collect(colVbErg, ForAll(Filter(colVbK, IsBlank(Fassung) || IsBlank(RundgangID)) As k, {Ok: !IsError(Patch(RG_Kategorien, LookUp(RG_Kategorien, ID = k.ID), {Fassung: 1, RundgangID: varRgID, QuelleID: 0}))}));\n    Collect(colVbErg, ForAll(Filter(colVbP, IsBlank(Fassung) || IsBlank(RundgangID)) As p, {Ok: !IsError(Patch(RG_Pruefpunkte, LookUp(RG_Pruefpunkte, ID = p.ID), {Fassung: 1, RundgangID: varRgID, QuelleID: 0}))}));\n    Set(varPatchFehler, CountRows(Filter(colVbErg, !Ok)) > 0);\n    If(!varPatchFehler,\n        If(IsError(Patch(RG_Rundgaenge, LookUp(RG_Rundgaenge, ID = varRgID), {Fassung: 1, EntwurfFassung: 0, EntwurfVon: \"\", Status: If(Coalesce(varRg.Aktiv, false), \"Aktiv\", \"Archiviert\")})), Set(varPatchFehler, true))\n    );\n    If(varPatchFehler,\n        Notify(\"Vorbereiten unvollständig. Bitte den Rundgang erneut öffnen (das ist gefahrlos).\", NotificationType.Error);\n        Set(varJob, \"zurueck\"),\n        Set(varFassung, 1);\n        Set(varJob, varNach);\n        Set(varNach, \"\")\n    )\n);\nIf(varJob = \"neueFassung\",\n    Set(varLadeText, \"Neue Fassung wird angelegt …\");\n    Concurrent(Refresh(RG_Rundgaenge), Refresh(RG_Bereiche), Refresh(RG_Kategorien), Refresh(RG_Pruefpunkte));\n    Set(varRg, LookUp(RG_Rundgaenge, ID = varRgID));\n    If(Coalesce(varRg.EntwurfFassung, 0) > 0,\n        Set(varFassung, varRg.EntwurfFassung);\n        Set(varSchreibbar, true);\n        Notify(\"Es gibt schon einen Entwurf – er wird geöffnet.\", NotificationType.Information);\n        Set(varJob, \"laden\"),\n        ClearCollect(colAlleB, Filter(RG_Bereiche, RundgangID = varRgID));\n        Set(varZielF, Max(Coalesce(Max(colAlleB, Coalesce(Fassung, 0)), 0), Coalesce(First(Sort(Filter(RG_Kategorien, RundgangID = varRgID), Fassung, SortOrder.Descending)).Fassung, 0), Coalesce(First(Sort(Filter(RG_Pruefpunkte, RundgangID = varRgID), Fassung, SortOrder.Descending)).Fassung, 0), fnAktiveFassung(varRg.Fassung)) + 1);\n        Set(varPatchFehler, false);\n        IfError(Patch(RG_Rundgaenge, LookUp(RG_Rundgaenge, ID = varRgID), {EntwurfFassung: varZielF, EntwurfVon: User().FullName}), Set(varPatchFehler, true));\n        If(varPatchFehler,\n            Notify(\"Die neue Fassung konnte nicht angelegt werden. Bitte erneut versuchen.\", NotificationType.Error);\n            Set(varJob, \"zurueck\"),\n            ClearCollect(colQB, Filter(colAlleB, Coalesce(Fassung, 0) = fnAktiveFassung(varRg.Fassung)));\n            ClearCollect(colQK, Filter(RG_Kategorien, RundgangID = varRgID && Fassung = fnAktiveFassung(varRg.Fassung)));\n            ClearCollect(colQP, Filter(RG_Pruefpunkte, RundgangID = varRgID && Fassung = fnAktiveFassung(varRg.Fassung)));\n            RemoveIf(colQB, !Coalesce(Aktiv, false));\n            RemoveIf(colQK, !Coalesce(Aktiv, false));\n            RemoveIf(colQP, !Coalesce(Aktiv, false));\n            RemoveIf(colQK, IsBlank(LookUp(colQB As b0, b0.ID = BereichID)));\n            RemoveIf(colQP, IsBlank(LookUp(colQK As k0, k0.ID = KategorieID)));\n            Set(varZielR, varRgID);\n            Set(varZielB, 0);\n            Set(varZielK, 0);\n            Set(varZielBAktiv, false);\n            Set(varKopieBehalteR, true);\n            Set(varKopieZusatz, \"\");\n            Set(varFassung, varZielF);\n            Set(varSchreibbar, true);\n            Set(varKopieNach, \"laden\");\n            Set(varJob, \"kopie\")\n        )\n    )\n);\nIf(varJob = \"quelle\",\n    Set(varLadeText, \"Rundgang wird kopiert …\");\n    Concurrent(\n        ClearCollect(colQB, Filter(RG_Bereiche, RundgangID = varQuelleR && Fassung = varQuelleF)),\n        ClearCollect(colQK, Filter(RG_Kategorien, RundgangID = varQuelleR && Fassung = varQuelleF)),\n        ClearCollect(colQP, Filter(RG_Pruefpunkte, RundgangID = varQuelleR && Fassung = varQuelleF))\n    );\n    If(varQuelleNurAktiv,\n        RemoveIf(colQB, !Coalesce(Aktiv, false));\n        RemoveIf(colQK, !Coalesce(Aktiv, false));\n        RemoveIf(colQP, !Coalesce(Aktiv, false));\n        RemoveIf(colQK, IsBlank(LookUp(colQB As b0, b0.ID = BereichID)));\n        RemoveIf(colQP, IsBlank(LookUp(colQK As k0, k0.ID = KategorieID)))\n    );\n    Set(varZielB, 0);\n    Set(varZielK, 0);\n    Set(varZielBAktiv, false);\n    Set(varKopieBehalteR, true);\n    Set(varKopieZusatz, \"\");\n    Set(varKopieNach, \"laden\");\n    Set(varJob, \"kopie\")\n);\nIf(varJob = \"kopie\",\n    Set(varLadeText, \"Wird kopiert …\");\n    ClearCollect(colMapB,\n        With({qs: Sort(colQB, RgReihenfolge * 1000000 + ID)},\n            ForAll(Sequence(CountRows(qs)) As i,\n                With({q: Index(qs, i.Value)},\n                    {Alt: q.ID,\n                     Neu: IfError(Patch(RG_Bereiche, Defaults(RG_Bereiche), {Title: Left(q.Title & varKopieZusatz, 255), RundgangID: varZielR, Fassung: varZielF, RgReihenfolge: If(varKopieBehalteR, q.RgReihenfolge, Coalesce(Max(colB, RgReihenfolge), 0) + i.Value * 10), Hinweis: q.Hinweis, Aktiv: varZielBAktiv, QuelleID: q.ID, Ausblenden: Coalesce(q.Ausblenden, false)}).ID, 0)}\n                )\n            )\n        )\n    );\n    ClearCollect(colMapK,\n        With({qs: Sort(colQK, RgReihenfolge * 1000000 + ID)},\n            ForAll(Sequence(CountRows(qs)) As i,\n                With({q: Index(qs, i.Value)},\n                    With({ziel: If(IsEmpty(colQB), varZielB, Coalesce(LookUp(colMapB, Alt = q.BereichID).Neu, 0))},\n                        {Alt: q.ID,\n                         Neu: If(ziel = 0, 0, IfError(Patch(RG_Kategorien, Defaults(RG_Kategorien), {Title: Left(q.Title & If(IsEmpty(colQB), varKopieZusatz, \"\"), 255), BereichID: ziel, RundgangID: varZielR, Fassung: varZielF, RgReihenfolge: If(!IsEmpty(colQB) || varKopieBehalteR, q.RgReihenfolge, Coalesce(Max(Filter(colK, BereichID = varZielB), RgReihenfolge), 0) + i.Value * 10), Hinweis: q.Hinweis, Aktiv: true, QuelleID: q.ID}).ID, 0))}\n                    )\n                )\n            )\n        )\n    );\n    ClearCollect(colMapP,\n        With({qs: Sort(colQP, RgReihenfolge * 1000000 + ID)},\n            ForAll(Sequence(CountRows(qs)) As i,\n                With({q: Index(qs, i.Value)},\n                    With({ziel: If(IsEmpty(colQK), varZielK, Coalesce(LookUp(colMapK, Alt = q.KategorieID).Neu, 0))},\n                        {Alt: q.ID, BedAlt: Coalesce(q.BedingungPunkt, 0), BedWert: Coalesce(q.BedingungWert, \"\"), VglAlt: Coalesce(q.VergleichPunkt, 0), Ziel: ziel,\n                         Neu: If(ziel = 0, 0, IfError(Patch(RG_Pruefpunkte, Defaults(RG_Pruefpunkte), {Title: Left(q.Title & If(IsEmpty(colQK), varKopieZusatz, \"\"), 255), KategorieID: ziel, RundgangID: varZielR, Fassung: varZielF, RgReihenfolge: If(!IsEmpty(colQK) || varKopieBehalteR, q.RgReihenfolge, Coalesce(Max(Filter(colP, KategorieID = varZielK), RgReihenfolge), 0) + i.Value * 10), Aktiv: true, QuelleID: q.ID, Eingabetyp: {Value: Coalesce(q.Eingabetyp.Value, \"IONIO\")}, Pflicht: Coalesce(q.Pflicht, false), Auswahlwerte: q.Auswahlwerte, Einheit: q.Einheit, MinWert: q.MinWert, MaxWert: q.MaxWert, Hinweis: q.Hinweis, FotoMoeglich: Coalesce(q.FotoMoeglich, false), Foto: {Value: fnFotoWert(q.Foto.Value, Coalesce(q.FotoMoeglich, false))}, KommentarPflicht: Coalesce(q.KommentarPflicht, false), Grenzmodus: {Value: fnGrenzmodus(q.Grenzmodus.Value)}, BedingungPunkt: 0, BedingungWert: \"\", HinweisBildID: Coalesce(q.HinweisBildID, 0), Abschnitt: Coalesce(q.Abschnitt, \"\"), Kritisch: Coalesce(q.Kritisch, false), KritischText: Coalesce(q.KritischText, \"\"), Ansprechpartner: Coalesce(q.Ansprechpartner, \"\"), Rueckfrage: Coalesce(q.Rueckfrage, false), RueckfrageText: Coalesce(q.RueckfrageText, \"\"), TextIO: Coalesce(q.TextIO, \"\"), TextNIO: Coalesce(q.TextNIO, \"\"), TextAusserhalb: Coalesce(q.TextAusserhalb, \"\"), TextBegruendet: Coalesce(q.TextBegruendet, \"\"), TextUnzulaessig: Coalesce(q.TextUnzulaessig, \"\"), NichtMessbar: Coalesce(q.NichtMessbar, false), AbwMax: q.AbwMax, AbwProzent: Coalesce(q.AbwProzent, false), NurSteigend: Coalesce(q.NurSteigend, false), VergleichPunkt: 0, VergleichTol: q.VergleichTol, AnleitungID: Coalesce(q.AnleitungID, 0), ZugangscodeID: Coalesce(q.ZugangscodeID, 0)}).ID, 0))}\n                    )\n                )\n            )\n        )\n    );\n    ClearCollect(colBedErg,\n        ForAll(Filter(colMapP, BedAlt <> 0 && Neu <> 0) As m,\n            With({a: LookUp(colMapP As m2, m2.Alt = m.BedAlt)},\n                With({neuA: If(!IsBlank(a) && a.Ziel = m.Ziel, a.Neu, IsBlank(a) && LookUp(colP As p0, p0.ID = m.BedAlt).KategorieID = m.Ziel, m.BedAlt, 0)},\n                    {Ok: If(neuA = 0, true, !IsError(Patch(RG_Pruefpunkte, LookUp(RG_Pruefpunkte, ID = m.Neu), {BedingungPunkt: neuA, BedingungWert: m.BedWert})))}\n                )\n            )\n        )\n    );\n    ClearCollect(colVglErg,\n        ForAll(Filter(colMapP, VglAlt <> 0 && Neu <> 0) As m,\n            With({a: LookUp(colMapP As m2, m2.Alt = m.VglAlt)},\n                With({neuA: If(!IsBlank(a) && a.Ziel = m.Ziel, a.Neu, IsBlank(a) && LookUp(colP As p0, p0.ID = m.VglAlt).KategorieID = m.Ziel, m.VglAlt, 0)},\n                    {Ok: If(neuA = 0, true, !IsError(Patch(RG_Pruefpunkte, LookUp(RG_Pruefpunkte, ID = m.Neu), {VergleichPunkt: neuA})))}\n                )\n            )\n        )\n    );\n    Set(varKopieFehler, CountRows(Filter(colMapB, Neu = 0)) + CountRows(Filter(colMapK, Neu = 0)) + CountRows(Filter(colMapP, Neu = 0)) + CountRows(Filter(colBedErg, !Ok)) + CountRows(Filter(colVglErg, !Ok)));\n    If(varKopieFehler > 0 && varKopieNach = \"laden\",\n        If(Coalesce(LookUp(RG_Rundgaenge, ID = varZielR).Fassung, 0) = 0 || varZielF <> fnAktiveFassung(LookUp(RG_Rundgaenge, ID = varZielR).Fassung),\n            Remove(RG_Pruefpunkte, Filter(RG_Pruefpunkte, RundgangID = varZielR && Fassung = varZielF));\n            Remove(RG_Kategorien, Filter(RG_Kategorien, RundgangID = varZielR && Fassung = varZielF));\n            Remove(RG_Bereiche, Filter(RG_Bereiche, RundgangID = varZielR && Fassung = varZielF))\n        );\n        If(Coalesce(LookUp(RG_Rundgaenge, ID = varZielR).Fassung, 0) > 0 && varZielF <> fnAktiveFassung(LookUp(RG_Rundgaenge, ID = varZielR).Fassung),\n            If(IsError(Patch(RG_Rundgaenge, LookUp(RG_Rundgaenge, ID = varZielR), {EntwurfFassung: 0, EntwurfVon: \"\"})), Set(varPatchFehler, true))\n        );\n        Notify(\"Kopieren fehlgeschlagen (\" & varKopieFehler & \" Teile fehlen). Der Entwurf wurde zurückgenommen. Bitte erneut versuchen.\", NotificationType.Error);\n        Set(varJob, \"zurueck\"),\n        varKopieFehler > 0,\n        Notify(\"Kopieren unvollständig: \" & varKopieFehler & \" Teile fehlen. Bitte die Gliederung prüfen.\", NotificationType.Error);\n        Set(varJob, varKopieNach),\n        Notify(\"Kopiert: \" & CountRows(colMapP) & \" Prüfpunkte.\", NotificationType.Success);\n        Set(varJob, varKopieNach)\n    )\n);\nIf(varJob = \"laden\",\n    Set(varLadeText, \"Rundgang wird geladen …\");\n    Concurrent(Refresh(RG_Rundgaenge), Refresh(RG_Bereiche), Refresh(RG_Kategorien), Refresh(RG_Pruefpunkte), Refresh(RG_Plan));\n    Set(varRg, LookUp(RG_Rundgaenge, ID = varRgID));\n    Set(varIstVorlage, fnStatus(varRg.Status, varRg.Aktiv) = \"Vorlage\");\n    Concurrent(\n        ClearCollect(colB, Filter(RG_Bereiche, RundgangID = varRgID && Fassung = varFassung)),\n        ClearCollect(colK, Filter(RG_Kategorien, RundgangID = varRgID && Fassung = varFassung)),\n        ClearCollect(colP, Filter(RG_Pruefpunkte, RundgangID = varRgID && Fassung = varFassung))\n    );\n    ClearCollect(colPlanR, Filter(RG_Plan, RundgangID = varRgID));\n    Refresh(RG_Anleitungen);\n    ClearCollect(colAnlAktiv, ShowColumns(Filter(RG_Anleitungen, Aktiv = true), ID));\n    Set(varAktivRest, false);\n    If(varSchreibbar && !varIstVorlage && Coalesce(varRg.EntwurfFassung, 0) <> varFassung,\n        Set(varSchreibbar, false);\n        Notify(\"Dieser Entwurf ist nicht mehr offen. Er wird nur zum Lesen gezeigt.\", NotificationType.Warning)\n    );\n    If(varSchreibbar && !varIstVorlage && CountRows(Filter(colB, Coalesce(Aktiv, false))) > 0,\n        Set(varSchreibbar, false);\n        Set(varAktivRest, true);\n        Notify(\"Das Aktivieren dieser Fassung ist unvollständig. Bitte oben „Aktivieren …“ erneut tippen.\", NotificationType.Error)\n    );\n    If(!varSchreibbar && !varAktivRest,\n        RemoveIf(colB, !Coalesce(Aktiv, false));\n        RemoveIf(colK, !Coalesce(Aktiv, false));\n        RemoveIf(colP, !Coalesce(Aktiv, false));\n        RemoveIf(colK, IsBlank(LookUp(colB As b0, b0.ID = BereichID)));\n        RemoveIf(colP, IsBlank(LookUp(colK As k0, k0.ID = KategorieID)))\n    );\n    Set(varGespeichertText, \"\");\n    With({b1: First(Sort(colB, RgReihenfolge * 1000000 + ID))},\n        If(IsBlank(b1),\n            Set(varAuswahlEbene, 0);\n            Set(varAuswahlID, 0);\n            Set(varCtxB, 0);\n            Set(varCtxK, 0);\n            Set(varFrage, \"\");\n            Reset(txtBName);\n            Reset(txtKName);\n            Reset(ddKBereich);\n            Reset(txtPFrage);\n            Reset(txtPEinheit);\n            Reset(txtPMin);\n            Reset(txtPMax);\n            Reset(txtPWerte);\n            Reset(txtPHinweis);\n            Reset(ddPKategorie);\n            Reset(ddPBedA);\n            Reset(ddPBedW);\n            Reset(txtPAbschnitt);\n            Reset(txtPTextIO);\n            Reset(txtPTextNIO),\n            Set(varAuswahlEbene, 1);\n            Set(varAuswahlID, b1.ID);\n            Set(varCtxB, b1.ID);\n            Set(varCtxK, 0);\n            Set(varFrage, \"\");\n            Reset(txtBName);\n            Reset(txtKName);\n            Reset(ddKBereich);\n            Reset(txtPFrage);\n            Reset(txtPEinheit);\n            Reset(txtPMin);\n            Reset(txtPMax);\n            Reset(txtPWerte);\n            Reset(txtPHinweis);\n            Reset(ddPKategorie);\n            Reset(ddPBedA);\n            Reset(ddPBedW);\n            Reset(txtPAbschnitt);\n            Reset(txtPTextIO);\n            Reset(txtPTextNIO)\n        )\n    );\n    Set(varJob, \"\")\n);\nIf(varJob = \"auswahl\",\n    Concurrent(\n        ClearCollect(colB, Filter(RG_Bereiche, RundgangID = varRgID && Fassung = varFassung)),\n        ClearCollect(colK, Filter(RG_Kategorien, RundgangID = varRgID && Fassung = varFassung)),\n        ClearCollect(colP, Filter(RG_Pruefpunkte, RundgangID = varRgID && Fassung = varFassung))\n    );\n    If(!IsEmpty(colQB),\n        With({n: First(colMapB).Neu}, If(n > 0, Set(varAuswahlEbene, 1); Set(varAuswahlID, n); Set(varCtxB, n); Set(varCtxK, 0); Set(varFrage, \"\"); Reset(txtBName); Reset(txtKName); Reset(ddKBereich); Reset(txtPFrage); Reset(txtPEinheit); Reset(txtPMin); Reset(txtPMax); Reset(txtPWerte); Reset(txtPHinweis); Reset(ddPKategorie); Reset(ddPBedA); Reset(ddPBedW); Reset(txtPAbschnitt); Reset(txtPTextIO); Reset(txtPTextNIO))),\n        !IsEmpty(colQK),\n        With({n: First(colMapK).Neu}, If(n > 0, Set(varAuswahlEbene, 2); Set(varAuswahlID, n); Set(varCtxB, varZielB); Set(varCtxK, n); Set(varFrage, \"\"); Reset(txtBName); Reset(txtKName); Reset(ddKBereich); Reset(txtPFrage); Reset(txtPEinheit); Reset(txtPMin); Reset(txtPMax); Reset(txtPWerte); Reset(txtPHinweis); Reset(ddPKategorie); Reset(ddPBedA); Reset(ddPBedW); Reset(txtPAbschnitt); Reset(txtPTextIO); Reset(txtPTextNIO))),\n        With({n: First(colMapP).Neu}, If(n > 0, Set(varAuswahlEbene, 3); Set(varAuswahlID, n); Set(varCtxB, LookUp(colK, ID = varZielK).BereichID); Set(varCtxK, varZielK); Set(varFrage, \"\"); Reset(txtBName); Reset(txtKName); Reset(ddKBereich); Reset(txtPFrage); Reset(txtPEinheit); Reset(txtPMin); Reset(txtPMax); Reset(txtPWerte); Reset(txtPHinweis); Reset(ddPKategorie); Reset(ddPBedA); Reset(ddPBedW); Reset(txtPAbschnitt); Reset(txtPTextIO); Reset(txtPTextNIO)))\n    );\n    Set(varJob, \"\")\n);\nIf(varJob = \"aktivieren\",\n    Set(varLadeText, \"Fassung wird aktiviert …\");\n    Concurrent(Refresh(RG_Rundgaenge), Refresh(RG_Bereiche), Refresh(RG_Kategorien));\n    Set(varRg, LookUp(RG_Rundgaenge, ID = varRgID));\n    If(Coalesce(varRg.EntwurfFassung, 0) <> varFassung,\n        Notify(\"Dieser Entwurf wurde inzwischen schon aktiviert oder verworfen. Die Übersicht wird neu geladen.\", NotificationType.Error);\n        Set(varJob, \"zurueck\"),\n        ClearCollect(colAktB, Filter(RG_Bereiche, RundgangID = varRgID));\n        ClearCollect(colAktK, Filter(RG_Kategorien, RundgangID = varRgID));\n        ClearCollect(colAltB, Filter(colAktB, Coalesce(Aktiv, false) && Coalesce(Fassung, 0) <> varFassung));\n        ClearCollect(colAltK, Filter(colAktK, Coalesce(Aktiv, false) && Coalesce(Fassung, 0) <> varFassung));\n        ClearCollect(colNeuB, Filter(colAktB, Coalesce(Fassung, 0) = varFassung));\n        ClearCollect(colAktErg, ForAll(colAltB As b, {Ok: !IsError(Patch(RG_Bereiche, LookUp(RG_Bereiche, ID = b.ID), {Aktiv: false}))}));\n        Collect(colAktErg, ForAll(colAltK As k, {Ok: !IsError(Patch(RG_Kategorien, LookUp(RG_Kategorien, ID = k.ID), {Aktiv: false}))}));\n        Set(varPatchFehler, CountRows(Filter(colAktErg, !Ok)) > 0);\n        If(!varPatchFehler,\n            Collect(colAktErg, ForAll(colNeuB As b, {Ok: !IsError(Patch(RG_Bereiche, LookUp(RG_Bereiche, ID = b.ID), {Aktiv: true}))}));\n            Set(varPatchFehler, CountRows(Filter(colAktErg, !Ok)) > 0)\n        );\n        Refresh(RG_Bereiche);\n        ClearCollect(colAktB, Filter(RG_Bereiche, RundgangID = varRgID));\n        If(!varPatchFehler && CountRows(Filter(colAktB, Coalesce(Aktiv, false) && Coalesce(Fassung, 0) <> varFassung)) = 0 && CountRows(Filter(colAktB, Coalesce(Aktiv, false) && Coalesce(Fassung, 0) = varFassung)) = CountRows(colNeuB),\n            If(IsError(Patch(RG_Rundgaenge, LookUp(RG_Rundgaenge, ID = varRgID), {Fassung: varFassung, EntwurfFassung: 0, EntwurfVon: \"\", Status: \"Aktiv\", Aktiv: true})), Set(varPatchFehler, true)),\n            Set(varPatchFehler, true)\n        );\n        If(varPatchFehler,\n            Notify(\"Aktivieren unvollständig. Bitte noch einmal „Aktivieren …“ tippen – das ist gefahrlos.\", NotificationType.Error);\n            Set(varSchreibbar, false);\n            Set(varAktivRest, true);\n            Set(varJob, \"\"),\n            Notify(\"Fassung \" & varFassung & \" ist aktiv. Laufende Rundgänge von heute werden mit der alten Fassung beendet.\", NotificationType.Success);\n            Set(varJob, \"zurueck\")\n        )\n    )\n);\nIf(varJob = \"zurueck\",\n    Set(varJob, \"\");\n    Set(varIsLoading, false);\n    Navigate(scrListe, ScreenTransition.None)\n);\nSet(varIsLoading, false)",
+      "nachher": "Set(varArbeitStart, false);\nSet(varIsLoading, true);\nIf(varJob = \"vorbereiten\",\n    Set(varLadeText, \"Rundgang wird für den Builder vorbereitet …\");\n    Concurrent(Refresh(RG_Rundgaenge), Refresh(RG_Bereiche), Refresh(RG_Kategorien), Refresh(RG_Pruefpunkte));\n    Set(varRg, LookUp(RG_Rundgaenge, ID = varRgID));\n    ClearCollect(colVbB, Filter(RG_Bereiche, RundgangID = varRgID));\n    Clear(colVbK);\n    ForAll(colVbB As b, Collect(colVbK, Filter(RG_Kategorien, BereichID = b.ID)));\n    Clear(colVbP);\n    ForAll(colVbK As k, Collect(colVbP, Filter(RG_Pruefpunkte, KategorieID = k.ID)));\n    ClearCollect(colVbErg, ForAll(Filter(colVbB, IsBlank(Fassung)) As b, {Ok: !IsError(Patch(RG_Bereiche, LookUp(RG_Bereiche, ID = b.ID), {Fassung: 1, QuelleID: 0}))}));\n    Collect(colVbErg, ForAll(Filter(colVbK, IsBlank(Fassung) || IsBlank(RundgangID)) As k, {Ok: !IsError(Patch(RG_Kategorien, LookUp(RG_Kategorien, ID = k.ID), {Fassung: 1, RundgangID: varRgID, QuelleID: 0}))}));\n    Collect(colVbErg, ForAll(Filter(colVbP, IsBlank(Fassung) || IsBlank(RundgangID)) As p, {Ok: !IsError(Patch(RG_Pruefpunkte, LookUp(RG_Pruefpunkte, ID = p.ID), {Fassung: 1, RundgangID: varRgID, QuelleID: 0}))}));\n    Set(varPatchFehler, CountRows(Filter(colVbErg, !Ok)) > 0);\n    If(!varPatchFehler,\n        If(IsError(Patch(RG_Rundgaenge, LookUp(RG_Rundgaenge, ID = varRgID), {Fassung: 1, EntwurfFassung: 0, EntwurfVon: \"\", Status: If(Coalesce(varRg.Aktiv, false), \"Aktiv\", \"Archiviert\")})), Set(varPatchFehler, true))\n    );\n    If(varPatchFehler,\n        Notify(\"Vorbereiten unvollständig. Bitte den Rundgang erneut öffnen (das ist gefahrlos).\", NotificationType.Error);\n        Set(varJob, \"zurueck\"),\n        Set(varFassung, 1);\n        Set(varJob, varNach);\n        Set(varNach, \"\")\n    )\n);\nIf(varJob = \"neueFassung\",\n    Set(varLadeText, \"Neue Fassung wird angelegt …\");\n    Concurrent(Refresh(RG_Rundgaenge), Refresh(RG_Bereiche), Refresh(RG_Kategorien), Refresh(RG_Pruefpunkte));\n    Set(varRg, LookUp(RG_Rundgaenge, ID = varRgID));\n    If(Coalesce(varRg.EntwurfFassung, 0) > 0,\n        Set(varFassung, varRg.EntwurfFassung);\n        Set(varSchreibbar, true);\n        Notify(\"Es gibt schon einen Entwurf – er wird geöffnet.\", NotificationType.Information);\n        Set(varJob, \"laden\"),\n        ClearCollect(colAlleB, Filter(RG_Bereiche, RundgangID = varRgID));\n        Set(varZielF, Max(Coalesce(Max(colAlleB, Coalesce(Fassung, 0)), 0), Coalesce(First(Sort(Filter(RG_Kategorien, RundgangID = varRgID), Fassung, SortOrder.Descending)).Fassung, 0), Coalesce(First(Sort(Filter(RG_Pruefpunkte, RundgangID = varRgID), Fassung, SortOrder.Descending)).Fassung, 0), fnAktiveFassung(varRg.Fassung)) + 1);\n        Set(varPatchFehler, false);\n        IfError(Patch(RG_Rundgaenge, LookUp(RG_Rundgaenge, ID = varRgID), {EntwurfFassung: varZielF, EntwurfVon: User().FullName}), Set(varPatchFehler, true));\n        If(varPatchFehler,\n            Notify(\"Die neue Fassung konnte nicht angelegt werden. Bitte erneut versuchen.\", NotificationType.Error);\n            Set(varJob, \"zurueck\"),\n            ClearCollect(colQB, Filter(colAlleB, Coalesce(Fassung, 0) = fnAktiveFassung(varRg.Fassung)));\n            ClearCollect(colQK, Filter(RG_Kategorien, RundgangID = varRgID && Fassung = fnAktiveFassung(varRg.Fassung)));\n            ClearCollect(colQP, Filter(RG_Pruefpunkte, RundgangID = varRgID && Fassung = fnAktiveFassung(varRg.Fassung)));\n            RemoveIf(colQB, !Coalesce(Aktiv, false));\n            RemoveIf(colQK, !Coalesce(Aktiv, false));\n            RemoveIf(colQP, !Coalesce(Aktiv, false));\n            RemoveIf(colQK, IsBlank(LookUp(colQB As b0, b0.ID = BereichID)));\n            RemoveIf(colQP, IsBlank(LookUp(colQK As k0, k0.ID = KategorieID)));\n            Set(varZielR, varRgID);\n            Set(varZielB, 0);\n            Set(varZielK, 0);\n            Set(varZielBAktiv, false);\n            Set(varKopieBehalteR, true);\n            Set(varKopieZusatz, \"\");\n            Set(varFassung, varZielF);\n            Set(varSchreibbar, true);\n            Set(varKopieNach, \"laden\");\n            Set(varJob, \"kopie\")\n        )\n    )\n);\nIf(varJob = \"quelle\",\n    Set(varLadeText, \"Rundgang wird kopiert …\");\n    Concurrent(\n        ClearCollect(colQB, Filter(RG_Bereiche, RundgangID = varQuelleR && Fassung = varQuelleF)),\n        ClearCollect(colQK, Filter(RG_Kategorien, RundgangID = varQuelleR && Fassung = varQuelleF)),\n        ClearCollect(colQP, Filter(RG_Pruefpunkte, RundgangID = varQuelleR && Fassung = varQuelleF))\n    );\n    If(varQuelleNurAktiv,\n        RemoveIf(colQB, !Coalesce(Aktiv, false));\n        RemoveIf(colQK, !Coalesce(Aktiv, false));\n        RemoveIf(colQP, !Coalesce(Aktiv, false));\n        RemoveIf(colQK, IsBlank(LookUp(colQB As b0, b0.ID = BereichID)));\n        RemoveIf(colQP, IsBlank(LookUp(colQK As k0, k0.ID = KategorieID)))\n    );\n    Set(varZielB, 0);\n    Set(varZielK, 0);\n    Set(varZielBAktiv, false);\n    Set(varKopieBehalteR, true);\n    Set(varKopieZusatz, \"\");\n    Set(varKopieNach, \"laden\");\n    Set(varJob, \"kopie\")\n);\nIf(varJob = \"kopie\",\n    Set(varLadeText, \"Wird kopiert …\");\n    ClearCollect(colMapB,\n        With({qs: Sort(colQB, RgReihenfolge * 1000000 + ID)},\n            ForAll(Sequence(CountRows(qs)) As i,\n                With({q: Index(qs, i.Value)},\n                    {Alt: q.ID,\n                     Neu: IfError(Patch(RG_Bereiche, Defaults(RG_Bereiche), {Title: Left(q.Title & varKopieZusatz, 255), RundgangID: varZielR, Fassung: varZielF, RgReihenfolge: If(varKopieBehalteR, q.RgReihenfolge, Coalesce(Max(colB, RgReihenfolge), 0) + i.Value * 10), Hinweis: q.Hinweis, Aktiv: varZielBAktiv, QuelleID: q.ID, Ausblenden: Coalesce(q.Ausblenden, false)}).ID, 0)}\n                )\n            )\n        )\n    );\n    ClearCollect(colMapK,\n        With({qs: Sort(colQK, RgReihenfolge * 1000000 + ID)},\n            ForAll(Sequence(CountRows(qs)) As i,\n                With({q: Index(qs, i.Value)},\n                    With({ziel: If(IsEmpty(colQB), varZielB, Coalesce(LookUp(colMapB, Alt = q.BereichID).Neu, 0))},\n                        {Alt: q.ID,\n                         Neu: If(ziel = 0, 0, IfError(Patch(RG_Kategorien, Defaults(RG_Kategorien), {Title: Left(q.Title & If(IsEmpty(colQB), varKopieZusatz, \"\"), 255), BereichID: ziel, RundgangID: varZielR, Fassung: varZielF, RgReihenfolge: If(!IsEmpty(colQB) || varKopieBehalteR, q.RgReihenfolge, Coalesce(Max(Filter(colK, BereichID = varZielB), RgReihenfolge), 0) + i.Value * 10), Hinweis: q.Hinweis, Aktiv: true, QuelleID: q.ID}).ID, 0))}\n                    )\n                )\n            )\n        )\n    );\n    ClearCollect(colMapP,\n        With({qs: Sort(colQP, RgReihenfolge * 1000000 + ID)},\n            ForAll(Sequence(CountRows(qs)) As i,\n                With({q: Index(qs, i.Value)},\n                    With({ziel: If(IsEmpty(colQK), varZielK, Coalesce(LookUp(colMapK, Alt = q.KategorieID).Neu, 0))},\n                        {Alt: q.ID, BedAlt: Coalesce(q.BedingungPunkt, 0), BedWert: Coalesce(q.BedingungWert, \"\"), VglAlt: Coalesce(q.VergleichPunkt, 0), Ziel: ziel,\n                         Neu: If(ziel = 0, 0, IfError(Patch(RG_Pruefpunkte, Defaults(RG_Pruefpunkte), {Title: Left(q.Title & If(IsEmpty(colQK), varKopieZusatz, \"\"), 255), KategorieID: ziel, RundgangID: varZielR, Fassung: varZielF, RgReihenfolge: If(!IsEmpty(colQK) || varKopieBehalteR, q.RgReihenfolge, Coalesce(Max(Filter(colP, KategorieID = varZielK), RgReihenfolge), 0) + i.Value * 10), Aktiv: true, QuelleID: q.ID, Eingabetyp: {Value: Coalesce(q.Eingabetyp.Value, \"IONIO\")}, Pflicht: Coalesce(q.Pflicht, false), Auswahlwerte: q.Auswahlwerte, Einheit: q.Einheit, MinWert: q.MinWert, MaxWert: q.MaxWert, Hinweis: q.Hinweis, FotoMoeglich: Coalesce(q.FotoMoeglich, false), Foto: {Value: fnFotoWert(q.Foto.Value, Coalesce(q.FotoMoeglich, false))}, KommentarPflicht: Coalesce(q.KommentarPflicht, false), Grenzmodus: {Value: fnGrenzmodus(q.Grenzmodus.Value)}, BedingungPunkt: 0, BedingungWert: \"\", HinweisBildID: Coalesce(q.HinweisBildID, 0), Abschnitt: Coalesce(q.Abschnitt, \"\"), Kritisch: Coalesce(q.Kritisch, false), KritischText: Coalesce(q.KritischText, \"\"), Ansprechpartner: Coalesce(q.Ansprechpartner, \"\"), Rueckfrage: Coalesce(q.Rueckfrage, false), RueckfrageText: Coalesce(q.RueckfrageText, \"\"), TextIO: Coalesce(q.TextIO, \"\"), TextNIO: Coalesce(q.TextNIO, \"\"), TextAusserhalb: Coalesce(q.TextAusserhalb, \"\"), TextBegruendet: Coalesce(q.TextBegruendet, \"\"), TextUnzulaessig: Coalesce(q.TextUnzulaessig, \"\"), StationID: Coalesce(q.StationID, 0), RoutenNr: Coalesce(q.RoutenNr, 0), NichtMessbar: Coalesce(q.NichtMessbar, false), AbwMax: q.AbwMax, AbwProzent: Coalesce(q.AbwProzent, false), NurSteigend: Coalesce(q.NurSteigend, false), VergleichPunkt: 0, VergleichTol: q.VergleichTol, AnleitungID: Coalesce(q.AnleitungID, 0), ZugangscodeID: Coalesce(q.ZugangscodeID, 0)}).ID, 0))}\n                    )\n                )\n            )\n        )\n    );\n    ClearCollect(colBedErg,\n        ForAll(Filter(colMapP, BedAlt <> 0 && Neu <> 0) As m,\n            With({a: LookUp(colMapP As m2, m2.Alt = m.BedAlt)},\n                With({neuA: If(!IsBlank(a) && a.Ziel = m.Ziel, a.Neu, IsBlank(a) && LookUp(colP As p0, p0.ID = m.BedAlt).KategorieID = m.Ziel, m.BedAlt, 0)},\n                    {Ok: If(neuA = 0, true, !IsError(Patch(RG_Pruefpunkte, LookUp(RG_Pruefpunkte, ID = m.Neu), {BedingungPunkt: neuA, BedingungWert: m.BedWert})))}\n                )\n            )\n        )\n    );\n    ClearCollect(colVglErg,\n        ForAll(Filter(colMapP, VglAlt <> 0 && Neu <> 0) As m,\n            With({a: LookUp(colMapP As m2, m2.Alt = m.VglAlt)},\n                With({neuA: If(!IsBlank(a) && a.Ziel = m.Ziel, a.Neu, IsBlank(a) && LookUp(colP As p0, p0.ID = m.VglAlt).KategorieID = m.Ziel, m.VglAlt, 0)},\n                    {Ok: If(neuA = 0, true, !IsError(Patch(RG_Pruefpunkte, LookUp(RG_Pruefpunkte, ID = m.Neu), {VergleichPunkt: neuA})))}\n                )\n            )\n        )\n    );\n    Set(varKopieFehler, CountRows(Filter(colMapB, Neu = 0)) + CountRows(Filter(colMapK, Neu = 0)) + CountRows(Filter(colMapP, Neu = 0)) + CountRows(Filter(colBedErg, !Ok)) + CountRows(Filter(colVglErg, !Ok)));\n    If(varKopieFehler > 0 && varKopieNach = \"laden\",\n        If(Coalesce(LookUp(RG_Rundgaenge, ID = varZielR).Fassung, 0) = 0 || varZielF <> fnAktiveFassung(LookUp(RG_Rundgaenge, ID = varZielR).Fassung),\n            Remove(RG_Pruefpunkte, Filter(RG_Pruefpunkte, RundgangID = varZielR && Fassung = varZielF));\n            Remove(RG_Kategorien, Filter(RG_Kategorien, RundgangID = varZielR && Fassung = varZielF));\n            Remove(RG_Bereiche, Filter(RG_Bereiche, RundgangID = varZielR && Fassung = varZielF))\n        );\n        If(Coalesce(LookUp(RG_Rundgaenge, ID = varZielR).Fassung, 0) > 0 && varZielF <> fnAktiveFassung(LookUp(RG_Rundgaenge, ID = varZielR).Fassung),\n            If(IsError(Patch(RG_Rundgaenge, LookUp(RG_Rundgaenge, ID = varZielR), {EntwurfFassung: 0, EntwurfVon: \"\"})), Set(varPatchFehler, true))\n        );\n        Notify(\"Kopieren fehlgeschlagen (\" & varKopieFehler & \" Teile fehlen). Der Entwurf wurde zurückgenommen. Bitte erneut versuchen.\", NotificationType.Error);\n        Set(varJob, \"zurueck\"),\n        varKopieFehler > 0,\n        Notify(\"Kopieren unvollständig: \" & varKopieFehler & \" Teile fehlen. Bitte die Gliederung prüfen.\", NotificationType.Error);\n        Set(varJob, varKopieNach),\n        Notify(\"Kopiert: \" & CountRows(colMapP) & \" Prüfpunkte.\", NotificationType.Success);\n        Set(varJob, varKopieNach)\n    )\n);\nIf(varJob = \"laden\",\n    Set(varLadeText, \"Rundgang wird geladen …\");\n    Concurrent(Refresh(RG_Rundgaenge), Refresh(RG_Bereiche), Refresh(RG_Kategorien), Refresh(RG_Pruefpunkte), Refresh(RG_Plan));\n    Set(varRg, LookUp(RG_Rundgaenge, ID = varRgID));\n    Set(varIstVorlage, fnStatus(varRg.Status, varRg.Aktiv) = \"Vorlage\");\n    Concurrent(\n        ClearCollect(colB, Filter(RG_Bereiche, RundgangID = varRgID && Fassung = varFassung)),\n        ClearCollect(colK, Filter(RG_Kategorien, RundgangID = varRgID && Fassung = varFassung)),\n        ClearCollect(colP, Filter(RG_Pruefpunkte, RundgangID = varRgID && Fassung = varFassung))\n    );\n    ClearCollect(colPlanR, Filter(RG_Plan, RundgangID = varRgID));\n    Refresh(RG_Anleitungen);\n    ClearCollect(colAnlAktiv, ShowColumns(Filter(RG_Anleitungen, Aktiv = true), ID));\n    Set(varAktivRest, false);\n    If(varSchreibbar && !varIstVorlage && Coalesce(varRg.EntwurfFassung, 0) <> varFassung,\n        Set(varSchreibbar, false);\n        Notify(\"Dieser Entwurf ist nicht mehr offen. Er wird nur zum Lesen gezeigt.\", NotificationType.Warning)\n    );\n    If(varSchreibbar && !varIstVorlage && CountRows(Filter(colB, Coalesce(Aktiv, false))) > 0,\n        Set(varSchreibbar, false);\n        Set(varAktivRest, true);\n        Notify(\"Das Aktivieren dieser Fassung ist unvollständig. Bitte oben „Aktivieren …“ erneut tippen.\", NotificationType.Error)\n    );\n    If(!varSchreibbar && !varAktivRest,\n        RemoveIf(colB, !Coalesce(Aktiv, false));\n        RemoveIf(colK, !Coalesce(Aktiv, false));\n        RemoveIf(colP, !Coalesce(Aktiv, false));\n        RemoveIf(colK, IsBlank(LookUp(colB As b0, b0.ID = BereichID)));\n        RemoveIf(colP, IsBlank(LookUp(colK As k0, k0.ID = KategorieID)))\n    );\n    Set(varGespeichertText, \"\");\n    With({b1: First(Sort(colB, RgReihenfolge * 1000000 + ID))},\n        If(IsBlank(b1),\n            Set(varAuswahlEbene, 0);\n            Set(varAuswahlID, 0);\n            Set(varCtxB, 0);\n            Set(varCtxK, 0);\n            Set(varFrage, \"\");\n            Reset(txtBName);\n            Reset(txtKName);\n            Reset(ddKBereich);\n            Reset(txtPFrage);\n            Reset(txtPEinheit);\n            Reset(txtPMin);\n            Reset(txtPMax);\n            Reset(txtPWerte);\n            Reset(txtPHinweis);\n            Reset(ddPKategorie);\n            Reset(ddPBedA);\n            Reset(ddPBedW);\n            Reset(txtPAbschnitt);\n            Reset(txtPTextIO);\n            Reset(txtPTextNIO),\n            Set(varAuswahlEbene, 1);\n            Set(varAuswahlID, b1.ID);\n            Set(varCtxB, b1.ID);\n            Set(varCtxK, 0);\n            Set(varFrage, \"\");\n            Reset(txtBName);\n            Reset(txtKName);\n            Reset(ddKBereich);\n            Reset(txtPFrage);\n            Reset(txtPEinheit);\n            Reset(txtPMin);\n            Reset(txtPMax);\n            Reset(txtPWerte);\n            Reset(txtPHinweis);\n            Reset(ddPKategorie);\n            Reset(ddPBedA);\n            Reset(ddPBedW);\n            Reset(txtPAbschnitt);\n            Reset(txtPTextIO);\n            Reset(txtPTextNIO)\n        )\n    );\n    Set(varJob, \"\")\n);\nIf(varJob = \"auswahl\",\n    Concurrent(\n        ClearCollect(colB, Filter(RG_Bereiche, RundgangID = varRgID && Fassung = varFassung)),\n        ClearCollect(colK, Filter(RG_Kategorien, RundgangID = varRgID && Fassung = varFassung)),\n        ClearCollect(colP, Filter(RG_Pruefpunkte, RundgangID = varRgID && Fassung = varFassung))\n    );\n    If(!IsEmpty(colQB),\n        With({n: First(colMapB).Neu}, If(n > 0, Set(varAuswahlEbene, 1); Set(varAuswahlID, n); Set(varCtxB, n); Set(varCtxK, 0); Set(varFrage, \"\"); Reset(txtBName); Reset(txtKName); Reset(ddKBereich); Reset(txtPFrage); Reset(txtPEinheit); Reset(txtPMin); Reset(txtPMax); Reset(txtPWerte); Reset(txtPHinweis); Reset(ddPKategorie); Reset(ddPBedA); Reset(ddPBedW); Reset(txtPAbschnitt); Reset(txtPTextIO); Reset(txtPTextNIO))),\n        !IsEmpty(colQK),\n        With({n: First(colMapK).Neu}, If(n > 0, Set(varAuswahlEbene, 2); Set(varAuswahlID, n); Set(varCtxB, varZielB); Set(varCtxK, n); Set(varFrage, \"\"); Reset(txtBName); Reset(txtKName); Reset(ddKBereich); Reset(txtPFrage); Reset(txtPEinheit); Reset(txtPMin); Reset(txtPMax); Reset(txtPWerte); Reset(txtPHinweis); Reset(ddPKategorie); Reset(ddPBedA); Reset(ddPBedW); Reset(txtPAbschnitt); Reset(txtPTextIO); Reset(txtPTextNIO))),\n        With({n: First(colMapP).Neu}, If(n > 0, Set(varAuswahlEbene, 3); Set(varAuswahlID, n); Set(varCtxB, LookUp(colK, ID = varZielK).BereichID); Set(varCtxK, varZielK); Set(varFrage, \"\"); Reset(txtBName); Reset(txtKName); Reset(ddKBereich); Reset(txtPFrage); Reset(txtPEinheit); Reset(txtPMin); Reset(txtPMax); Reset(txtPWerte); Reset(txtPHinweis); Reset(ddPKategorie); Reset(ddPBedA); Reset(ddPBedW); Reset(txtPAbschnitt); Reset(txtPTextIO); Reset(txtPTextNIO)))\n    );\n    Set(varJob, \"\")\n);\nIf(varJob = \"aktivieren\",\n    Set(varLadeText, \"Fassung wird aktiviert …\");\n    Concurrent(Refresh(RG_Rundgaenge), Refresh(RG_Bereiche), Refresh(RG_Kategorien));\n    Set(varRg, LookUp(RG_Rundgaenge, ID = varRgID));\n    If(Coalesce(varRg.EntwurfFassung, 0) <> varFassung,\n        Notify(\"Dieser Entwurf wurde inzwischen schon aktiviert oder verworfen. Die Übersicht wird neu geladen.\", NotificationType.Error);\n        Set(varJob, \"zurueck\"),\n        ClearCollect(colAktB, Filter(RG_Bereiche, RundgangID = varRgID));\n        ClearCollect(colAktK, Filter(RG_Kategorien, RundgangID = varRgID));\n        ClearCollect(colAltB, Filter(colAktB, Coalesce(Aktiv, false) && Coalesce(Fassung, 0) <> varFassung));\n        ClearCollect(colAltK, Filter(colAktK, Coalesce(Aktiv, false) && Coalesce(Fassung, 0) <> varFassung));\n        ClearCollect(colNeuB, Filter(colAktB, Coalesce(Fassung, 0) = varFassung));\n        ClearCollect(colAktErg, ForAll(colAltB As b, {Ok: !IsError(Patch(RG_Bereiche, LookUp(RG_Bereiche, ID = b.ID), {Aktiv: false}))}));\n        Collect(colAktErg, ForAll(colAltK As k, {Ok: !IsError(Patch(RG_Kategorien, LookUp(RG_Kategorien, ID = k.ID), {Aktiv: false}))}));\n        Set(varPatchFehler, CountRows(Filter(colAktErg, !Ok)) > 0);\n        If(!varPatchFehler,\n            Collect(colAktErg, ForAll(colNeuB As b, {Ok: !IsError(Patch(RG_Bereiche, LookUp(RG_Bereiche, ID = b.ID), {Aktiv: true}))}));\n            Set(varPatchFehler, CountRows(Filter(colAktErg, !Ok)) > 0)\n        );\n        Refresh(RG_Bereiche);\n        ClearCollect(colAktB, Filter(RG_Bereiche, RundgangID = varRgID));\n        If(!varPatchFehler && CountRows(Filter(colAktB, Coalesce(Aktiv, false) && Coalesce(Fassung, 0) <> varFassung)) = 0 && CountRows(Filter(colAktB, Coalesce(Aktiv, false) && Coalesce(Fassung, 0) = varFassung)) = CountRows(colNeuB),\n            If(IsError(Patch(RG_Rundgaenge, LookUp(RG_Rundgaenge, ID = varRgID), {Fassung: varFassung, EntwurfFassung: 0, EntwurfVon: \"\", Status: \"Aktiv\", Aktiv: true})), Set(varPatchFehler, true)),\n            Set(varPatchFehler, true)\n        );\n        If(varPatchFehler,\n            Notify(\"Aktivieren unvollständig. Bitte noch einmal „Aktivieren …“ tippen – das ist gefahrlos.\", NotificationType.Error);\n            Set(varSchreibbar, false);\n            Set(varAktivRest, true);\n            Set(varJob, \"\"),\n            Notify(\"Fassung \" & varFassung & \" ist aktiv. Laufende Rundgänge von heute werden mit der alten Fassung beendet.\", NotificationType.Success);\n            Set(varJob, \"zurueck\")\n        )\n    )\n);\nIf(varJob = \"zurueck\",\n    Set(varJob, \"\");\n    Set(varIsLoading, false);\n    Navigate(scrListe, ScreenTransition.None)\n);\nSet(varIsLoading, false)"
+     },
+     {
+      "key": "galAkt.Items",
+      "schritt": "39.9",
+      "vorher": "Ungroup(\n    Table(\n        {T: ForAll(Filter(colP As p, IsBlank(LookUp(colAltP As a, a.ID = p.QuelleID))) As p, {Art: \"neu\", Text: p.Title})},\n        {T: ForAll(Filter(colP As p, With({a: LookUp(colAltP As a0, a0.ID = p.QuelleID)}, !IsBlank(a) && (p.Title <> a.Title || Coalesce(p.Eingabetyp.Value, \"\") <> Coalesce(a.Eingabetyp.Value, \"\") || Coalesce(p.Pflicht, false) <> Coalesce(a.Pflicht, false) || Coalesce(p.Auswahlwerte, \"\") <> Coalesce(a.Auswahlwerte, \"\") || Coalesce(p.Einheit, \"\") <> Coalesce(a.Einheit, \"\") || Coalesce(p.MinWert, -999999) <> Coalesce(a.MinWert, -999999) || Coalesce(p.MaxWert, -999999) <> Coalesce(a.MaxWert, -999999) || Coalesce(p.Hinweis, \"\") <> Coalesce(a.Hinweis, \"\") || fnFotoWert(p.Foto.Value, Coalesce(p.FotoMoeglich, false)) <> fnFotoWert(a.Foto.Value, Coalesce(a.FotoMoeglich, false)) || Coalesce(p.KommentarPflicht, false) <> Coalesce(a.KommentarPflicht, false) || fnGrenzmodus(p.Grenzmodus.Value) <> fnGrenzmodus(a.Grenzmodus.Value) || Coalesce(p.BedingungWert, \"\") <> Coalesce(a.BedingungWert, \"\") || Coalesce(LookUp(colP As b0, b0.ID = p.BedingungPunkt).QuelleID, 0) <> Coalesce(a.BedingungPunkt, 0) || Coalesce(p.HinweisBildID, 0) <> Coalesce(a.HinweisBildID, 0) || Coalesce(LookUp(colK As k0, k0.ID = p.KategorieID).QuelleID, 0) <> a.KategorieID || Trim(Coalesce(p.Abschnitt, \"\")) <> Trim(Coalesce(a.Abschnitt, \"\")) || Coalesce(p.Kritisch, false) <> Coalesce(a.Kritisch, false) || Coalesce(p.KritischText, \"\") <> Coalesce(a.KritischText, \"\") || Coalesce(p.Ansprechpartner, \"\") <> Coalesce(a.Ansprechpartner, \"\") || Coalesce(p.Rueckfrage, false) <> Coalesce(a.Rueckfrage, false) || Coalesce(p.RueckfrageText, \"\") <> Coalesce(a.RueckfrageText, \"\") || Coalesce(p.TextIO, \"\") <> Coalesce(a.TextIO, \"\") || Coalesce(p.TextNIO, \"\") <> Coalesce(a.TextNIO, \"\") || Coalesce(p.TextAusserhalb, \"\") <> Coalesce(a.TextAusserhalb, \"\") || Coalesce(p.TextBegruendet, \"\") <> Coalesce(a.TextBegruendet, \"\") || Coalesce(p.TextUnzulaessig, \"\") <> Coalesce(a.TextUnzulaessig, \"\") || Coalesce(p.NichtMessbar, false) <> Coalesce(a.NichtMessbar, false) || Coalesce(p.AbwMax, -999999) <> Coalesce(a.AbwMax, -999999) || Coalesce(p.AbwProzent, false) <> Coalesce(a.AbwProzent, false) || Coalesce(p.NurSteigend, false) <> Coalesce(a.NurSteigend, false) || Coalesce(p.VergleichTol, 0) <> Coalesce(a.VergleichTol, 0) || Coalesce(LookUp(colP As v0, v0.ID = p.VergleichPunkt).QuelleID, 0) <> Coalesce(a.VergleichPunkt, 0) || Coalesce(p.AnleitungID, 0) <> Coalesce(a.AnleitungID, 0) || Coalesce(p.ZugangscodeID, 0) <> Coalesce(a.ZugangscodeID, 0)))) As p, {Art: \"geändert\", Text: p.Title})},\n        {T: ForAll(Filter(colAltP As a, IsBlank(LookUp(colP As p, p.QuelleID = a.ID))) As a, {Art: \"entfernt\", Text: a.Title})}\n    ),\n    T\n)",
+      "nachher": "Ungroup(\n    Table(\n        {T: ForAll(Filter(colP As p, IsBlank(LookUp(colAltP As a, a.ID = p.QuelleID))) As p, {Art: \"neu\", Text: p.Title})},\n        {T: ForAll(Filter(colP As p, With({a: LookUp(colAltP As a0, a0.ID = p.QuelleID)}, !IsBlank(a) && (p.Title <> a.Title || Coalesce(p.Eingabetyp.Value, \"\") <> Coalesce(a.Eingabetyp.Value, \"\") || Coalesce(p.Pflicht, false) <> Coalesce(a.Pflicht, false) || Coalesce(p.Auswahlwerte, \"\") <> Coalesce(a.Auswahlwerte, \"\") || Coalesce(p.Einheit, \"\") <> Coalesce(a.Einheit, \"\") || Coalesce(p.MinWert, -999999) <> Coalesce(a.MinWert, -999999) || Coalesce(p.MaxWert, -999999) <> Coalesce(a.MaxWert, -999999) || Coalesce(p.Hinweis, \"\") <> Coalesce(a.Hinweis, \"\") || fnFotoWert(p.Foto.Value, Coalesce(p.FotoMoeglich, false)) <> fnFotoWert(a.Foto.Value, Coalesce(a.FotoMoeglich, false)) || Coalesce(p.KommentarPflicht, false) <> Coalesce(a.KommentarPflicht, false) || fnGrenzmodus(p.Grenzmodus.Value) <> fnGrenzmodus(a.Grenzmodus.Value) || Coalesce(p.BedingungWert, \"\") <> Coalesce(a.BedingungWert, \"\") || Coalesce(LookUp(colP As b0, b0.ID = p.BedingungPunkt).QuelleID, 0) <> Coalesce(a.BedingungPunkt, 0) || Coalesce(p.HinweisBildID, 0) <> Coalesce(a.HinweisBildID, 0) || Coalesce(LookUp(colK As k0, k0.ID = p.KategorieID).QuelleID, 0) <> a.KategorieID || Trim(Coalesce(p.Abschnitt, \"\")) <> Trim(Coalesce(a.Abschnitt, \"\")) || Coalesce(p.Kritisch, false) <> Coalesce(a.Kritisch, false) || Coalesce(p.KritischText, \"\") <> Coalesce(a.KritischText, \"\") || Coalesce(p.Ansprechpartner, \"\") <> Coalesce(a.Ansprechpartner, \"\") || Coalesce(p.Rueckfrage, false) <> Coalesce(a.Rueckfrage, false) || Coalesce(p.RueckfrageText, \"\") <> Coalesce(a.RueckfrageText, \"\") || Coalesce(p.TextIO, \"\") <> Coalesce(a.TextIO, \"\") || Coalesce(p.TextNIO, \"\") <> Coalesce(a.TextNIO, \"\") || Coalesce(p.TextAusserhalb, \"\") <> Coalesce(a.TextAusserhalb, \"\") || Coalesce(p.TextBegruendet, \"\") <> Coalesce(a.TextBegruendet, \"\") || Coalesce(p.TextUnzulaessig, \"\") <> Coalesce(a.TextUnzulaessig, \"\") || Coalesce(p.StationID, 0) <> Coalesce(a.StationID, 0) || Coalesce(p.RoutenNr, 0) <> Coalesce(a.RoutenNr, 0) || Coalesce(p.NichtMessbar, false) <> Coalesce(a.NichtMessbar, false) || Coalesce(p.AbwMax, -999999) <> Coalesce(a.AbwMax, -999999) || Coalesce(p.AbwProzent, false) <> Coalesce(a.AbwProzent, false) || Coalesce(p.NurSteigend, false) <> Coalesce(a.NurSteigend, false) || Coalesce(p.VergleichTol, 0) <> Coalesce(a.VergleichTol, 0) || Coalesce(LookUp(colP As v0, v0.ID = p.VergleichPunkt).QuelleID, 0) <> Coalesce(a.VergleichPunkt, 0) || Coalesce(p.AnleitungID, 0) <> Coalesce(a.AnleitungID, 0) || Coalesce(p.ZugangscodeID, 0) <> Coalesce(a.ZugangscodeID, 0)))) As p, {Art: \"geändert\", Text: p.Title})},\n        {T: ForAll(Filter(colAltP As a, IsBlank(LookUp(colP As p, p.QuelleID = a.ID))) As a, {Art: \"entfernt\", Text: a.Title})}\n    ),\n    T\n)"
+     }
+    ],
+    "neu": [
+     "btnLiRoute",
+     "scrRoute",
+     "conRtKopf",
+     "btnRtZurueck",
+     "lblRtTitel",
+     "btnRtNeuLaden",
+     "lblRtStT",
+     "galRtSt",
+     "btnRtStZeile",
+     "btnRtStHoch",
+     "btnRtStRunter",
+     "btnRtOhne",
+     "lblRtStNameT",
+     "txtRtStName",
+     "txtRtStHinweis",
+     "btnRtStAktiv",
+     "btnRtStNeu",
+     "lblRtPpT",
+     "lblRtZielT",
+     "ddRtZiel",
+     "galRtPp",
+     "lblRtPpNr",
+     "lblRtPpRg",
+     "lblRtPpText",
+     "btnRtPpHoch",
+     "btnRtPpRunter",
+     "btnRtPpZu",
+     "btnRtPpRaus",
+     "conRtLaden",
+     "btnRtLadenSperre",
+     "lblRtLadenText",
+     "lblPStation"
+    ],
+    "sp": [
+     [
+      "RG_Stationen",
+      "Title",
+      "Text (vorhanden)"
+     ],
+     [
+      "RG_Stationen",
+      "Reihenfolge",
+      "Zahl"
+     ],
+     [
+      "RG_Stationen",
+      "Aktiv",
+      "Ja/Nein"
+     ],
+     [
+      "RG_Stationen",
+      "Hinweis",
+      "Text"
+     ],
+     [
+      "RG_Stationen",
+      "TestDatensatz",
+      "Ja/Nein"
+     ],
+     [
+      "RG_Pruefpunkte",
+      "StationID",
+      "Zahl"
+     ],
+     [
+      "RG_Pruefpunkte",
+      "RoutenNr",
+      "Zahl"
+     ]
+    ]
+   }
+  },
+  {
+   "dev": {
     "nr": 41,
     "props": [],
     "neu": [],
@@ -635,6 +767,700 @@
     "Height": "36",
     "Visible": "fnGrenzmodus(LookUp(colP, ID = varAuswahlID).Grenzmodus.Value) = \"Sperren\"",
     "OnChange": "If(Trim(Self.Text) <> Trim(Coalesce(LookUp(colP, ID = varAuswahlID).TextUnzulaessig, \"\")),\n    If(varSchreibbar && varAuswahlEbene = 3,\n        Refresh(RG_Rundgaenge);\n        Set(varEntwurfOk, varIstVorlage || Coalesce(LookUp(RG_Rundgaenge, ID = varRgID).EntwurfFassung, 0) = varFassung);\n        If(!varEntwurfOk, Set(varSchreibbar, false); Notify(\"Dieser Entwurf ist nicht mehr offen (inzwischen aktiviert oder verworfen). Nichts wurde geändert. Bitte zur Übersicht.\", NotificationType.Error));\n        If(varEntwurfOk,\n            Set(varPatchFehler, false);\n            IfError(Patch(RG_Pruefpunkte, LookUp(RG_Pruefpunkte, ID = varAuswahlID && RundgangID = varRgID && Fassung = varFassung), {TextUnzulaessig: Left(Trim(Self.Text), 40)}), Set(varPatchFehler, true));\n            If(varPatchFehler,\n                Notify(\"Nicht gespeichert. Bitte erneut versuchen.\", NotificationType.Error),\n                Patch(colP, LookUp(colP, ID = varAuswahlID), LookUp(RG_Pruefpunkte, ID = varAuswahlID));\n                Set(varGespeichertText, \"Gespeichert \" & Text(Now(), \"hh:mm:ss\"))\n            )\n        )\n    )\n)"
+   }
+  },
+  "btnLiRoute": {
+   "eltern": "conLiKopf",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderThickness": "0",
+    "Color": "Color.White",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledFill": "clrGesperrtHell",
+    "DisplayMode": "If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
+    "Fill": "RGBA(255, 255, 255, 0.12)",
+    "Font": "Font.'Segoe UI'",
+    "HoverColor": "Color.White",
+    "HoverFill": "RGBA(255, 255, 255, 0.24)",
+    "PressedColor": "Color.White",
+    "PressedFill": "RGBA(255, 255, 255, 0.32)",
+    "RadiusBottomLeft": "6",
+    "RadiusBottomRight": "6",
+    "RadiusTopLeft": "6",
+    "RadiusTopRight": "6",
+    "Size": "14",
+    "Text": "\"🧭 Route  ›\"",
+    "X": "Parent.Width - 864",
+    "Y": "12",
+    "Width": "148",
+    "OnSelect": "If(!varIsLoading && Now() >= varSperreBis, Set(varFrage, \"\"); Navigate(scrRoute, ScreenTransition.None))"
+   }
+  },
+  "scrRoute": {
+   "eltern": null,
+   "typ": "Screen",
+   "props": {
+    "Fill": "clrHintergrund",
+    "OnVisible": "Set(varFrage, \"\");\nIf(IsBlank(varRtSt), Set(varRtSt, 0));\nSet(varIsLoading, true);\nSet(varLadeText, \"Route wird geladen …\");\nConcurrent(Refresh(RG_Rundgaenge), Refresh(RG_Stationen), Refresh(RG_Kategorien), Refresh(RG_Pruefpunkte));\nClearCollect(colRtRg, ForAll(Filter(RG_Rundgaenge, Aktiv = true) As r, {ID: r.ID, Name: r.Title, F: fnAktiveFassung(r.Fassung), EF: Coalesce(r.EntwurfFassung, 0), Vorlage: r.Status = \"Vorlage\"}));\nRemoveIf(colRtRg, Vorlage);\nClearCollect(colRtSt, RG_Stationen);\nClear(colRtK);\nForAll(colRtRg As r, Collect(colRtK, ShowColumns(Filter(RG_Kategorien, RundgangID = r.ID && Fassung = r.F), ID, Title)));\nClear(colRtPp);\nForAll(colRtRg As r,\n    Collect(colRtPp, ForAll(Filter(RG_Pruefpunkte, RundgangID = r.ID && Fassung = r.F && Aktiv = true) As p,\n        {ID: p.ID, RgID: r.ID, Rg: r.Name, Kat: LookUp(colRtK, ID = p.KategorieID).Title, Frage: p.Title, StationID: Coalesce(p.StationID, 0), RoutenNr: Coalesce(p.RoutenNr, 0), Reihe: Coalesce(p.RgReihenfolge, 0)}))\n);\nIf(varRtSt <> 0 && IsBlank(LookUp(colRtSt, ID = varRtSt).ID), Set(varRtSt, 0));\nReset(txtRtStName);\nReset(txtRtStHinweis);\nSet(varLadeText, \"\");\nSet(varIsLoading, false)"
+   }
+  },
+  "conRtKopf": {
+   "eltern": "scrRoute",
+   "typ": "GroupContainer@1.5.0",
+   "props": {
+    "Fill": "clrPrimaer",
+    "Width": "Parent.Width",
+    "Height": "64"
+   }
+  },
+  "btnRtZurueck": {
+   "eltern": "conRtKopf",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderThickness": "0",
+    "Color": "Color.White",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledFill": "clrGesperrtHell",
+    "DisplayMode": "If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
+    "Fill": "RGBA(255, 255, 255, 0.12)",
+    "Font": "Font.'Segoe UI'",
+    "HoverColor": "Color.White",
+    "HoverFill": "RGBA(255, 255, 255, 0.24)",
+    "PressedColor": "Color.White",
+    "PressedFill": "RGBA(255, 255, 255, 0.32)",
+    "RadiusBottomLeft": "6",
+    "RadiusBottomRight": "6",
+    "RadiusTopLeft": "6",
+    "RadiusTopRight": "6",
+    "Size": "14",
+    "Text": "\"← Übersicht\"",
+    "X": "16",
+    "Y": "12",
+    "Width": "140",
+    "OnSelect": "If(!varIsLoading, Navigate(scrListe, ScreenTransition.None))"
+   }
+  },
+  "lblRtTitel": {
+   "eltern": "conRtKopf",
+   "typ": "Label@2.5.1",
+   "props": {
+    "Color": "Color.White",
+    "Font": "Font.'Segoe UI'",
+    "FontWeight": "FontWeight.Semibold",
+    "Size": "20",
+    "Text": "\"Route – Laufweg über alle Rundgänge\"",
+    "X": "172",
+    "Width": "700",
+    "Height": "64"
+   }
+  },
+  "btnRtNeuLaden": {
+   "eltern": "conRtKopf",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderThickness": "0",
+    "Color": "Color.White",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledFill": "clrGesperrtHell",
+    "DisplayMode": "If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
+    "Fill": "RGBA(255, 255, 255, 0.12)",
+    "Font": "Font.'Segoe UI'",
+    "HoverColor": "Color.White",
+    "HoverFill": "RGBA(255, 255, 255, 0.24)",
+    "PressedColor": "Color.White",
+    "PressedFill": "RGBA(255, 255, 255, 0.32)",
+    "RadiusBottomLeft": "6",
+    "RadiusBottomRight": "6",
+    "RadiusTopLeft": "6",
+    "RadiusTopRight": "6",
+    "Size": "14",
+    "Text": "\"↻ Neu laden\"",
+    "X": "Parent.Width - 176",
+    "Y": "12",
+    "Width": "160",
+    "OnSelect": "If(!varIsLoading,\n    Set(varIsLoading, true);\n    Set(varLadeText, \"Route wird geladen …\");\n    Concurrent(Refresh(RG_Rundgaenge), Refresh(RG_Stationen), Refresh(RG_Kategorien), Refresh(RG_Pruefpunkte));\n    ClearCollect(colRtRg, ForAll(Filter(RG_Rundgaenge, Aktiv = true) As r, {ID: r.ID, Name: r.Title, F: fnAktiveFassung(r.Fassung), EF: Coalesce(r.EntwurfFassung, 0), Vorlage: r.Status = \"Vorlage\"}));\n    RemoveIf(colRtRg, Vorlage);\n    ClearCollect(colRtSt, RG_Stationen);\n    Clear(colRtK);\n    ForAll(colRtRg As r, Collect(colRtK, ShowColumns(Filter(RG_Kategorien, RundgangID = r.ID && Fassung = r.F), ID, Title)));\n    Clear(colRtPp);\n    ForAll(colRtRg As r,\n        Collect(colRtPp, ForAll(Filter(RG_Pruefpunkte, RundgangID = r.ID && Fassung = r.F && Aktiv = true) As p,\n            {ID: p.ID, RgID: r.ID, Rg: r.Name, Kat: LookUp(colRtK, ID = p.KategorieID).Title, Frage: p.Title, StationID: Coalesce(p.StationID, 0), RoutenNr: Coalesce(p.RoutenNr, 0), Reihe: Coalesce(p.RgReihenfolge, 0)}))\n    );\n    If(varRtSt <> 0 && IsBlank(LookUp(colRtSt, ID = varRtSt).ID), Set(varRtSt, 0));\n    Reset(txtRtStName);\n    Reset(txtRtStHinweis);\n    Set(varLadeText, \"\");\n    Set(varIsLoading, false)\n)"
+   }
+  },
+  "lblRtStT": {
+   "eltern": "scrRoute",
+   "typ": "Label@2.5.1",
+   "props": {
+    "Font": "Font.'Segoe UI'",
+    "Color": "clrText",
+    "Size": "14",
+    "Text": "\"Stationen (Reihenfolge = Laufweg)\"",
+    "FontWeight": "FontWeight.Semibold",
+    "X": "24",
+    "Y": "80",
+    "Width": "440",
+    "Height": "24"
+   }
+  },
+  "galRtSt": {
+   "eltern": "scrRoute",
+   "typ": "Gallery@2.15.0",
+   "props": {
+    "AccessibleLabel": "\"Stationen\"",
+    "Items": "Sort(colRtSt, Coalesce(Reihenfolge, 0) * 100000 + ID)",
+    "X": "24",
+    "Y": "108",
+    "Width": "440",
+    "Height": "420",
+    "TemplateSize": "48",
+    "TemplatePadding": "0"
+   }
+  },
+  "btnRtStZeile": {
+   "eltern": "galRtSt",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderColor": "clrPrimaer",
+    "BorderThickness": "If(ThisItem.ID = varRtSt, 2, 1)",
+    "Color": "If(Coalesce(ThisItem.Aktiv, false), clrPrimaer, clrTextGrau)",
+    "Fill": "If(ThisItem.ID = varRtSt, clrPrimaerHell, clrKarte)",
+    "HoverFill": "clrPrimaerHell",
+    "PressedFill": "clrPrimaerHell",
+    "HoverColor": "clrPrimaer",
+    "PressedColor": "clrPrimaer",
+    "Font": "Font.'Segoe UI'",
+    "RadiusBottomLeft": "6",
+    "RadiusBottomRight": "6",
+    "RadiusTopLeft": "6",
+    "RadiusTopRight": "6",
+    "DisabledFill": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "Align": "Align.Left",
+    "PaddingLeft": "12",
+    "Size": "13",
+    "X": "0",
+    "Y": "4",
+    "Width": "Parent.TemplateWidth - 104",
+    "Height": "40",
+    "Text": "Coalesce(ThisItem.Reihenfolge, 0) & \".  \" & ThisItem.Title & \"  (\" & CountRows(Filter(colRtPp, StationID = ThisItem.ID)) & \")\" & If(Coalesce(ThisItem.Aktiv, false), \"\", \"  · inaktiv\")",
+    "DisplayMode": "If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
+    "OnSelect": "Set(varRtSt, ThisItem.ID);\nReset(txtRtStName);\nReset(txtRtStHinweis)"
+   }
+  },
+  "btnRtStHoch": {
+   "eltern": "galRtSt",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderColor": "clrPrimaer",
+    "BorderThickness": "1",
+    "Color": "clrPrimaer",
+    "Fill": "clrKarte",
+    "HoverFill": "clrPrimaerHell",
+    "PressedFill": "clrPrimaerHell",
+    "HoverColor": "clrPrimaer",
+    "PressedColor": "clrPrimaer",
+    "Font": "Font.'Segoe UI'",
+    "RadiusBottomLeft": "6",
+    "RadiusBottomRight": "6",
+    "RadiusTopLeft": "6",
+    "RadiusTopRight": "6",
+    "DisabledFill": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "Text": "\"▲\"",
+    "Size": "12",
+    "X": "Parent.TemplateWidth - 96",
+    "Y": "4",
+    "Width": "44",
+    "Height": "40",
+    "DisplayMode": "If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
+    "OnSelect": "If(!varIsLoading && Now() >= varSperreBis,\n    Set(varSperreBis, DateAdd(Now(), 1, TimeUnit.Seconds));\n    Set(varIsLoading, true);\n    With({s: Sort(colRtSt, Coalesce(Reihenfolge, 0) * 100000 + ID), w: Coalesce(ThisItem.Reihenfolge, 0) * 100000 + ThisItem.ID},\n        With({k: CountRows(Filter(s, Coalesce(Reihenfolge, 0) * 100000 + ID < w)) + 1},\n            If(k > 1,\n                ClearCollect(colRtStTmp, Filter(ForAll(Sequence(CountRows(s)) As i, With({x: Index(s, i.Value)}, {ID: x.ID, Alt: Coalesce(x.Reihenfolge, 0), Neu: If(i.Value = k - 1, k, i.Value = k, k - 1, i.Value)})), Alt <> Neu));\n                ClearCollect(colRtErg, ForAll(colRtStTmp As t, {Ok: !IsError(Patch(RG_Stationen, LookUp(RG_Stationen, ID = t.ID), {Reihenfolge: t.Neu}))}));\n                ForAll(colRtStTmp As t, Patch(colRtSt, LookUp(colRtSt, ID = t.ID), {Reihenfolge: t.Neu}));\n                If(!IsEmpty(Filter(colRtErg, !Ok)), Notify(\"Nicht alles gespeichert. Bitte „↻ Neu laden“.\", NotificationType.Error))\n            )\n        )\n    );\n    Set(varIsLoading, false)\n)"
+   }
+  },
+  "btnRtStRunter": {
+   "eltern": "galRtSt",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderColor": "clrPrimaer",
+    "BorderThickness": "1",
+    "Color": "clrPrimaer",
+    "Fill": "clrKarte",
+    "HoverFill": "clrPrimaerHell",
+    "PressedFill": "clrPrimaerHell",
+    "HoverColor": "clrPrimaer",
+    "PressedColor": "clrPrimaer",
+    "Font": "Font.'Segoe UI'",
+    "RadiusBottomLeft": "6",
+    "RadiusBottomRight": "6",
+    "RadiusTopLeft": "6",
+    "RadiusTopRight": "6",
+    "DisabledFill": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "Text": "\"▼\"",
+    "Size": "12",
+    "X": "Parent.TemplateWidth - 48",
+    "Y": "4",
+    "Width": "44",
+    "Height": "40",
+    "DisplayMode": "If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
+    "OnSelect": "If(!varIsLoading && Now() >= varSperreBis,\n    Set(varSperreBis, DateAdd(Now(), 1, TimeUnit.Seconds));\n    Set(varIsLoading, true);\n    With({s: Sort(colRtSt, Coalesce(Reihenfolge, 0) * 100000 + ID), w: Coalesce(ThisItem.Reihenfolge, 0) * 100000 + ThisItem.ID},\n        With({k: CountRows(Filter(s, Coalesce(Reihenfolge, 0) * 100000 + ID < w)) + 1},\n            If(k < CountRows(s),\n                ClearCollect(colRtStTmp, Filter(ForAll(Sequence(CountRows(s)) As i, With({x: Index(s, i.Value)}, {ID: x.ID, Alt: Coalesce(x.Reihenfolge, 0), Neu: If(i.Value = k, k + 1, i.Value = k + 1, k, i.Value)})), Alt <> Neu));\n                ClearCollect(colRtErg, ForAll(colRtStTmp As t, {Ok: !IsError(Patch(RG_Stationen, LookUp(RG_Stationen, ID = t.ID), {Reihenfolge: t.Neu}))}));\n                ForAll(colRtStTmp As t, Patch(colRtSt, LookUp(colRtSt, ID = t.ID), {Reihenfolge: t.Neu}));\n                If(!IsEmpty(Filter(colRtErg, !Ok)), Notify(\"Nicht alles gespeichert. Bitte „↻ Neu laden“.\", NotificationType.Error))\n            )\n        )\n    );\n    Set(varIsLoading, false)\n)"
+   }
+  },
+  "btnRtOhne": {
+   "eltern": "scrRoute",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderColor": "clrPrimaer",
+    "BorderThickness": "If(varRtSt = 0, 2, 1)",
+    "Color": "clrPrimaer",
+    "Fill": "If(varRtSt = 0, clrPrimaerHell, clrKarte)",
+    "HoverFill": "clrPrimaerHell",
+    "PressedFill": "clrPrimaerHell",
+    "HoverColor": "clrPrimaer",
+    "PressedColor": "clrPrimaer",
+    "Font": "Font.'Segoe UI'",
+    "RadiusBottomLeft": "6",
+    "RadiusBottomRight": "6",
+    "RadiusTopLeft": "6",
+    "RadiusTopRight": "6",
+    "DisabledFill": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "Align": "Align.Left",
+    "PaddingLeft": "12",
+    "Size": "13",
+    "X": "24",
+    "Y": "540",
+    "Width": "440",
+    "Height": "40",
+    "Text": "\"Ohne Station  (\" & CountRows(Filter(colRtPp, StationID = 0)) & \")\"",
+    "DisplayMode": "If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
+    "OnSelect": "Set(varRtSt, 0)"
+   }
+  },
+  "lblRtStNameT": {
+   "eltern": "scrRoute",
+   "typ": "Label@2.5.1",
+   "props": {
+    "Font": "Font.'Segoe UI'",
+    "Color": "clrTextGrau",
+    "Size": "12",
+    "Text": "If(varRtSt = 0, \"Station oben auswählen, um sie zu bearbeiten\", \"Gewählte Station: Name und Hinweis\")",
+    "X": "24",
+    "Y": "590",
+    "Width": "440",
+    "Height": "20"
+   }
+  },
+  "txtRtStName": {
+   "eltern": "scrRoute",
+   "typ": "Classic/TextInput@2.3.2",
+   "props": {
+    "BorderColor": "clrRahmen",
+    "Color": "clrText",
+    "Fill": "clrKarte",
+    "FocusedBorderColor": "clrPrimaer",
+    "Font": "Font.'Segoe UI'",
+    "HoverBorderColor": "clrPrimaer",
+    "Size": "14",
+    "AccessibleLabel": "\"Name der Station\"",
+    "Default": "If(varRtSt = 0, \"\", LookUp(colRtSt, ID = varRtSt).Title)",
+    "HintText": "\"Name, z. B. Infrastrukturraum\"",
+    "DisplayMode": "If(varRtSt <> 0 && !varIsLoading, DisplayMode.Edit, DisplayMode.View)",
+    "X": "24",
+    "Y": "610",
+    "Width": "440",
+    "Height": "36",
+    "OnChange": "If(varRtSt <> 0 && Trim(Self.Text) <> Trim(Coalesce(LookUp(colRtSt, ID = varRtSt).Title, \"\")) && (Trim(Self.Text) <> \"\" || \"Title\" = \"Hinweis\"),\n    If(IsError(Patch(RG_Stationen, LookUp(RG_Stationen, ID = varRtSt), {Title: Left(Trim(Self.Text), 255)})),\n        Notify(\"Nicht gespeichert. Bitte erneut versuchen.\", NotificationType.Error),\n        Patch(colRtSt, LookUp(colRtSt, ID = varRtSt), {Title: Left(Trim(Self.Text), 255)})\n    )\n)"
+   }
+  },
+  "txtRtStHinweis": {
+   "eltern": "scrRoute",
+   "typ": "Classic/TextInput@2.3.2",
+   "props": {
+    "BorderColor": "clrRahmen",
+    "Color": "clrText",
+    "Fill": "clrKarte",
+    "FocusedBorderColor": "clrPrimaer",
+    "Font": "Font.'Segoe UI'",
+    "HoverBorderColor": "clrPrimaer",
+    "Size": "14",
+    "AccessibleLabel": "\"Hinweis zur Station\"",
+    "Default": "If(varRtSt = 0, \"\", Coalesce(LookUp(colRtSt, ID = varRtSt).Hinweis, \"\"))",
+    "HintText": "\"Hinweis, z. B. Schlüssel beim Pförtner\"",
+    "DisplayMode": "If(varRtSt <> 0 && !varIsLoading, DisplayMode.Edit, DisplayMode.View)",
+    "X": "24",
+    "Y": "652",
+    "Width": "440",
+    "Height": "36",
+    "OnChange": "If(varRtSt <> 0 && Trim(Self.Text) <> Trim(Coalesce(LookUp(colRtSt, ID = varRtSt).Hinweis, \"\")) && (Trim(Self.Text) <> \"\" || \"Hinweis\" = \"Hinweis\"),\n    If(IsError(Patch(RG_Stationen, LookUp(RG_Stationen, ID = varRtSt), {Hinweis: Left(Trim(Self.Text), 255)})),\n        Notify(\"Nicht gespeichert. Bitte erneut versuchen.\", NotificationType.Error),\n        Patch(colRtSt, LookUp(colRtSt, ID = varRtSt), {Hinweis: Left(Trim(Self.Text), 255)})\n    )\n)"
+   }
+  },
+  "btnRtStAktiv": {
+   "eltern": "scrRoute",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderColor": "clrPrimaer",
+    "BorderThickness": "1",
+    "Color": "clrPrimaer",
+    "Fill": "clrKarte",
+    "HoverFill": "clrPrimaerHell",
+    "PressedFill": "clrPrimaerHell",
+    "HoverColor": "clrPrimaer",
+    "PressedColor": "clrPrimaer",
+    "Font": "Font.'Segoe UI'",
+    "RadiusBottomLeft": "6",
+    "RadiusBottomRight": "6",
+    "RadiusTopLeft": "6",
+    "RadiusTopRight": "6",
+    "DisabledFill": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "Size": "13",
+    "X": "24",
+    "Y": "700",
+    "Width": "210",
+    "Height": "40",
+    "Text": "If(varRtSt = 0, \"Aktiv / inaktiv\", Coalesce(LookUp(colRtSt, ID = varRtSt).Aktiv, false), \"✓ aktiv (ausschalten)\", \"inaktiv (einschalten)\")",
+    "DisplayMode": "If(varRtSt <> 0 && !varIsLoading, DisplayMode.Edit, DisplayMode.Disabled)",
+    "OnSelect": "If(!varIsLoading && varRtSt <> 0,\n    With({neu: !Coalesce(LookUp(colRtSt, ID = varRtSt).Aktiv, false)},\n        If(IsError(Patch(RG_Stationen, LookUp(RG_Stationen, ID = varRtSt), {Aktiv: neu})),\n            Notify(\"Nicht gespeichert. Bitte erneut versuchen.\", NotificationType.Error),\n            Patch(colRtSt, LookUp(colRtSt, ID = varRtSt), {Aktiv: neu})\n        )\n    )\n)"
+   }
+  },
+  "btnRtStNeu": {
+   "eltern": "scrRoute",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderThickness": "0",
+    "Color": "Color.White",
+    "Fill": "clrPrimaer",
+    "HoverFill": "ColorFade(clrPrimaer, -20%)",
+    "PressedFill": "ColorFade(clrPrimaer, -35%)",
+    "HoverColor": "Color.White",
+    "PressedColor": "Color.White",
+    "Font": "Font.'Segoe UI'",
+    "RadiusBottomLeft": "6",
+    "RadiusBottomRight": "6",
+    "RadiusTopLeft": "6",
+    "RadiusTopRight": "6",
+    "DisabledFill": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "Text": "\"+ Neue Station\"",
+    "Size": "13",
+    "X": "254",
+    "Y": "700",
+    "Width": "210",
+    "Height": "40",
+    "DisplayMode": "If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
+    "OnSelect": "If(!varIsLoading && Now() >= varSperreBis,\n    Set(varSperreBis, DateAdd(Now(), 1, TimeUnit.Seconds));\n    With({n: Patch(RG_Stationen, Defaults(RG_Stationen), {Title: \"Neue Station\", Reihenfolge: Coalesce(Max(colRtSt, Reihenfolge), 0) + 1, Aktiv: true, TestDatensatz: false})},\n        If(IsBlank(n.ID),\n            Notify(\"Station konnte nicht angelegt werden.\", NotificationType.Error),\n            Collect(colRtSt, n);\n            Set(varRtSt, n.ID);\n            Reset(txtRtStName);\n            Reset(txtRtStHinweis);\n            SetFocus(txtRtStName)\n        )\n    )\n)"
+   }
+  },
+  "lblRtPpT": {
+   "eltern": "scrRoute",
+   "typ": "Label@2.5.1",
+   "props": {
+    "Font": "Font.'Segoe UI'",
+    "Color": "clrText",
+    "Size": "14",
+    "Text": "If(varRtSt = 0, \"Ohne Station\", \"Station: \" & LookUp(colRtSt, ID = varRtSt).Title) & \"  –  \" & CountRows(galRtPp.AllItems) & \" Prüfpunkte\" & If(varRtSt = 0, \"\", \" in Laufweg-Reihenfolge\")",
+    "FontWeight": "FontWeight.Semibold",
+    "X": "488",
+    "Y": "80",
+    "Width": "Parent.Width - 512",
+    "Height": "24"
+   }
+  },
+  "lblRtZielT": {
+   "eltern": "scrRoute",
+   "typ": "Label@2.5.1",
+   "props": {
+    "Font": "Font.'Segoe UI'",
+    "Color": "clrTextGrau",
+    "Size": "12",
+    "Text": "\"„→“ schiebt nach:\"",
+    "X": "488",
+    "Y": "112",
+    "Width": "160",
+    "Height": "36"
+   }
+  },
+  "ddRtZiel": {
+   "eltern": "scrRoute",
+   "typ": "Classic/DropDown@2.3.1",
+   "props": {
+    "BorderColor": "clrRahmen",
+    "BorderThickness": "1",
+    "ChevronBackground": "clrPrimaer",
+    "ChevronFill": "Color.White",
+    "ChevronHoverBackground": "ColorFade(clrPrimaer, -20%)",
+    "ChevronHoverFill": "Color.White",
+    "Color": "clrText",
+    "Fill": "clrKarte",
+    "Font": "Font.'Segoe UI'",
+    "HoverFill": "clrPrimaerHell",
+    "PressedColor": "Color.White",
+    "PressedFill": "clrPrimaer",
+    "SelectionColor": "Color.White",
+    "SelectionFill": "clrPrimaer",
+    "AccessibleLabel": "\"Ziel-Station\"",
+    "Items": "Sort(Filter(colRtSt, Coalesce(Aktiv, false)), Coalesce(Reihenfolge, 0) * 100000 + ID)",
+    "Items.Value": "Title",
+    "DisplayMode": "If(varIsLoading, DisplayMode.View, DisplayMode.Edit)",
+    "X": "652",
+    "Y": "112",
+    "Width": "400",
+    "Height": "36"
+   }
+  },
+  "galRtPp": {
+   "eltern": "scrRoute",
+   "typ": "Gallery@2.15.0",
+   "props": {
+    "AccessibleLabel": "\"Prüfpunkte der Station\"",
+    "Items": "Sort(Filter(colRtPp, StationID = varRtSt), RoutenNr * 10000000 + RgID * 10000 + Reihe)",
+    "X": "488",
+    "Y": "156",
+    "Width": "Parent.Width - 512",
+    "Height": "Parent.Height - 172",
+    "TemplateSize": "52",
+    "TemplatePadding": "0"
+   }
+  },
+  "lblRtPpNr": {
+   "eltern": "galRtPp",
+   "typ": "Label@2.5.1",
+   "props": {
+    "Font": "Font.'Segoe UI'",
+    "Color": "clrText",
+    "Size": "14",
+    "Text": "If(ThisItem.StationID = 0 || ThisItem.RoutenNr = 0, \"–\", Text(ThisItem.RoutenNr))",
+    "FontWeight": "FontWeight.Semibold",
+    "Align": "Align.Right",
+    "X": "0",
+    "Y": "0",
+    "Width": "44",
+    "Height": "52"
+   }
+  },
+  "lblRtPpRg": {
+   "eltern": "galRtPp",
+   "typ": "Label@2.5.1",
+   "props": {
+    "Font": "Font.'Segoe UI'",
+    "Color": "clrPrimaer",
+    "Size": "10",
+    "Text": "ThisItem.Rg",
+    "Fill": "clrPrimaerHell",
+    "X": "52",
+    "Y": "6",
+    "Width": "150",
+    "Height": "40",
+    "VerticalAlign": "VerticalAlign.Middle",
+    "PaddingLeft": "6",
+    "PaddingRight": "6"
+   }
+  },
+  "lblRtPpText": {
+   "eltern": "galRtPp",
+   "typ": "Label@2.5.1",
+   "props": {
+    "Font": "Font.'Segoe UI'",
+    "Color": "clrText",
+    "Size": "12",
+    "Text": "Coalesce(ThisItem.Kat, \"?\") & \"  ›  \" & ThisItem.Frage",
+    "X": "212",
+    "Y": "2",
+    "Width": "Parent.TemplateWidth - 412",
+    "Height": "48",
+    "VerticalAlign": "VerticalAlign.Middle"
+   }
+  },
+  "btnRtPpHoch": {
+   "eltern": "galRtPp",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderColor": "clrPrimaer",
+    "BorderThickness": "1",
+    "Color": "clrPrimaer",
+    "Fill": "clrKarte",
+    "HoverFill": "clrPrimaerHell",
+    "PressedFill": "clrPrimaerHell",
+    "HoverColor": "clrPrimaer",
+    "PressedColor": "clrPrimaer",
+    "Font": "Font.'Segoe UI'",
+    "RadiusBottomLeft": "6",
+    "RadiusBottomRight": "6",
+    "RadiusTopLeft": "6",
+    "RadiusTopRight": "6",
+    "DisabledFill": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "Text": "\"▲\"",
+    "Size": "12",
+    "X": "Parent.TemplateWidth - 196",
+    "Y": "6",
+    "Width": "44",
+    "Height": "40",
+    "Visible": "varRtSt <> 0",
+    "DisplayMode": "If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
+    "OnSelect": "If(!varIsLoading && Now() >= varSperreBis && varRtSt <> 0,\n    Set(varSperreBis, DateAdd(Now(), 1, TimeUnit.Seconds));\n    Set(varIsLoading, true);\n    With({s: Sort(Filter(colRtPp, StationID = varRtSt), RoutenNr * 10000000 + RgID * 10000 + Reihe), w: ThisItem.RoutenNr * 10000000 + ThisItem.RgID * 10000 + ThisItem.Reihe},\n        With({k: CountRows(Filter(s, RoutenNr * 10000000 + RgID * 10000 + Reihe < w)) + 1},\n            If(k > 1,\n                ClearCollect(colRtTmp, Filter(ForAll(Sequence(CountRows(s)) As i, With({x: Index(s, i.Value)}, {ID: x.ID, RgID: x.RgID, St: varRtSt, Alt: x.RoutenNr, Neu: If(i.Value = k - 1, k, i.Value = k, k - 1, i.Value)})), Alt <> Neu))\n            )\n        )\n    );\n    If(!IsEmpty(colRtTmp),\n        ClearCollect(colRtErg, ForAll(colRtTmp As t, {Ok: !IsError(Patch(RG_Pruefpunkte, LookUp(RG_Pruefpunkte, ID = t.ID), {StationID: t.St, RoutenNr: t.Neu}))}));\n        ForAll(colRtTmp As t,\n            With({r: LookUp(colRtRg, ID = t.RgID)},\n                If(r.EF > r.F,\n                    With({e: LookUp(RG_Pruefpunkte, QuelleID = t.ID && RundgangID = r.ID && Fassung = r.EF)},\n                        If(!IsBlank(e.ID), Patch(RG_Pruefpunkte, e, {StationID: t.St, RoutenNr: t.Neu}))\n                    )\n                )\n            );\n            Patch(colRtPp, LookUp(colRtPp, ID = t.ID), {StationID: t.St, RoutenNr: t.Neu})\n        );\n        If(!IsEmpty(Filter(colRtErg, !Ok)), Notify(\"Nicht alles gespeichert. Bitte „↻ Neu laden“ und erneut versuchen.\", NotificationType.Error))\n    );\n    Clear(colRtTmp);\n    Set(varIsLoading, false)\n)"
+   }
+  },
+  "btnRtPpRunter": {
+   "eltern": "galRtPp",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderColor": "clrPrimaer",
+    "BorderThickness": "1",
+    "Color": "clrPrimaer",
+    "Fill": "clrKarte",
+    "HoverFill": "clrPrimaerHell",
+    "PressedFill": "clrPrimaerHell",
+    "HoverColor": "clrPrimaer",
+    "PressedColor": "clrPrimaer",
+    "Font": "Font.'Segoe UI'",
+    "RadiusBottomLeft": "6",
+    "RadiusBottomRight": "6",
+    "RadiusTopLeft": "6",
+    "RadiusTopRight": "6",
+    "DisabledFill": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "Text": "\"▼\"",
+    "Size": "12",
+    "X": "Parent.TemplateWidth - 148",
+    "Y": "6",
+    "Width": "44",
+    "Height": "40",
+    "Visible": "varRtSt <> 0",
+    "DisplayMode": "If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
+    "OnSelect": "If(!varIsLoading && Now() >= varSperreBis && varRtSt <> 0,\n    Set(varSperreBis, DateAdd(Now(), 1, TimeUnit.Seconds));\n    Set(varIsLoading, true);\n    With({s: Sort(Filter(colRtPp, StationID = varRtSt), RoutenNr * 10000000 + RgID * 10000 + Reihe), w: ThisItem.RoutenNr * 10000000 + ThisItem.RgID * 10000 + ThisItem.Reihe},\n        With({k: CountRows(Filter(s, RoutenNr * 10000000 + RgID * 10000 + Reihe < w)) + 1},\n            If(k < CountRows(s),\n                ClearCollect(colRtTmp, Filter(ForAll(Sequence(CountRows(s)) As i, With({x: Index(s, i.Value)}, {ID: x.ID, RgID: x.RgID, St: varRtSt, Alt: x.RoutenNr, Neu: If(i.Value = k, k + 1, i.Value = k + 1, k, i.Value)})), Alt <> Neu))\n            )\n        )\n    );\n    If(!IsEmpty(colRtTmp),\n        ClearCollect(colRtErg, ForAll(colRtTmp As t, {Ok: !IsError(Patch(RG_Pruefpunkte, LookUp(RG_Pruefpunkte, ID = t.ID), {StationID: t.St, RoutenNr: t.Neu}))}));\n        ForAll(colRtTmp As t,\n            With({r: LookUp(colRtRg, ID = t.RgID)},\n                If(r.EF > r.F,\n                    With({e: LookUp(RG_Pruefpunkte, QuelleID = t.ID && RundgangID = r.ID && Fassung = r.EF)},\n                        If(!IsBlank(e.ID), Patch(RG_Pruefpunkte, e, {StationID: t.St, RoutenNr: t.Neu}))\n                    )\n                )\n            );\n            Patch(colRtPp, LookUp(colRtPp, ID = t.ID), {StationID: t.St, RoutenNr: t.Neu})\n        );\n        If(!IsEmpty(Filter(colRtErg, !Ok)), Notify(\"Nicht alles gespeichert. Bitte „↻ Neu laden“ und erneut versuchen.\", NotificationType.Error))\n    );\n    Clear(colRtTmp);\n    Set(varIsLoading, false)\n)"
+   }
+  },
+  "btnRtPpZu": {
+   "eltern": "galRtPp",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderColor": "clrPrimaer",
+    "BorderThickness": "1",
+    "Color": "clrPrimaer",
+    "Fill": "clrKarte",
+    "HoverFill": "clrPrimaerHell",
+    "PressedFill": "clrPrimaerHell",
+    "HoverColor": "clrPrimaer",
+    "PressedColor": "clrPrimaer",
+    "Font": "Font.'Segoe UI'",
+    "RadiusBottomLeft": "6",
+    "RadiusBottomRight": "6",
+    "RadiusTopLeft": "6",
+    "RadiusTopRight": "6",
+    "DisabledFill": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "Text": "\"→\"",
+    "Size": "12",
+    "X": "Parent.TemplateWidth - 100",
+    "Y": "6",
+    "Width": "44",
+    "Height": "40",
+    "Visible": "true",
+    "DisplayMode": "If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
+    "OnSelect": "If(!varIsLoading && Now() >= varSperreBis && Coalesce(ddRtZiel.Selected.ID, 0) <> ThisItem.StationID,\n    Set(varSperreBis, DateAdd(Now(), 1, TimeUnit.Seconds));\n    Set(varIsLoading, true);\n    With({z: Coalesce(ddRtZiel.Selected.ID, 0)},\n        ClearCollect(colRtTmp, Table({ID: ThisItem.ID, RgID: ThisItem.RgID, St: z, Neu: If(z = 0, 0, Coalesce(Max(Filter(colRtPp, StationID = z), RoutenNr), 0) + 1)}))\n    );\n    ClearCollect(colRtErg, ForAll(colRtTmp As t, {Ok: !IsError(Patch(RG_Pruefpunkte, LookUp(RG_Pruefpunkte, ID = t.ID), {StationID: t.St, RoutenNr: t.Neu}))}));\n    ForAll(colRtTmp As t,\n        With({r: LookUp(colRtRg, ID = t.RgID)},\n            If(r.EF > r.F,\n                With({e: LookUp(RG_Pruefpunkte, QuelleID = t.ID && RundgangID = r.ID && Fassung = r.EF)},\n                    If(!IsBlank(e.ID), Patch(RG_Pruefpunkte, e, {StationID: t.St, RoutenNr: t.Neu}))\n                )\n            )\n        );\n        Patch(colRtPp, LookUp(colRtPp, ID = t.ID), {StationID: t.St, RoutenNr: t.Neu})\n    );\n    If(!IsEmpty(Filter(colRtErg, !Ok)), Notify(\"Nicht alles gespeichert. Bitte „↻ Neu laden“ und erneut versuchen.\", NotificationType.Error));\n    Clear(colRtTmp);\n    Set(varIsLoading, false)\n)"
+   }
+  },
+  "btnRtPpRaus": {
+   "eltern": "galRtPp",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderColor": "clrPrimaer",
+    "BorderThickness": "1",
+    "Color": "clrPrimaer",
+    "Fill": "clrKarte",
+    "HoverFill": "clrPrimaerHell",
+    "PressedFill": "clrPrimaerHell",
+    "HoverColor": "clrPrimaer",
+    "PressedColor": "clrPrimaer",
+    "Font": "Font.'Segoe UI'",
+    "RadiusBottomLeft": "6",
+    "RadiusBottomRight": "6",
+    "RadiusTopLeft": "6",
+    "RadiusTopRight": "6",
+    "DisabledFill": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "Text": "\"✕\"",
+    "Size": "12",
+    "X": "Parent.TemplateWidth - 52",
+    "Y": "6",
+    "Width": "44",
+    "Height": "40",
+    "Visible": "varRtSt <> 0",
+    "DisplayMode": "If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)",
+    "OnSelect": "If(!varIsLoading && Now() >= varSperreBis && 0 <> ThisItem.StationID,\n    Set(varSperreBis, DateAdd(Now(), 1, TimeUnit.Seconds));\n    Set(varIsLoading, true);\n    With({z: 0},\n        ClearCollect(colRtTmp, Table({ID: ThisItem.ID, RgID: ThisItem.RgID, St: z, Neu: If(z = 0, 0, Coalesce(Max(Filter(colRtPp, StationID = z), RoutenNr), 0) + 1)}))\n    );\n    ClearCollect(colRtErg, ForAll(colRtTmp As t, {Ok: !IsError(Patch(RG_Pruefpunkte, LookUp(RG_Pruefpunkte, ID = t.ID), {StationID: t.St, RoutenNr: t.Neu}))}));\n    ForAll(colRtTmp As t,\n        With({r: LookUp(colRtRg, ID = t.RgID)},\n            If(r.EF > r.F,\n                With({e: LookUp(RG_Pruefpunkte, QuelleID = t.ID && RundgangID = r.ID && Fassung = r.EF)},\n                    If(!IsBlank(e.ID), Patch(RG_Pruefpunkte, e, {StationID: t.St, RoutenNr: t.Neu}))\n                )\n            )\n        );\n        Patch(colRtPp, LookUp(colRtPp, ID = t.ID), {StationID: t.St, RoutenNr: t.Neu})\n    );\n    If(!IsEmpty(Filter(colRtErg, !Ok)), Notify(\"Nicht alles gespeichert. Bitte „↻ Neu laden“ und erneut versuchen.\", NotificationType.Error));\n    Clear(colRtTmp);\n    Set(varIsLoading, false)\n)"
+   }
+  },
+  "conRtLaden": {
+   "eltern": "scrRoute",
+   "typ": "GroupContainer@1.5.0",
+   "props": {
+    "Fill": "RGBA(255, 255, 255, 0.7)",
+    "Width": "Parent.Width",
+    "Height": "Parent.Height",
+    "Visible": "varIsLoading"
+   }
+  },
+  "btnRtLadenSperre": {
+   "eltern": "conRtLaden",
+   "typ": "Classic/Button@2.2.0",
+   "props": {
+    "BorderThickness": "0",
+    "Color": "Color.White",
+    "DisabledBorderColor": "clrGesperrtHell",
+    "DisabledColor": "clrGesperrt",
+    "DisabledFill": "RGBA(0, 0, 0, 0)",
+    "Fill": "RGBA(0, 0, 0, 0)",
+    "Font": "Font.'Segoe UI'",
+    "HoverColor": "Color.White",
+    "HoverFill": "RGBA(0, 0, 0, 0)",
+    "PressedColor": "Color.White",
+    "PressedFill": "RGBA(0, 0, 0, 0)",
+    "RadiusBottomLeft": "0",
+    "RadiusBottomRight": "0",
+    "RadiusTopLeft": "0",
+    "RadiusTopRight": "0",
+    "Size": "14",
+    "Text": "\"\"",
+    "Width": "Parent.Width",
+    "Height": "Parent.Height"
+   }
+  },
+  "lblRtLadenText": {
+   "eltern": "conRtLaden",
+   "typ": "Label@2.5.1",
+   "props": {
+    "Align": "Align.Center",
+    "Color": "clrPrimaer",
+    "Font": "Font.'Segoe UI'",
+    "FontWeight": "FontWeight.Semibold",
+    "Size": "18",
+    "Text": "If(varLadeText = \"\", \"Bitte warten …\", varLadeText)",
+    "Width": "Parent.Width",
+    "Height": "60",
+    "Y": "(Parent.Height - 60) / 2"
+   }
+  },
+  "lblPStation": {
+   "eltern": "conEdP",
+   "typ": "Label@2.5.1",
+   "props": {
+    "Font": "Font.'Segoe UI'",
+    "Color": "clrTextGrau",
+    "Size": "11",
+    "Text": "With({p: LookUp(colP, ID = varAuswahlID)}, If(Coalesce(p.StationID, 0) = 0, \"Route: ohne Station\", \"Route: \" & LookUp(RG_Stationen, ID = p.StationID).Title & \" · Nr. \" & Coalesce(p.RoutenNr, 0)))",
+    "Align": "Align.Right",
+    "X": "200",
+    "Y": "0",
+    "Width": "328",
+    "Height": "20"
    }
   },
   "btnMgDAufgabe": {
@@ -1601,6 +2427,38 @@
   "txtZaBegr": "conZaKarte",
   "lblZaUnzu": "conZaKarte",
   "txtZaUnzu": "conZaKarte",
+  "btnLiRoute": "conLiKopf",
+  "scrRoute": null,
+  "conRtKopf": "scrRoute",
+  "btnRtZurueck": "conRtKopf",
+  "lblRtTitel": "conRtKopf",
+  "btnRtNeuLaden": "conRtKopf",
+  "lblRtStT": "scrRoute",
+  "galRtSt": "scrRoute",
+  "btnRtStZeile": "galRtSt",
+  "btnRtStHoch": "galRtSt",
+  "btnRtStRunter": "galRtSt",
+  "btnRtOhne": "scrRoute",
+  "lblRtStNameT": "scrRoute",
+  "txtRtStName": "scrRoute",
+  "txtRtStHinweis": "scrRoute",
+  "btnRtStAktiv": "scrRoute",
+  "btnRtStNeu": "scrRoute",
+  "lblRtPpT": "scrRoute",
+  "lblRtZielT": "scrRoute",
+  "ddRtZiel": "scrRoute",
+  "galRtPp": "scrRoute",
+  "lblRtPpNr": "galRtPp",
+  "lblRtPpRg": "galRtPp",
+  "lblRtPpText": "galRtPp",
+  "btnRtPpHoch": "galRtPp",
+  "btnRtPpRunter": "galRtPp",
+  "btnRtPpZu": "galRtPp",
+  "btnRtPpRaus": "galRtPp",
+  "conRtLaden": "scrRoute",
+  "btnRtLadenSperre": "conRtLaden",
+  "lblRtLadenText": "conRtLaden",
+  "lblPStation": "conEdP",
   "btnMgDAufgabe": "conMgDetail",
   "conMgAuf": "scrMaengel",
   "btnMgAufSperre": "conMgAuf",
