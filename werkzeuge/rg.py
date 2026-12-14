@@ -24,6 +24,8 @@ EXPORTE = {
     "2026-11-13_Builder": "quellen/2026-11-13_Builder/6f913027-RundgangBuilder13.11.26_20261113125946.zip",
     "2026-11-30_0737": "quellen/2026-11-30_RundgangApp/c7062fa7-RundgangDEV30.11.26._20261130073726.zip",
     "2026-11-30_Builder": "quellen/2026-11-30_Builder/a90c2209-RundgangBuilderVer_ffentlichteVersion30.11.26._20261130074144.zip",
+    "2026-12-14_0821": "quellen/2026-12-14_RundgangApp/dc91e3d9-RundgangDEV_14.12.26_20261214082159.zip",
+    "2026-12-14_Builder": "quellen/2026-12-14_Builder/4f05a133-RundgangBuilder_14.12.26_20261214081755.zip",
 }
 
 

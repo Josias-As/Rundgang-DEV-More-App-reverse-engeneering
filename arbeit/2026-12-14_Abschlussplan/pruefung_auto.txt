@@ -1,0 +1,37 @@
+### DEV
+== Paket 36: 8 Properties, neue Steuerelemente: -
+  lblKaAbschnitt.AutoHeight        ok
+  conKaKarte.Y                     ok
+  lblRuKatName.Size                ok
+  lblRuKatName.Height              ok
+  lblRuKatName.Y                   ok
+  lblRuKatZustand.Y                ok
+  lblKaKritFrage.Overflow          ok
+  lblKaRueckFrage.Overflow         ok
+Aufrufe fnFehlt im Endstand: btnKaSpeichern.OnSelect, conKaKarte.BorderColor, conKaKarte.BorderThickness, lblKaFehlend.Text, lblKaFehlendAnzahl.Text
+### Builder
+== Paket 36: 12 Properties, neue Steuerelemente: -
+  lblMgDFrage.Y                    ok
+  lblMgDFrage.Height               ok
+  lblMgDFrage.Size                 ok
+  lblMgDFrage.PaddingTop           ok
+  lblMgDFrage.PaddingBottom        ok
+  lblMgDFrage.Overflow             ok
+  lblMgDOrt.Y                      ok
+  lblMgDVerlauf.Y                  ok
+  lblMgDWdh.Y                      ok
+  lblMgDWert.Y                     ok
+  lblMgDOrt.Text                   ok
+  lblMgOrt.Text                    ok
+Aufrufe fnFehlt im Endstand: 
+### Zusatzprüfungen
+  Zeilen-Schätzung mit echten Namen (Stand 11.12.):
+    lblKaAbschnitt (DEV)         Size 17, 712 px: 2 Zeile(n) nötig, Platz wächst mit  'Spülen der Trinkwasserleitungen (ca. 1-2 Minuten pro Entnahmestelle)'
+    lblRuKatName (DEV)           Size 16, 460 px: 2 Zeile(n) nötig, Platz 2  '12. Grünflächen, Parkplätze (vor Bürogebäude)'
+    lblKaTitel (DEV)             Size 24, 720 px: 1 Zeile(n) nötig, Platz 1  'Grünflächen, Parkplätze (vor Bürogebäude)'
+    lblRgName (DEV)              Size 20, 484 px: 2 Zeile(n) nötig, Platz 2  'Sichtprüfung Gefahrstoffschränke TGI MMS'
+    lblRuTitel (DEV)             Size 24, 720 px: 1 Zeile(n) nötig, Platz 1  'Sichtprüfung Gefahrstoffschränke TGI MMS'
+    lblKaKritFrage (DEV)         Size 18, 672 px: 4 Zeile(n) nötig, Platz scrollt  'Ausreichende Sicherheitsabstände zwischen brennbaren Stoffen und Zündq'
+    lblMgDFrage (Builder, 1366)  Size 16, 562 px: 3 Zeile(n) nötig, Platz 2  'Grünflächen, Parkplätze (vor Bürogebäude) › Ausreichende Sicherheitsab'
+
+Fehler gesamt: 0
