@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Paket 40 · Korrektur btnKaSpeichern.OnSelect (Rundgang DEV)</title><style>
+body{font-family:Segoe UI,Arial,sans-serif;margin:24px auto;max-width:1100px;background:#f4f5f9;color:#1b1b2f}
+h1{color:#17148f;font-size:24px}h2{color:#17148f;font-size:19px;margin:0 0 8px}
+section{background:#fff;border-radius:10px;padding:16px 20px;margin:0 0 16px;box-shadow:0 1px 3px #0002}
+.txt{font-size:14px;line-height:1.5}.txt code{background:#eef;padding:1px 4px;border-radius:3px}
+.blk{margin:10px 0}.kopf{display:flex;gap:12px;align-items:center;font-weight:600;font-size:14px;margin-bottom:4px}
+.info{color:#777;font-weight:400}button{margin-left:auto;background:#17148f;color:#fff;border:0;border-radius:6px;padding:8px 18px;font-size:14px;cursor:pointer}
+button.ok{background:#1a7f37}textarea{width:100%;height:110px;font-family:Consolas,monospace;font-size:12px;border:1px solid #ccd;border-radius:6px;padding:8px;box-sizing:border-box;white-space:pre;background:#fafbff}
+</style></head><body><h1>Paket 40 · Korrektur btnKaSpeichern.OnSelect (Rundgang DEV)</h1><section><h2>scrKategorie › btnKaSpeichern · OnSelect – ganze Formel ersetzen</h2><div class="txt"><p><code>btnKaSpeichern</code> markieren → <b>OnSelect</b> → in die Formelleiste klicken → <b>Strg+A</b> → <b>Entf</b> → Block einfügen.</p><p>Das ist die Formel aus dem Export vom 14.12. mit genau einer Änderung: ganz unten statt <code>Navigate(scrRundgang; ScreenTransition.None)</code> steht <code>If(varRoute; Navigate(scrLaufweg; ScreenTransition.None); Navigate(scrRundgang; ScreenTransition.None))</code>.</p></div>
+<div class="blk"><div class="kopf"><span>btnKaSpeichern.OnSelect</span><span class="info">8006 Zeichen</span><button onclick="kop(1,this)">Kopieren</button></div><textarea id="b1" readonly spellcheck="false">If(
+    varRueckPP &gt; 0 || varKritPP &gt; 0;
+        Notify(&quot;Bitte zuerst die offene Frage im Fenster beantworten.&quot;; NotificationType.Warning);
+    Value(lblKaFehlendAnzahl.Text) &gt; 0;
+        Set(varZeigeFehlend; true);;
+        Set(varSprungRec; First(Filter(Sort(Filter(colAntworten; !Inaktiv); Reihenfolge) As a; If(varNurLesen; !a.Ausgeblendet; With({b: LookUp(colAntworten As b0; b0.PruefpunktID = a.BedID)}; fnSichtbar(a.BedID; a.BedWert; !IsBlank(b); b.BedID; b.Inaktiv; b.Typ; b.Auswahl; b.Bewertung; b.WertText; b.WertZahl))) &amp;&amp; fnFehlt(a.Typ; a.Pflicht; a.Bewertung; a.WertText; a.WertZahl; a.Kommentar; a.FotoModus; CountRows(Filter(colFotos; PruefpunktID = a.PruefpunktID &amp;&amp; !Uebernommen)) + fnLinkAnzahl(a.Fotos); a.KommentarPflicht; a.Grenzmodus; a.MinWert; a.MaxWert; a.Kritisch &amp;&amp; !a.KritischOk))));;
+        Set(varKritPP; Coalesce(First(Sort(Filter(colAntworten As a; !a.Inaktiv &amp;&amp; a.Bewertung = &quot;NIO&quot; &amp;&amp; a.Kritisch &amp;&amp; !a.KritischOk &amp;&amp; If(varNurLesen; !a.Ausgeblendet; With({b: LookUp(colAntworten As b0; b0.PruefpunktID = a.BedID)}; fnSichtbar(a.BedID; a.BedWert; !IsBlank(b); b.BedID; b.Inaktiv; b.Typ; b.Auswahl; b.Bewertung; b.WertText; b.WertZahl)))); Reihenfolge)).PruefpunktID; 0));;
+        Reset(galKaPruefpunkte);
+    !varIsLoading &amp;&amp; Now() &gt;= varSperreBis;
+        Set(varIsLoading; true);;
+        Set(varPatchFehler; false);;
+        Concurrent(Refresh(RG_Durchfuehrungen); Refresh(RG_KategorieErgebnisse));;
+        Concurrent(
+            ClearCollect(colErledigt; ShowColumns(Filter(RG_KategorieErgebnisse; DurchfuehrungID = varDurchID); ID; KategorieID; AnzahlNIO; GespeichertAm; PrueferName));
+            Set(varDurch; LookUp(RG_Durchfuehrungen; ID = varDurchID))
+        );;
+        With({durch: varDurch; erg: LookUp(RG_KategorieErgebnisse; Title = varSchluesselK)};
+            If(
+                CountRows(Filter(colAntworten; !Inaktiv)) = 0;
+                    Notify(&quot;Diese Kategorie hat keine aktiven Prüfpunkte. Bitte die Stammdaten prüfen lassen.&quot;; NotificationType.Error);
+                Value(lblKaFehlendAnzahl.Text) &gt; 0;
+                    Notify(&quot;Bitte noch ausfüllen: &quot; &amp; lblKaFehlend.Text; NotificationType.Warning);
+                durch.Status &lt;&gt; stInArbeit;
+                    Notify(&quot;Der Rundgang ist nicht mehr in Arbeit – Änderungen sind nicht möglich.&quot;; NotificationType.Error);
+                !IsBlank(erg) &amp;&amp; erg.GespeichertAm &lt;&gt; varGespeichertBeimOeffnen;
+                    Notify(&quot;Diese Kategorie wurde inzwischen von &quot; &amp; erg.PrueferName &amp; &quot; gespeichert. Bitte zurück und neu öffnen.&quot;; NotificationType.Error);
+                ClearCollect(colVersteckt; ShowColumns(Filter(colAntworten As a; !a.Inaktiv &amp;&amp; !(If(varNurLesen; !a.Ausgeblendet; With({b: LookUp(colAntworten As b0; b0.PruefpunktID = a.BedID)}; fnSichtbar(a.BedID; a.BedWert; !IsBlank(b); b.BedID; b.Inaktiv; b.Typ; b.Auswahl; b.Bewertung; b.WertText; b.WertZahl))))); PruefpunktID));;
+                ClearCollect(colFotoNeu; Filter(colFotos As f0; IsBlank(f0.Url) &amp;&amp; With({a: LookUp(colAntworten As a0; a0.PruefpunktID = f0.PruefpunktID)}; !(a.PruefpunktID in colVersteckt.PruefpunktID) &amp;&amp; fnFotoNeuErlaubt(a.Bewertung; a.FotoModus))));;
+                ForAll(colFotoNeu As f;
+                    Patch(colFotos; LookUp(colFotos; Nr = f.Nr);
+                        {Url: With({ordner: fnArchivOrdner(durch.TagText; durch.TestDatensatz) &amp; &quot;/&quot; &amp; durch.Title}; If(IsError(aRG_Foto_hochladen.Run({contentBytes: f.Bild; name: f.Datei}; f.Datei; ordner; varDurchID; f.PruefpunktID; durch.TestDatensatz)); &quot;&quot;; fnSpUrl(&quot;RG_Fotos&quot;; ordner &amp; &quot;/&quot; &amp; f.Datei)))})
+                );;
+                If(CountRows(Filter(colFotos As f1; IsBlank(f1.Url) &amp;&amp; With({a: LookUp(colAntworten As a1; a1.PruefpunktID = f1.PruefpunktID)}; !(a.PruefpunktID in colVersteckt.PruefpunktID) &amp;&amp; fnFotoNeuErlaubt(a.Bewertung; a.FotoModus)))) &gt; 0;
+                    Notify(CountRows(Filter(colFotos As f2; IsBlank(f2.Url) &amp;&amp; With({a: LookUp(colAntworten As a2; a2.PruefpunktID = f2.PruefpunktID)}; !(a.PruefpunktID in colVersteckt.PruefpunktID) &amp;&amp; fnFotoNeuErlaubt(a.Bewertung; a.FotoModus)))) &amp; &quot; Foto(s) konnten nicht hochgeladen werden. Bitte „Speichern“ erneut tippen.&quot;; NotificationType.Error);
+                    ForAll(Distinct(Filter(colFotos; !Uebernommen &amp;&amp; !IsBlank(Url) &amp;&amp; !(PruefpunktID in colVersteckt.PruefpunktID)); PruefpunktID) As d;
+                        Patch(colAntworten; LookUp(colAntworten; PruefpunktID = d.Value);
+                            {Fotos: With({alt: LookUp(colAntworten; PruefpunktID = d.Value).Fotos; neu: Concat(Filter(colFotos; PruefpunktID = d.Value &amp;&amp; !Uebernommen &amp;&amp; !IsBlank(Url)); Url; &quot; | &quot;)};
+                                If(IsBlank(alt); neu; alt &amp; &quot; | &quot; &amp; neu))})
+                    );;
+                    UpdateIf(colFotos; !Uebernommen &amp;&amp; !IsBlank(Url) &amp;&amp; !(PruefpunktID in colVersteckt.PruefpunktID); {Uebernommen: true});;
+                    UpdateIf(colAntworten; !Inaktiv &amp;&amp; !fnKommentarNoetig(Typ; Bewertung; WertText; WertZahl; KommentarPflicht; Grenzmodus; MinWert; MaxWert); {Kommentar: &quot;&quot;});;
+                    UpdateIf(colAntworten; !Inaktiv; {Warnung: Typ = &quot;ZAHL&quot; &amp;&amp; Grenzmodus = &quot;Warnen&quot; &amp;&amp; fnAusserhalb(WertZahl; MinWert; MaxWert)});;
+                    ClearCollect(colSpeichern; ForAll(Filter(colAntworten; !Inaktiv) As r; If(r.PruefpunktID in colVersteckt.PruefpunktID; Patch(r; {Bewertung: &quot;&quot;; WertText: &quot;&quot;; WertZahl: Blank(); Kommentar: &quot;&quot;; Fotos: &quot;&quot;; Warnung: false; Ausgeblendet: true}); Patch(r; {Ausgeblendet: false}))));;
+                    ClearCollect(colAbsTmp; ShowColumns(Filter(colSpeichern; !Inaktiv &amp;&amp; !Ausgeblendet &amp;&amp; Abschnitt &lt;&gt; &quot;&quot;); PruefpunktID; Reihenfolge; Abschnitt));;
+                    UpdateIf(colSpeichern; AbsKopf; {AbsKopf: false});;
+                    ForAll(colAbsTmp As t;
+                        Patch(colSpeichern; LookUp(colSpeichern; PruefpunktID = t.PruefpunktID);
+                            {AbsKopf: t.Reihenfolge * 1000000 + t.PruefpunktID = Min(Filter(colAbsTmp As u; Lower(u.Abschnitt) = Lower(t.Abschnitt)); Reihenfolge * 1000000 + PruefpunktID)}
+                        )
+                    );;
+                    Set(varAntwortJSON; JSON(ShowColumns(colSpeichern; PruefpunktID; Frage; Typ; Bewertung; WertZahl; WertText; Einheit; Kommentar; Fotos; Warnung; Ausgeblendet; Abschnitt; AbsKopf; Kritisch; KritischOk; KritischZeit; KritischVon; TextIO; TextNIO; Letzter; LetzterTag; AbwText); JSONFormat.Compact));;
+                    IfError(
+                        Patch(RG_KategorieErgebnisse; If(IsBlank(erg); Defaults(RG_KategorieErgebnisse); erg);
+                            {Title: varSchluesselK; DurchfuehrungID: varDurchID; TagText: durch.TagText; KategorieID: varKatID; Position: varKatPos; BereichName: varBereichName; KategorieName: varKatName; Antworten: varAntwortJSON; AnzahlNIO: CountRows(Filter(colSpeichern; Bewertung = &quot;NIO&quot;)); PrueferEmail: varPruefer.Email; PrueferName: varPruefer.Name; GespeichertAm: Now(); TestDatensatz: durch.TestDatensatz});
+                        Set(varPatchFehler; true)
+                    );;
+                    Refresh(RG_KategorieErgebnisse);;
+                    Set(varNachlese; LookUp(RG_KategorieErgebnisse; Title = varSchluesselK));;
+                    If(varNachlese.Antworten = varAntwortJSON;
+                        Set(varGeaendert; false);;
+                        Clear(colFotos);;
+                        Notify(&quot;Gespeichert.&quot;; NotificationType.Success);;
+                        Set(varWeiter; true);;
+                        If(varRoute; Navigate(scrLaufweg; ScreenTransition.None); Navigate(scrRundgang; ScreenTransition.None));
+                        Notify(&quot;Speichern wurde nicht bestätigt. Bitte erneut tippen.&quot; &amp; If(varPatchFehler; &quot; (SharePoint hat einen Schreibfehler gemeldet – Verbindung prüfen.)&quot;; &quot;&quot;); NotificationType.Error)
+                    )
+                )
+            )
+        );;
+        Set(varSperreBis; DateAdd(Now(); 2; TimeUnit.Seconds));;
+        Set(varIsLoading; false)
+)</textarea></div>
+</section><script>
+function kop(i,b){var t=document.getElementById('b'+i);t.focus();t.select();var ok=false;
+try{navigator.clipboard.writeText(t.value).then(function(){f(b)},function(){document.execCommand('copy');f(b)});ok=true}catch(e){}
+if(!ok){document.execCommand('copy');f(b)}}
+function f(b){b.textContent='Kopiert ✓';b.className='ok';setTimeout(function(){b.textContent='Kopieren';b.className=''},2500)}
+</script></body></html>
