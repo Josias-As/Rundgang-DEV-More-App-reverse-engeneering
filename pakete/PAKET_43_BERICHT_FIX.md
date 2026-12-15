@@ -169,3 +169,60 @@ If(!varIsLoading && Now() >= varSperreBis && varMgID > 0;
     Set(varIsLoading; false)
 )
 ```
+
+## Nachtrag: Titelseite Tagesbericht nach Skizze Josias (15.12.)
+
+Titel „Bericht dd.mm.yyyy“, darunter Wochentag/KW/Prüfer/Summe klein, Rundgänge groß untereinander mit n.i.O./alles i.O., keine Unterschrift auf der Titelseite (nur am Ende).
+
+### tmrPrTag.OnTimerEnd (deutsch, ersetzt die Fassung oben)
+
+```
+If(varTagLauf && !varIsLoading && !varArchivStart && DateDiff(varProtokollZeit; Now(); TimeUnit.Seconds) >= 3;
+    If(IsBlank(varDurch.ProtokollUrl) && varTagLeer < 2;
+        Set(varTagLeer; varTagLeer + 1);
+        IsBlank(varDurch.ProtokollUrl);
+        Set(varTagLauf; false);;
+        Set(varTagErwartet; 0);;
+        Set(varTagSig; false);;
+        Notify("Tagesabschluss angehalten: Das Protokoll „" & varDurch.RundgangName & "“ wurde nicht archiviert. Bitte „Archivieren“ tippen und danach auf der Startseite erneut „Tag abschließen“."; NotificationType.Error);
+        If(Coalesce(varDurch.TestDatensatz; false) = varTagTest; Collect(colTagHtml; {ID: varDurchID; Name: varDurch.RundgangName; NIO: Coalesce(varDurch.AnzahlNIO; 0); Html: With({hx: htmProtokoll.HtmlText}; With({p: Find("<!--SIG-->"; hx); q: Find("<!--/SIG-->"; hx)}; If(IsBlank(p) || IsBlank(q); hx; Left(hx; p - 1) & Mid(hx; q + 11))))}));;
+        RemoveIf(colTagQueue; ID = varDurchID);;
+        Set(varTagErwartet; 0);;
+        If(!IsEmpty(colTagQueue);
+            Set(varDurchID; First(colTagQueue).ID);;
+            Navigate(scrRundgang; ScreenTransition.None);
+            Set(varTagLauf; false);;
+            Set(varIsLoading; true);;
+            Set(varPatchFehler; false);;
+            With({datei: "Tagesbericht " & varTagText & If(varTagTest; " TEST"; "") & " " & Text(Now(); "hhmmss") & ".pdf"; ordner: fnArchivOrdner(varTagText; varTagTest)};
+                If(IsError(RG_Protokoll_archivieren.Run("<div style='font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#1B1B1F'>" &
+                    "<div style='padding:48px 16px 10px 16px'>" &
+                        "<div style='font-size:36px;font-weight:600;color:#171496'>Bericht " & Text(DateValue(varTagText); "dd.mm.yyyy") & "</div>" &
+                        "<div style='margin-top:6px;color:#5F6370'>" & Text(DateValue(varTagText); "dddd"; "de-DE") & " · KW " & ISOWeekNum(DateValue(varTagText)) & " · Prüfer: " & fnHtml(varPruefer.Name) & " · " & CountRows(colTagHtml) & If(CountRows(colTagHtml) = 1; " Rundgang"; " Rundgänge") & " · <b>" & Sum(colTagHtml; NIO) & " n.i.O.</b></div>" &
+                    "</div>" &
+                    "<div style='border-bottom:3px solid #171496;margin:0 16px 8px 16px'></div>" &
+                    Concat(colTagHtml; "<div style='margin:22px 16px 0 16px;font-size:28px;font-weight:600;color:#171496'>" & fnHtml(Name) & "</div>" & "<div style='margin:2px 16px 0 16px;font-size:15px;color:" & If(NIO > 0; "#B3261E"; "#0F7B3F") & "'>" & If(NIO > 0; NIO & " n.i.O."; "alles i.O.") & "</div>") &
+                    With({aus: LookUp(RG_Tage; ID = varTagID).Ausgelassen}; If(Trim(Coalesce(aus; "")) = ""; ""; "<p style='margin:28px 16px 0 16px'><b>Ausgelassen:</b><br>" & Substitute(fnHtml(aus); Char(10); "<br>") & "</p>")) &
+                    "<p style='margin:36px 16px 0 16px;color:#5F6370;font-size:12px'>Erstellt mit der Rundgang-App" & If(varTagTest; " · TESTDATEN"; "") & " · Unterschrift am Ende des Berichts</p>" &
+                    "</div>" &
+                    Concat(colTagHtml; "<div style='page-break-before:always'></div>" & Substitute(Html; "background:#171496;color:#ffffff"; "border-bottom:3px solid #171496;color:#171496")) &
+                                    "<div style='page-break-inside:avoid;margin-top:28px;font-family:Segoe UI,Arial,sans-serif'><div style='font-size:14px;font-weight:600;color:#171496'>Unterschrift Prüfer (gilt für alle Rundgänge dieses Berichts)</div>" &
+                                    If(varUnterschriftBild = ""; ""; "<div style='margin-top:12px'><img src='" & varUnterschriftBild & "' style='height:90px'></div>") &
+                                    "<div style='border-top:1px solid #1B1B1F;width:300px;padding-top:4px;font-size:12px'>" & fnHtml(varPruefer.Name) & " · " & Text(Now(); "dd.mm.yyyy hh:mm") & "</div>" &
+                                    "<p style='color:#5F6370;font-size:12px'>Erstellt mit der Rundgang-App" & If(varTagTest; " · TESTDATEN"; "") & "</p></div>"; datei; ordner; 0; varTagTest));
+                    Set(varPatchFehler; true);
+                    Refresh(RG_Tage);;
+                    If(IsError(Patch(RG_Tage; LookUp(RG_Tage; ID = varTagID); {Status: stAbgeschlossen; GesamtUrl: fnSpUrl("RG_Protokolle"; ordner & "/" & datei); AnzahlMaengel: Sum(colTagHtml; NIO)})); Set(varPatchFehler; true))
+                )
+            );;
+            Set(varTagSig; false);;
+            Set(varIsLoading; false);;
+            If(varPatchFehler;
+                Notify("Alle Rundgänge sind abgeschlossen, aber der Gesamtbericht konnte nicht erstellt werden. Bitte auf der Startseite erneut „Tag abschließen“."; NotificationType.Error);
+                Notify("Tag abgeschlossen · " & CountRows(colTagHtml) & If(CountRows(colTagHtml) = 1; " Rundgang · "; " Rundgänge · ") & Sum(colTagHtml; NIO) & " Mängel. Gesamtbericht erstellt."; NotificationType.Success)
+            );;
+            Navigate(scrStart; ScreenTransition.None)
+        )
+    )
+)
+```
