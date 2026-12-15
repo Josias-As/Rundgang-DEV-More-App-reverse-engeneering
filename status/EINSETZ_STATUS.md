@@ -209,3 +209,6 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 
 **Vorfall beim Einbau (wichtig für später)**
 - Chrome sendete `Accept-Language: en-US`; dadurch liefen Power Apps, Power Automate und SharePoint auf Englisch. Formeln, die in dieser Zeit eingegeben wurden (`App.OnStart`, `scrStart.OnVisible`, `lblStartNutzer.Text`), waren kaputt (160 → 83 → 102 Fehler, Folge-Typfehler) und mussten bei deutscher Oberfläche neu eingesetzt werden; Datenquelle `RG_Durchfuehrungen` danach aktualisieren. Behoben durch Chrome-Neustart mit Deutsch an erster Stelle. **Vor dem Einsetzen immer prüfen: Formelleiste zeigt `;`.**
+
+## 15.12.2026 · Idee zurückgestellt (nach Go-live)
+- Verwaltung „PDF-Berichte“: Tagesberichte (RG_Tage.GesamtUrl) zusätzlich anzeigen + Filter „Art“. Josias: „nicht so wichtig“ → kein Paket, Nummer 45 bleibt frei.
