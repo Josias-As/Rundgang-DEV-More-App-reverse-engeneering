@@ -408,3 +408,9 @@ Builder: `btnMgDAufgabe` und `conMgAuf` löschen. Flow ausschalten. Die Spalten 
 
 ## Anhang – Vorher-Fassungen
 
+
+## Nachtrag 15.12. – Karte abgelaufen (mit Josias eingesetzt)
+Ohne Antwort endet `Karte` nach dem Zeitlimit (P14D) mit Timeout; `Jetzt`/`NochAktuell` werden übersprungen. Neu am Ende des Flows:
+- `JetztAbgelaufen` (Get item, `RG_Maengel`, Id = `triggerOutputs()?['body/ID']`), **Run after: NochAktuell = Is skipped**.
+- `Abgelaufen` (Update item): Id/Title aus dem Auslöser, AufgabeAntwort = `concat('Keine Antwort – Karte abgelaufen (', convertFromUtc(utcNow(), 'W. Europe Standard Time', 'dd.MM.yyyy'), ')')`, Verlauf = `concat(coalesce(body('JetztAbgelaufen')?['Verlauf'], ''), decodeUriComponent('%0A'), convertFromUtc(utcNow(), 'W. Europe Standard Time', 'dd.MM.yyyy HH:mm'), ' · Flow · Teams-Karte ohne Antwort abgelaufen (an ', triggerOutputs()?['body/ZustaendigName'], ')')`.
+- Status bleibt „In Arbeit“; Mangel erscheint über die Frist (+7 Tage) unter „überfällig“. Test mit Timeout PT5M, danach wieder P14D.
