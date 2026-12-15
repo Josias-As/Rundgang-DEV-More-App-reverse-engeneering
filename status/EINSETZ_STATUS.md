@@ -10,6 +10,7 @@ Legende: ✅ eingebaut und geprüft · 🟡 eingebaut, noch nicht geprüft/getes
 
 | Paket | App | Stand | Geprüft durch | Offen |
 |---|---|---|---|---|
+| 44 Platz für lange Texte | Verwaltung + App | ⏳ gebaut 15.12., Einsetzen läuft | Werte aus Export 15.12. | Einsetzen, Sichtprüfung |
 | 43 Bericht-Fix + eine Unterschrift | App | ⏳ gebaut 15.12., Einsetzen läuft | Klammern ok, Ursache gemessen | Einsetzen, Test Tag abschließen |
 | 42 Mangel-Verlauf | SP + Builder + Flow | 🟡 eingesetzt 14.12. (Josias „next“), Test offen | YAML ok, Ersetzungen je 1×, Klammern ok | Einsetzen, Test |
 | 40 Route Raum für Raum | DEV | 🟡 eingesetzt 14.12., Navigation neu (Startseite-Karte → Übersicht → Schritt), Test offen | Generator: YAML ok, Klammern ok | Einsetzen, Test 1–7, Export-Abgleich |
