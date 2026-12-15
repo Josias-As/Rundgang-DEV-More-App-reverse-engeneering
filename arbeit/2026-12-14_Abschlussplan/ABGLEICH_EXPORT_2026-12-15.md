@@ -15,3 +15,9 @@ Soll: `bloecke.json` (P36–39, 41), P40-YAML (`scrLaufweg2.yaml`, `conStartRout
 2. App `btnStartTag.Visible` ohne `!conStartRoute.Visible && (…)` → unterer „Tag abschließen“-Knopf zusätzlich sichtbar und über der Routen-Karte.
 3. App `conLwKarte.Y` = 16 (Soll `If(ThisItem.Kopf, 44, 0) + 8`) → Karte überdeckt Raum-Überschrift.
 4. Klein: App `lblRuKatZustand.Y` = 54 (Soll 56, P36).
+
+## Unabhängiger Prüfer (Subagent, 15.12.) – Befunde und Entscheidung Einsetz-Chat
+Kein kritischer Befund; Tagesabschluss und PDF je Rundgang bleiben intakt (Ablauf nachverfolgt).
+- Übernommen (Korrektur geliefert): btnStartLaufweg über Overlays (Visible erweitert); conLwKarte.Y; btnStartTag.Visible; colLwPP nur für heutige Kategorien (Zeilenlimit); Sortier eindeutig (+ DurchID-Anteil); btnMgDSpeichern: Schutz gegen gleichzeitige Änderung (Modified-Vergleich) + Trim auf beiden Seiten.
+- Nicht übernommen (klein, bewusst): Delegation LookUp Title im Doppelstart-Schutz; IfError je Durchführung; deaktivierte Rundgänge in der Route; automatische Frist-Änderung nicht im Verlauf; Rückweg aus Listenansicht („Zur Route“ startet nur offene Rundgänge, harmlos).
+- Regel für Pflege (an Eduard/Peter): Im Route-Bildschirm der Verwaltung immer ganze Kategorien in einen Raum legen; einzelne Punkte einer Kategorie in verschiedene Räume → Kategorie landet beim Raum eines ihrer Punkte.
