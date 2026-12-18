@@ -21,3 +21,8 @@ Kein kritischer Befund; Tagesabschluss und PDF je Rundgang bleiben intakt (Ablau
 - Übernommen (Korrektur geliefert): btnStartLaufweg über Overlays (Visible erweitert); conLwKarte.Y; btnStartTag.Visible; colLwPP nur für heutige Kategorien (Zeilenlimit); Sortier eindeutig (+ DurchID-Anteil); btnMgDSpeichern: Schutz gegen gleichzeitige Änderung (Modified-Vergleich) + Trim auf beiden Seiten.
 - Nicht übernommen (klein, bewusst): Delegation LookUp Title im Doppelstart-Schutz; IfError je Durchführung; deaktivierte Rundgänge in der Route; automatische Frist-Änderung nicht im Verlauf; Rückweg aus Listenansicht („Zur Route“ startet nur offene Rundgänge, harmlos).
 - Regel für Pflege (an Eduard/Peter): Im Route-Bildschirm der Verwaltung immer ganze Kategorien in einen Raum legen; einzelne Punkte einer Kategorie in verschiedene Räume → Kategorie landet beim Raum eines ihrer Punkte.
+
+## Abgleich 18.12.2026 (Exporte 10:45/10:46, `quellen/2026-12-18_*`)
+- 1262 Werte aus Paketen 36–42 gleich; alle Abweichungen dort = spätere gewollte Änderungen (P39-Einfügung, P42, P44, Korrektur B, Route-Karten).
+- Gezielte Prüfung 54 Soll-Werte (Korrekturen 15.12., P43, P44, galGl variabel): gleich bis auf 2 fehlende Formeln: `btnMgDSpeichern.OnSelect` (Korrektur C fehlt, P42-Stand) und `tmrPrTag.OnTimerEnd` (alte Titelseite „Rundgangbericht“, neue nach Skizze fehlt). Wrap/Height-„fehlt“ = Standardwerte.
+- Keine doppelten Steuerelemente. galGl ist VariableHeight.
