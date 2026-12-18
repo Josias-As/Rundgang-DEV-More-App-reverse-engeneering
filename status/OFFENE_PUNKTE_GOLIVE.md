@@ -12,11 +12,14 @@ Nur gesammelt, nichts davon ist umgesetzt. Quelle: Einsetz-Chat, Prüfungen in S
 - [ ] „Regale und Sprinkler (TP2, Wareneingang)“: 7 Punkte ohne Raum → nach Aktivieren in Route der Produktionshalle zuordnen (alle 7)
 - [ ] Infrastruktur F2 (Franziska) klären → aktivieren
 - [ ] Haustechnik F3 (Eduard) klären → aktivieren; Nr. 136 (Eingang „Heizung, Lüftung, Klima“) entfernen? (Empfehlung ja, Dopplung mit 142 im Infrastrukturraum)
-- [ ] 3 seit F2 fehlende Haustechnik-Punkte (Reinigungsstand Büro EG/1. OG, Küche 1. OG) mit Eduard
-- [ ] Bemerkungen ohne Raum = gewollt (keine Aktion)
+- [x] 3 seit F2 fehlende Haustechnik-Punkte: von Eduard bewusst rausgenommen (Josias 18.12.)
+- [x] Bemerkungen ohne Raum = gewollt (keine Aktion)
+- [x] Serverraum-Punkte (Temperatur Serverraum / Serverraum Brandlasten) in Entwürfen gelöscht 11.12. = gewollt (kein Zugang)
+- [ ] Brandschutz-Entwurf: Abschnitt „AV“ bei „Kontrolle Ordnung und Sauberkeit“ (nach Wareneingang) wieder eintragen
+- [ ] Scan S. 2: Klammer + durchgestrichene Notiz bei Kältemaschine 1–3 (Nr. 31–45) – mit Eduard klären
 
 ## Fragen an Peter / Eduard
-- [ ] „1× wöchentlich spülen“: Trinkwasser 181, 185, 186 und Legionellen 197, 198
+- [x] „1× wöchentlich spülen“: schon erfüllt (Haustechnik und Legionellen laufen nur montags)
 - [ ] Notiz im Scan S. 3 bei Tor 2–5 (nicht lesbar)
 - [ ] Infrastruktur: in MoreApp auch dienstags, App plant Mo/Mi/Fr – fehlt Di?
 - [ ] Infrastruktur: Gaszähler S1–S8 + Füllung Stickstoffflasche waren in MoreApp nur montags, App fragt sie Mo/Mi/Fr ab (eigener Wochen-Rundgang?)
