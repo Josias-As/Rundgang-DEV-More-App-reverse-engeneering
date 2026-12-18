@@ -1,0 +1,158 @@
+- galGl:
+    Control: Gallery@2.15.0
+    Variant: VariableHeight
+    Properties:
+      AccessibleLabel: ="Gliederung des Rundgangs"
+      Height: =Parent.Height - 68 - If(varSchreibbar, 108, 0)
+      Items: |-
+        =Sort(
+            Ungroup(
+                Table(
+                    {T: ForAll(colB As b, {Ebene: 1, ID: b.ID, BerID: b.ID, KatID: 0, Titel: b.Title, Info: If(Coalesce(b.Ausblenden, false), "ausgeblendet", ""), Schl: Text(b.RgReihenfolge, "000000") & Text(b.ID, "000000")})},
+                    {T: ForAll(colK As k, With({b: LookUp(colB As b1, b1.ID = k.BereichID)}, {Ebene: 2, ID: k.ID, BerID: k.BereichID, KatID: k.ID, Titel: k.Title, Info: Text(CountRows(Filter(colP As p1, p1.KategorieID = k.ID))), Schl: Text(b.RgReihenfolge, "000000") & Text(b.ID, "000000") & Text(k.RgReihenfolge, "000000") & Text(k.ID, "000000")}))},
+                    {T: ForAll(Filter(colP, KategorieID = varCtxK) As p, With({k: LookUp(colK As k1, k1.ID = p.KategorieID)}, With({b: LookUp(colB As b2, b2.ID = k.BereichID)}, {Ebene: 3, ID: p.ID, BerID: k.BereichID, KatID: p.KategorieID, Titel: If(Trim(Coalesce(p.Abschnitt, "")) = "", p.Title, Trim(p.Abschnitt) & " › " & p.Title), Info: fnTypKurz(p.Eingabetyp.Value), Schl: Text(b.RgReihenfolge, "000000") & Text(b.ID, "000000") & Text(k.RgReihenfolge, "000000") & Text(k.ID, "000000") & Text(p.RgReihenfolge, "000000") & Text(p.ID, "000000")})))}
+                ),
+                T
+            ),
+            Schl
+        )
+      TemplatePadding: =0
+      TemplateSize: =40
+      Width: =Parent.Width
+      Y: =68
+    Children:
+      - lblGlHinter:
+          Control: Label@2.5.1
+          Properties:
+            Color: =clrText
+            Fill: =If(ThisItem.Ebene = varAuswahlEbene && ThisItem.ID = varAuswahlID, clrPrimaerHell, Color.White)
+            Font: =Font.'Segoe UI'
+            Height: =lblGlText.Height + 12
+            Size: =14
+            Text: =""
+            Width: =Parent.TemplateWidth
+      - lblGlText:
+          Control: Label@2.5.1
+          Properties:
+            Color: =If(ThisItem.Ebene = 1, clrPrimaer, clrText)
+            Font: =Font.'Segoe UI'
+            AutoHeight: =true
+            FontWeight: =If(ThisItem.Ebene < 3, FontWeight.Semibold, FontWeight.Normal)
+            Height: =28
+            Size: =If(ThisItem.Ebene = 3, 12, 14)
+            Text: =If(ThisItem.Ebene = 1, "▾ " & ThisItem.Titel, ThisItem.Ebene = 2, ThisItem.Titel, "• " & ThisItem.Titel)
+            Width: =Parent.TemplateWidth - Self.X - 92
+            Wrap: =true
+            X: =If(ThisItem.Ebene = 1, 8, ThisItem.Ebene = 2, 28, 48)
+            Y: =6
+      - lblGlInfo:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Color: =clrTextGrau
+            Font: =Font.'Segoe UI'
+            Height: =lblGlHinter.Height
+            Size: =10
+            Text: =If(ThisItem.Ebene = 2, ThisItem.Info & " Pkt.", ThisItem.Info)
+            Width: =80
+            X: =Parent.TemplateWidth - 86
+      - lblGlFehler:
+          Control: Label@2.5.1
+          Properties:
+            Color: =clrFehler
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =lblGlHinter.Height
+            Text: =If(CountRows(Filter(galPr.AllItems As e, e.Art = "Fehler" && ((e.Ebene = ThisItem.Ebene && e.ID = ThisItem.ID) || (ThisItem.Ebene = 2 && e.KatID = ThisItem.ID) || (ThisItem.Ebene = 1 && e.BerID = ThisItem.ID)))) > 0, "⚠", "")
+            Width: =20
+            X: =Parent.TemplateWidth - 22
+      - btnGlZeile:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            Color: =Color.White
+            DisabledBorderColor: =clrGesperrtHell
+            DisabledColor: =clrGesperrt
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =RGBA(0, 0, 0, 0)
+            Font: =Font.'Segoe UI'
+            Height: =lblGlHinter.Height
+            HoverColor: =Color.White
+            HoverFill: =RGBA(23, 20, 150, 0.06)
+            OnSelect: |-
+              =If(!varIsLoading,
+                  If(ThisItem.Ebene = 3,
+                      Set(varAuswahlEbene, 3);
+                      Set(varAuswahlID, ThisItem.ID);
+                      Set(varCtxB, ThisItem.BerID);
+                      Set(varCtxK, ThisItem.KatID);
+                      Set(varFrage, "");
+                      Reset(txtBName);
+                      Reset(txtKName);
+                      Reset(ddKBereich);
+                      Reset(txtPFrage);
+                      Reset(txtPEinheit);
+                      Reset(txtPMin);
+                      Reset(txtPMax);
+                      Reset(txtPWerte);
+                      Reset(txtPHinweis);
+                      Reset(ddPKategorie);
+                      Reset(ddPBedA);
+                      Reset(ddPBedW);
+                      Reset(txtPAbschnitt);
+                      Reset(txtPTextIO);
+                      Reset(txtPTextNIO),
+                  ThisItem.Ebene = 2,
+                      Set(varAuswahlEbene, 2);
+                      Set(varAuswahlID, ThisItem.ID);
+                      Set(varCtxB, ThisItem.BerID);
+                      Set(varCtxK, ThisItem.ID);
+                      Set(varFrage, "");
+                      Reset(txtBName);
+                      Reset(txtKName);
+                      Reset(ddKBereich);
+                      Reset(txtPFrage);
+                      Reset(txtPEinheit);
+                      Reset(txtPMin);
+                      Reset(txtPMax);
+                      Reset(txtPWerte);
+                      Reset(txtPHinweis);
+                      Reset(ddPKategorie);
+                      Reset(ddPBedA);
+                      Reset(ddPBedW);
+                      Reset(txtPAbschnitt);
+                      Reset(txtPTextIO);
+                      Reset(txtPTextNIO),
+                  ThisItem.Ebene = 1,
+                      Set(varAuswahlEbene, 1);
+                      Set(varAuswahlID, ThisItem.ID);
+                      Set(varCtxB, ThisItem.ID);
+                      Set(varCtxK, 0);
+                      Set(varFrage, "");
+                      Reset(txtBName);
+                      Reset(txtKName);
+                      Reset(ddKBereich);
+                      Reset(txtPFrage);
+                      Reset(txtPEinheit);
+                      Reset(txtPMin);
+                      Reset(txtPMax);
+                      Reset(txtPWerte);
+                      Reset(txtPHinweis);
+                      Reset(ddPKategorie);
+                      Reset(ddPBedA);
+                      Reset(ddPBedW);
+                      Reset(txtPAbschnitt);
+                      Reset(txtPTextIO);
+                      Reset(txtPTextNIO)
+                  )
+              )
+            PressedColor: =Color.White
+            PressedFill: =RGBA(23, 20, 150, 0.12)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =14
+            Text: =""
+            Width: =Parent.TemplateWidth
